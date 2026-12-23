@@ -1,0 +1,1047 @@
+/* ==========================================================================
+   NANA V3 · Real WebGL Fluid + Codrops Editorial Obsidian
+   ZERO AI-slop: No purple-black gradients, no gold glowing borders,
+   no rounded SaaS card stacks, no centered symmetry clichés.
+   ========================================================================== */
+
+:root {
+  --bg: #0b0b0c;
+  --ink: #eae6df;
+  --ink-dim: #9c968d;
+  --ink-faint: #67625b;
+  --accent: #d4b895;
+  --line: rgba(234, 230, 223, 0.14);
+  --line-strong: rgba(234, 230, 223, 0.34);
+
+  --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --col-max: 448px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   Full-Viewport Real-Time WebGL Fluid Layer
+   ========================================================================== */
+
+.fluid-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.fluid-echo-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fluid-echo-word {
+  position: absolute;
+  font-family: var(--serif);
+  font-size: clamp(1.3rem, 5vw, 2.2rem);
+  letter-spacing: 0.14em;
+  color: rgba(234, 230, 223, 0.72);
+  white-space: nowrap;
+  will-change: transform, opacity, filter;
+  animation: echoDrift 4.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes echoDrift {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.94);
+    filter: blur(4px);
+  }
+  18% {
+    opacity: 0.82;
+    transform: translate(-50%, 0) scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -92px) scale(1.08);
+    filter: blur(10px);
+  }
+}
+
+/* ==========================================================================
+   Minimal Bar-Free Corner Navigation
+   ========================================================================== */
+
+.corner-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 22px 13px;
+  background: rgba(11, 11, 12, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(234, 230, 223, 0.08);
+}
+
+@media (min-width: 720px) {
+  .corner-nav {
+    padding: 26px 40px;
+  }
+}
+
+.nav-mark {
+  text-decoration: none;
+  font-family: var(--serif);
+  font-size: 0.92rem;
+  letter-spacing: 0.28em;
+  color: var(--ink);
+}
+
+.nav-links {
+  display: flex;
+  gap: 18px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  opacity: 0.78;
+  transition: opacity 0.2s ease;
+}
+
+.nav-links a:hover {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Mobile-First Editorial Vertical Column
+   ========================================================================== */
+
+.editorial-column {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--col-max);
+  margin: 0 auto;
+  padding: 0 22px;
+}
+
+@media (min-width: 720px) {
+  .editorial-column {
+    max-width: 560px;
+    padding: 0 32px;
+  }
+}
+
+/* ==========================================================================
+   1. Opening Cover — Asymmetric Monumental Typography
+   ========================================================================== */
+
+.cover-section {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(88px + env(safe-area-inset-top, 0px)) 0 34px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cover-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cover-statement {
+  margin: auto 0;
+  padding: 44px 0 32px;
+}
+
+.display-title {
+  margin: 0 0 26px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 8.6vw, 2.95rem);
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.reveal-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.reveal-line {
+  display: block;
+  transform: translateY(105%);
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.is-revealed .reveal-line,
+.cover-section.is-ready .reveal-line {
+  transform: translateY(0);
+}
+
+.reveal-mask:nth-child(2) .reveal-line {
+  transition-delay: 0.1s;
+}
+
+.reveal-mask:nth-child(3) .reveal-line {
+  transition-delay: 0.2s;
+}
+
+.reveal-line.is-accent {
+  color: var(--accent);
+}
+
+.cover-sub {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 0.88rem;
+  line-height: 1.85;
+  color: var(--ink-dim);
+}
+
+.cover-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 480px) {
+  .cover-footer {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.touch-note {
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  transition: color 0.3s ease;
+}
+
+.touch-note.is-touched {
+  color: var(--accent);
+}
+
+.cover-actions {
+  display: flex;
+  gap: 18px;
+}
+
+.editorial-link {
+  text-decoration: none;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.editorial-link:hover {
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   Shared Chapter Architecture (Strict Hairlines, Zero Cards)
+   ========================================================================== */
+
+.chapter {
+  padding: 84px 0 28px;
+}
+
+.chapter-rule {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.chapter-kicker {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  color: var(--ink-faint);
+}
+
+.chapter-cn {
+  font-family: var(--serif);
+  font-size: 0.94rem;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+}
+
+.chapter-intro {
+  margin: 0 0 34px;
+  font-size: 0.88rem;
+  line-height: 1.85;
+  color: var(--ink-dim);
+}
+
+/* ==========================================================================
+   2. Works Editorial Index (Accordion Exhibition Plates)
+   ========================================================================== */
+
+.works-index {
+  border-top: 1px solid var(--line);
+}
+
+.work-entry {
+  border-bottom: 1px solid var(--line);
+}
+
+.work-trigger {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 22px 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.work-trigger-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.work-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.28rem;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  transition: color 0.25s ease;
+}
+
+.work-entry.is-open .work-title,
+.work-trigger:hover .work-title {
+  color: var(--accent);
+}
+
+.work-toggle-icon {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  color: var(--ink-faint);
+  flex-shrink: 0;
+}
+
+.work-meta-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: var(--ink-dim);
+}
+
+.work-medium {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.work-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.work-entry.is-open .work-drawer {
+  grid-template-rows: 1fr;
+}
+
+.work-drawer-inner {
+  overflow: hidden;
+}
+
+.work-drawer-content {
+  padding: 4px 0 28px;
+}
+
+.work-media-frame {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 18px;
+  background: rgba(17, 17, 18, 0.72);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.work-media-frame img,
+.work-media-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.work-media-slot {
+  padding: 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.work-media-slot span {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+
+.work-media-slot p {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.65;
+  color: var(--ink-faint);
+}
+
+.work-quote {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-size: 0.96rem;
+  line-height: 1.72;
+  color: var(--ink);
+}
+
+.work-story {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.82;
+  color: var(--ink-dim);
+}
+
+/* ==========================================================================
+   3. Trace Experiment (Text Dissolves into Live WebGL Fluid)
+   ========================================================================== */
+
+.trace-lead {
+  margin: 0 0 22px;
+  font-size: 0.88rem;
+  line-height: 1.85;
+  color: var(--ink-dim);
+}
+
+.trace-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 22px;
+}
+
+.trace-word {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 4px 0;
+  font-family: var(--serif);
+  font-size: 0.94rem;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.trace-word:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.trace-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 8px;
+}
+
+.trace-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-size: 0.9rem;
+  padding: 6px 0;
+  outline: none;
+}
+
+.trace-input::placeholder {
+  color: var(--ink-faint);
+}
+
+.trace-submit {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 6px 0;
+}
+
+/* ==========================================================================
+   4. Creative Practice (Editorial Hairline Programs)
+   ========================================================================== */
+
+.program-list {
+  display: flex;
+  flex-direction: column;
+  gap: 42px;
+  margin-bottom: 38px;
+}
+
+.program-item {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.program-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.program-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.22rem;
+  color: var(--ink);
+}
+
+.program-tag {
+  font-size: 0.74rem;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.program-desc {
+  margin: 0 0 18px;
+  font-size: 0.86rem;
+  line-height: 1.82;
+  color: var(--ink-dim);
+}
+
+.program-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.program-facts div {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 10px;
+}
+
+.program-facts span {
+  color: var(--ink-faint);
+}
+
+.syllabus-toggle {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.syllabus-toggle summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.syllabus-toggle summary::-webkit-details-marker {
+  display: none;
+}
+
+.syllabus-toggle summary::after {
+  content: "+";
+  font-family: var(--mono);
+}
+
+.syllabus-toggle[open] summary::after {
+  content: "−";
+}
+
+.syllabus-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.syllabus-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: var(--ink-dim);
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+.syllabus-list li span {
+  font-family: var(--serif);
+  font-size: 0.84rem;
+  color: var(--ink);
+}
+
+.sub-block {
+  margin-bottom: 42px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.sub-label {
+  font-family: var(--serif);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.abilities-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 18px;
+}
+
+.ability-cell h3 {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 0.96rem;
+  color: var(--accent);
+}
+
+.ability-cell p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--ink-dim);
+}
+
+.fit-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.fit-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.fit-list li {
+  font-size: 0.82rem;
+  line-height: 1.72;
+  color: var(--ink-dim);
+  padding-left: 14px;
+  position: relative;
+}
+
+.fit-list li::before {
+  content: "·";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+
+.fit-col.is-muted .sub-label {
+  color: var(--ink-dim);
+}
+
+.fit-col.is-muted .fit-list li {
+  color: var(--ink-faint);
+}
+
+.fit-col.is-muted .fit-list li::before {
+  color: var(--ink-faint);
+}
+
+.steps-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--serif);
+  font-size: 0.9rem;
+  color: var(--ink-dim);
+}
+
+/* ==========================================================================
+   5. About NANA (Sharp Film Portrait Frame + Prose)
+   ========================================================================== */
+
+.portrait-slot {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 26px;
+  border: 1px solid var(--line);
+  background: rgba(17, 17, 18, 0.72);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.portrait-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.portrait-empty {
+  text-align: center;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.portrait-empty span {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+}
+
+.portrait-empty p {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--ink-faint);
+}
+
+.about-prose p {
+  margin: 0 0 16px;
+  font-size: 0.88rem;
+  line-height: 1.92;
+  color: var(--ink-dim);
+}
+
+/* ==========================================================================
+   6. Connect, FAQ & Colophon
+   ========================================================================== */
+
+.connect-chapter {
+  padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+}
+
+.no-pressure-note {
+  margin: -18px 0 30px;
+  padding-left: 12px;
+  border-left: 1px solid var(--accent);
+  font-size: 0.8rem;
+  line-height: 1.8;
+  color: var(--ink-dim);
+}
+
+.contact-table {
+  border-top: 1px solid var(--line);
+  margin-bottom: 42px;
+}
+
+.contact-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.contact-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.contact-k {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+}
+
+.contact-v {
+  font-size: 0.95rem;
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.contact-id {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--ink-dim);
+}
+
+.contact-ops {
+  display: flex;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.text-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line-strong);
+  padding: 3px 0;
+  color: var(--ink);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.text-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.faq-block {
+  border-top: 1px solid var(--line);
+  margin-bottom: 56px;
+}
+
+.faq-row {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+
+.faq-row summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.86rem;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.faq-row summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-row summary::after {
+  content: "+";
+  color: var(--ink-faint);
+  font-family: var(--mono);
+}
+
+.faq-row[open] summary::after {
+  content: "−";
+  color: var(--accent);
+}
+
+.faq-row p {
+  margin: 12px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.82;
+  color: var(--ink-dim);
+}
+
+.colophon {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+
+.colophon span:first-child {
+  font-family: var(--serif);
+  letter-spacing: 0.28em;
+  color: var(--ink-dim);
+}
+
+/* ==========================================================================
+   Minimal QR Modal & Toast
+   ========================================================================== */
+
+.qr-modal {
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  background: #101012;
+  color: var(--ink);
+  width: min(340px, calc(100vw - 36px));
+}
+
+.qr-modal::backdrop {
+  background: rgba(6, 6, 8, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.qr-inner {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--serif);
+  font-size: 0.96rem;
+}
+
+.qr-frame {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  background: #0b0b0c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.qr-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+
+.qr-empty {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qr-empty span {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+
+.qr-empty p {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+
+.editorial-btn {
+  width: 100%;
+  padding: 11px;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 14px);
+  z-index: 50;
+  padding: 9px 16px;
+  background: #141416;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
