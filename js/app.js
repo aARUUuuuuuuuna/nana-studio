@@ -1,5 +1,4 @@
 import { SITE_CONFIG } from "./config.js";
-import { createFluidCanvas } from "./fluid.js";
 
 /* ==========================================================================
    Toast & Clipboard
@@ -33,140 +32,105 @@ async function copyText(text, msg) {
 }
 
 /* ==========================================================================
-   1. Boot Real-Time WebGL Fluid Simulation
+   1. Darkroom Native Horizontal Swipe Gallery (120Hz Touch Inertia)
    ========================================================================== */
-const fluidCanvas = document.getElementById("fluid-canvas");
-const fluid = fluidCanvas ? createFluidCanvas(fluidCanvas) : { burst() {} };
+function initDarkroomGallery() {
+  const track = document.getElementById("gallery-track");
+  const dotsWrap = document.getElementById("gallery-dots");
+  const counterEl = document.getElementById("work-counter");
+  const prevBtn = document.getElementById("gallery-prev");
+  const nextBtn = document.getElementById("gallery-next");
+  if (!track) return;
 
-const touchNote = document.getElementById("touch-note");
-let touchedOnce = false;
-window.addEventListener(
-  "pointermove",
-  () => {
-    if (!touchedOnce && touchNote) {
-      touchedOnce = true;
-      touchNote.textContent = "你留下的痕迹，正在画面里流动";
-      touchNote.classList.add("is-touched");
-    }
-  },
-  { passive: true }
-);
+  const works = SITE_CONFIG.works;
+  const total = works.length;
 
-// Trigger opening cover typography mask reveal
-requestAnimationFrame(() => {
-  document.querySelector(".cover-section")?.classList.add("is-ready");
-});
+  works.forEach((work, idx) => {
+    const slide = document.createElement("article");
+    slide.className = "work-slide";
+    slide.dataset.index = String(idx);
 
-/* ==========================================================================
-   2. Render Codrops Editorial Accordion Works Index (No AI Slop Images)
-   ========================================================================== */
-function initWorksIndex() {
-  const container = document.getElementById("works-index");
-  if (!container) return;
-
-  SITE_CONFIG.works.forEach((work, index) => {
-    const entry = document.createElement("article");
-    entry.className = `work-entry${index === 0 ? " is-open" : ""}`;
-
-    // Only render real user media if configured (skip AI-generated placeholders in V3)
-    const hasRealMedia = work.realMediaUrl && work.realMediaUrl.trim() !== "";
+    const hasMedia = work.realMediaUrl && work.realMediaUrl.trim() !== "";
     let mediaMarkup = `
-      <div class="work-media-slot">
-        <span>REAL FOOTAGE SLOT</span>
-        <p>待替换为「${work.name}」的真实实拍图或 3–5 秒短视频（在 js/config.js 填 realMediaUrl）</p>
+      <div class="slide-empty">
+        <span>WORK 0${idx + 1} · REAL FOOTAGE</span>
+        <p>待替换为「${work.name}」的真实实拍图或 3–5 秒静音视频</p>
       </div>
     `;
-    if (hasRealMedia) {
-      mediaMarkup = work.realMediaUrl.endsWith(".mp4") || work.realMediaUrl.endsWith(".webm")
-        ? `<video src="${work.realMediaUrl}" autoplay muted loop playsinline></video>`
-        : `<img src="${work.realMediaUrl}" alt="${work.name}" loading="lazy" />`;
+    if (hasMedia) {
+      mediaMarkup =
+        work.realMediaUrl.endsWith(".mp4") || work.realMediaUrl.endsWith(".webm")
+          ? `<video src="${work.realMediaUrl}" autoplay muted loop playsinline></video>`
+          : `<img src="${work.realMediaUrl}" alt="${work.name}" loading="lazy" />`;
     }
 
-    entry.innerHTML = `
-      <button type="button" class="work-trigger" aria-expanded="${index === 0}">
-        <div class="work-trigger-top">
-          <h2 class="work-title">${work.name}</h2>
-          <span class="work-toggle-icon">${index === 0 ? "−" : "+"}</span>
-        </div>
-        <div class="work-meta-line">
-          <span>${work.poetic}</span>
-          <span class="work-medium">${work.kind}</span>
-        </div>
-      </button>
-      <div class="work-drawer">
-        <div class="work-drawer-inner">
-          <div class="work-drawer-content">
-            <div class="work-media-frame">${mediaMarkup}</div>
-            <p class="work-quote">${work.quote}</p>
-            <p class="work-story">${work.story}</p>
-          </div>
-        </div>
+    slide.innerHTML = `
+      <div class="slide-frame">${mediaMarkup}</div>
+      <div class="slide-meta">
+        <h3 class="slide-title">${work.name}</h3>
+        <span class="slide-kind">${work.kind}</span>
       </div>
+      <p class="slide-poetic">${work.poetic}</p>
+      <details class="slide-story-toggle">
+        <summary>展开创作手记</summary>
+        <p class="slide-quote">${work.quote}</p>
+        <p class="slide-story">${work.story}</p>
+      </details>
     `;
 
-    const trigger = entry.querySelector(".work-trigger");
-    const icon = entry.querySelector(".work-toggle-icon");
-    trigger.addEventListener("click", () => {
-      const opening = !entry.classList.contains("is-open");
-      container.querySelectorAll(".work-entry.is-open").forEach((other) => {
-        other.classList.remove("is-open");
-        other.querySelector(".work-trigger")?.setAttribute("aria-expanded", "false");
-        const oi = other.querySelector(".work-toggle-icon");
-        if (oi) oi.textContent = "+";
-      });
-      if (opening) {
-        entry.classList.add("is-open");
-        trigger.setAttribute("aria-expanded", "true");
-        icon.textContent = "−";
-        fluid.burst(3);
-      }
-    });
+    track.appendChild(slide);
 
-    container.appendChild(entry);
+    const dot = document.createElement("span");
+    dot.className = `gallery-dot${idx === 0 ? " is-active" : ""}`;
+    dotsWrap?.appendChild(dot);
   });
+
+  const slides = Array.from(track.querySelectorAll(".work-slide"));
+  const dots = Array.from(dotsWrap?.querySelectorAll(".gallery-dot") || []);
+  let currentIdx = 0;
+
+  function setActive(idx) {
+    currentIdx = Math.max(0, Math.min(total - 1, idx));
+    if (counterEl) counterEl.textContent = `${currentIdx + 1} / ${total}`;
+    dots.forEach((d, i) => d.classList.toggle("is-active", i === currentIdx));
+  }
+
+  function scrollToIndex(idx) {
+    const target = slides[Math.max(0, Math.min(total - 1, idx))];
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+  }
+
+  // Track horizontal swipe position cleanly
+  let scrollRaf = null;
+  track.addEventListener(
+    "scroll",
+    () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = null;
+        const trackLeft = track.getBoundingClientRect().left;
+        let closest = 0;
+        let minDist = Infinity;
+        slides.forEach((s, i) => {
+          const dist = Math.abs(s.getBoundingClientRect().left - trackLeft - 22);
+          if (dist < minDist) {
+            minDist = dist;
+            closest = i;
+          }
+        });
+        setActive(closest);
+      });
+    },
+    { passive: true }
+  );
+
+  prevBtn?.addEventListener("click", () => scrollToIndex(currentIdx - 1));
+  nextBtn?.addEventListener("click", () => scrollToIndex(currentIdx + 1));
 }
 
 /* ==========================================================================
-   3. Trace Experiment — Dissolve Any Thought Directly into Live WebGL Fluid
-   ========================================================================== */
-const echoLayer = document.getElementById("fluid-echo-layer");
-
-function castThoughtIntoFluid(text) {
-  const clean = text.trim();
-  if (!clean) return;
-
-  fluid.burst(5);
-
-  if (echoLayer) {
-    const el = document.createElement("span");
-    el.className = "fluid-echo-word";
-    el.textContent = clean;
-    el.style.left = `${28 + Math.random() * 44}%`;
-    el.style.top = `${38 + Math.random() * 28}%`;
-    echoLayer.appendChild(el);
-    setTimeout(() => el.remove(), 4800);
-  }
-  showToast(`「${clean}」已化入画面`);
-}
-
-document.querySelectorAll(".trace-word").forEach((btn) => {
-  btn.addEventListener("click", () => castThoughtIntoFluid(btn.textContent));
-});
-
-const traceForm = document.getElementById("trace-form");
-const traceInput = document.getElementById("trace-input");
-traceForm?.addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (!traceInput.value.trim()) {
-    showToast("先写下一句奇思妙想");
-    return;
-  }
-  castThoughtIntoFluid(traceInput.value);
-  traceInput.value = "";
-});
-
-/* ==========================================================================
-   4. Portrait, QR & Contact Bindings
+   2. Portrait, QR & Contact Bindings
    ========================================================================== */
 function initContactsAndMedia() {
   if (SITE_CONFIG.about?.portraitUrl) {
@@ -213,5 +177,5 @@ function initContactsAndMedia() {
   });
 }
 
-initWorksIndex();
+initDarkroomGallery();
 initContactsAndMedia();

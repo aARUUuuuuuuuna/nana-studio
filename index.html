@@ -3,327 +3,305 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0b0c" />
+  <meta name="theme-color" content="#f4f1ea" />
   <title>NANA — 交互作品与青少年创意实践</title>
   <meta name="description" content="NANA 个人独立站｜用 AI 做有情感与文化温度的交互作品，陪孩子把天马行空的念头做成能玩的作品。" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Full-Viewport Real-Time WebGL Navier-Stokes Fluid Canvas (Direction 1) -->
-  <canvas id="fluid-canvas" class="fluid-canvas" aria-hidden="true"></canvas>
-
-  <!-- Floating Ephemeral Echo Text Layer (When a thought dissolves into the fluid) -->
-  <div class="fluid-echo-layer" id="fluid-echo-layer" aria-hidden="true"></div>
-
-  <!-- Minimal Corner Navigation (Codrops Editorial Style — No Bar, No Clutter) -->
-  <header class="corner-nav" id="corner-nav">
-    <a href="#top" class="nav-mark">NANA</a>
-    <nav class="nav-links" aria-label="主导航">
-      <a href="#works">作品</a>
-      <a href="#practice">创意课</a>
-      <a href="#connect">联系</a>
-    </nav>
+  <!-- Minimal Archival Paper Header -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-mark">NANA</a>
+      <nav class="header-nav" aria-label="主导航">
+        <a href="#works">作品</a>
+        <a href="#practice">创意课</a>
+        <a href="#about">关于</a>
+        <a href="#connect">联系</a>
+      </nav>
+    </div>
   </header>
 
-  <!-- Mobile-First Editorial Vertical Column (Centered cleanly on desktop, full-bleed on phone) -->
-  <main class="editorial-column" id="top">
-
-    <!-- 1. OPENING COVER · Asymmetric Monumental Typography over Live Fluid -->
-    <section class="cover-section">
-      <div class="cover-meta">
-        <span>AI INTERACTIVE ART</span>
-        <span>YOUTH CREATIVE PRACTICE</span>
-      </div>
-
-      <div class="cover-statement">
-        <h1 class="display-title">
-          <span class="reveal-mask"><span class="reveal-line">让每一个</span></span>
-          <span class="reveal-mask"><span class="reveal-line">天马行空的念头</span></span>
-          <span class="reveal-mask"><span class="reveal-line is-accent">有迹可循，有物可依。</span></span>
-        </h1>
-        <p class="cover-sub">
-          在屏幕里滑过指尖，像拨开暗夜里的墨色与微光。<br/>
-          我用 AI 做有情感与文化温度的交互作品，也陪孩子把脑海里的奇思妙想，亲手做成能互动的作品。
-        </p>
-      </div>
-
-      <div class="cover-footer">
-        <span class="touch-note" id="touch-note">轻划屏幕，留下墨迹</span>
-        <div class="cover-actions">
-          <a href="#works" class="editorial-link">看作品 ↗</a>
-          <a href="#practice" class="editorial-link">了解小班课 ↗</a>
+  <main class="page-shell" id="top">
+    <!-- 1. OPENING COVER · Archival Cotton Paper Editorial -->
+    <section class="paper-section cover-section">
+      <div class="col">
+        <div class="issue-bar">
+          <span>AI INTERACTIVE ART</span>
+          <span>YOUTH PRACTICE</span>
         </div>
-      </div>
-    </section>
 
-    <!-- 2. WORKS INDEX · Codrops Editorial Accordion Exhibition (Zero AI Fantasy Slop) -->
-    <section class="chapter" id="works">
-      <div class="chapter-rule">
-        <span class="chapter-kicker">SELECTED WORKS</span>
-        <span class="chapter-cn">交互作品</span>
-      </div>
-
-      <p class="chapter-intro">
-        不把 AI 当作流水线提效工具，而是用来封存文化、声音与距离的媒介。点击任一作品展开手记。
-      </p>
-
-      <div class="works-index" id="works-index">
-        <!-- Hydrated from js/config.js -->
-      </div>
-    </section>
-
-    <!-- 3. LIVE FLUID THOUGHT · 把一句奇思妙想投进流体暗场 -->
-    <section class="chapter trace-chapter" id="trace">
-      <div class="chapter-rule">
-        <span class="chapter-kicker">TRACE EXPERIMENT</span>
-        <span class="chapter-cn">把念头放进画面</span>
-      </div>
-
-      <p class="trace-lead">
-        写下一句孩子的奇思妙想，或点选一个词，看它在背景的实时流体里化开一道只属于此刻的痕迹。
-      </p>
-
-      <div class="trace-prompts" id="trace-prompts">
-        <button type="button" class="trace-word">会飞的鲸</button>
-        <button type="button" class="trace-word">穿雨衣的小猫</button>
-        <button type="button" class="trace-word">听见风的颜色</button>
-        <button type="button" class="trace-word">另一座城的灯</button>
-      </div>
-
-      <form class="trace-form" id="trace-form">
-        <input
-          type="text"
-          id="trace-input"
-          class="trace-input"
-          maxlength="18"
-          placeholder="写一句此刻想到的念头…"
-          autocomplete="off"
-        />
-        <button type="submit" class="trace-submit">投进画面 ↗</button>
-      </form>
-    </section>
-
-    <!-- 4. YOUTH CREATIVE PRACTICE · 克制编辑部课程表 -->
-    <section class="chapter" id="practice">
-      <div class="chapter-rule">
-        <span class="chapter-kicker">CREATIVE PRACTICE</span>
-        <span class="chapter-cn">青少年 AI 创意实践</span>
-      </div>
-
-      <p class="chapter-intro">
-        不贩卖焦虑，不做流水线刷题。创意起点永远来自孩子的画稿与决定，AI 只是帮他们跨过技术高墙的画笔。
-      </p>
-
-      <div class="program-list">
-        <article class="program-item">
-          <div class="program-head">
-            <h2 class="program-title">AI 创意启蒙创造营</h2>
-            <span class="program-tag">8–12 岁 · 零基础</span>
-          </div>
-          <p class="program-desc">
-            从孩子自己的一句奇思妙想出发，亲手做出属于自己的互动小游戏、有声绘本或会回应人的小网页。
+        <div class="cover-body">
+          <p class="cover-kicker">独立交互创作者 · 青少年 AI 创意陪伴</p>
+          <h1 class="cover-title">
+            让每一个<br/>
+            天马行空的念头<br/>
+            都有迹可循，有物可依。
+          </h1>
+          <p class="cover-lead">
+            我不把 AI 当作流水线工具，而是用来封存情绪、文化与瞬间微光的媒介；也陪孩子把脑海里的奇思妙想，亲手做成真正能玩、能互动的作品。
           </p>
-          <div class="program-facts">
-            <div><span>形态</span>线上小班实时共创</div>
-            <div><span>成品</span>1 件带独立链接、发给家人就能玩的原创作品</div>
-            <div><span>报名</span>小班制 · 私信了解更多</div>
-          </div>
-          <details class="syllabus-toggle">
-            <summary>查看创作大纲</summary>
-            <ol class="syllabus-list">
-              <li><span>一 · 捕获念头</span>把孩子天马行空的想法画成纸上手稿与故事分镜</li>
-              <li><span>二 · 审美定调</span>一起挑选色彩、光影与视觉气质，拒绝粗糙流水线模板</li>
-              <li><span>三 · 交互搭建</span>用 AI 协作加入点击、声音或手势反馈，让画面活起来</li>
-              <li><span>四 · 发布讲述</span>生成专属线上作品链接，由孩子亲口讲述自己的创作</li>
-            </ol>
-          </details>
-        </article>
+        </div>
 
-        <article class="program-item">
-          <div class="program-head">
-            <h2 class="program-title">个性化交互作品营</h2>
-            <span class="program-tag">12–16 岁 · 深度共创</span>
+        <div class="cover-foot">
+          <a href="#works" class="ink-btn">浏览交互作品 →</a>
+          <a href="#practice" class="ghost-link">了解小班课</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DARKROOM INSERT · Native Horizontal Swipe Gallery (Zero WebGL Lag) -->
+    <section class="darkroom-band" id="works" aria-label="交互作品展厅">
+      <div class="col">
+        <div class="band-head">
+          <div>
+            <span class="band-en">SELECTED WORKS</span>
+            <h2 class="band-title">暗房作品插页</h2>
           </div>
-          <p class="program-desc">
-            面向有独立表达欲的青少年。一对一梳理个人主题，从构思、视觉审美到交互落地，完整打磨一件代表作。
+          <div class="swipe-status" aria-live="polite">
+            <span id="work-counter">1 / 4</span>
+          </div>
+        </div>
+        <p class="band-hint">左右轻滑翻阅作品 · 点击展开完整创作手记</p>
+      </div>
+
+      <!-- Full-bleed Native Snap Horizontal Track -->
+      <div class="gallery-track" id="gallery-track" role="region" aria-label="作品横滑画廊">
+        <!-- Rendered dynamically from js/config.js -->
+      </div>
+
+      <div class="col">
+        <div class="gallery-controls">
+          <div class="gallery-dots" id="gallery-dots" aria-hidden="true"></div>
+          <div class="gallery-arrows">
+            <button type="button" class="arrow-btn" id="gallery-prev" aria-label="上一件作品">←</button>
+            <button type="button" class="arrow-btn" id="gallery-next" aria-label="下一件作品">→</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. YOUTH CREATIVE PRACTICE · Warm Archival Editorial -->
+    <section class="paper-section chapter" id="practice">
+      <div class="col">
+        <div class="chapter-head">
+          <span class="chapter-en">CREATIVE PRACTICE</span>
+          <h2 class="chapter-title">青少年 AI 创意实践</h2>
+        </div>
+
+        <p class="chapter-lead">
+          不贩卖焦虑，不做流水线刷题。创意起点永远来自孩子的画稿与决定，AI 只是帮他们跨过技术高墙的画笔。
+        </p>
+
+        <div class="program-stack">
+          <article class="program-card">
+            <div class="program-top">
+              <h3 class="program-name">AI 创意启蒙创造营</h3>
+              <span class="program-age">8–12 岁 · 零基础</span>
+            </div>
+            <p class="program-desc">
+              从孩子自己的一句奇思妙想出发，亲手做出属于自己的互动小游戏、有声绘本或会回应人的小网页。
+            </p>
+            <dl class="program-meta">
+              <div><dt>形态</dt><dd>线上小班实时共创</dd></div>
+              <div><dt>成品</dt><dd>1 件带独立链接、发给家人就能玩的原创作品</dd></div>
+              <div><dt>报名</dt><dd class="is-stamp">小班制 · 私信了解更多</dd></div>
+            </dl>
+            <details class="syllabus-box">
+              <summary>查看创作大纲</summary>
+              <ol class="syllabus-steps">
+                <li><strong>一 · 捕获念头</strong><span>把孩子天马行空的想法画成纸上手稿与故事分镜</span></li>
+                <li><strong>二 · 审美定调</strong><span>一起挑选色彩、光影与视觉气质，拒绝粗糙流水线模板</span></li>
+                <li><strong>三 · 交互搭建</strong><span>用 AI 协作加入点击、声音或手势反馈，让画面活起来</span></li>
+                <li><strong>四 · 发布讲述</strong><span>生成专属线上作品链接，由孩子亲口讲述自己的创作</span></li>
+              </ol>
+            </details>
+          </article>
+
+          <article class="program-card">
+            <div class="program-top">
+              <h3 class="program-name">个性化交互作品营</h3>
+              <span class="program-age">12–16 岁 · 深度共创</span>
+            </div>
+            <p class="program-desc">
+              面向有独立表达欲的青少年。一对一梳理个人主题，从构思、视觉审美到交互落地，完整打磨一件代表作。
+            </p>
+            <dl class="program-meta">
+              <div><dt>形态</dt><dd>线上精品小班 + 主题一对一打磨</dd></div>
+              <div><dt>成品</dt><dd>完整交互作品 + 专属线上展示页与创作手记</dd></div>
+              <div><dt>报名</dt><dd class="is-stamp">小班制 · 私信了解更多</dd></div>
+            </dl>
+            <details class="syllabus-box">
+              <summary>查看创作大纲</summary>
+              <ol class="syllabus-steps">
+                <li><strong>一 · 主题深挖</strong><span>从个人兴趣、生活观察或文化记忆中确立独一无二的选题</span></li>
+                <li><strong>二 · 视觉叙事</strong><span>建立完整的页面节奏、字体排版与交互体验原型</span></li>
+                <li><strong>三 · 深度实现</strong><span>人机协作完成核心互动逻辑、动效细节与真机调优</span></li>
+                <li><strong>四 · 策展归档</strong><span>沉淀独立作品展示页与完整创作手记，成为长期个人资产</span></li>
+              </ol>
+            </details>
+          </article>
+        </div>
+
+        <!-- 4 项核心能力收获 -->
+        <div class="editorial-block">
+          <h3 class="block-label">孩子真正带走的能力</h3>
+          <div class="ability-grid">
+            <div class="ability-item">
+              <h4>审美判断力</h4>
+              <p>分辨什么叫克制与好看，不再被粗糙的默认模板喂养。</p>
+            </div>
+            <div class="ability-item">
+              <h4>拆解与表达力</h4>
+              <p>把脑海里模糊的灵感，说清楚、画出来、分步落地。</p>
+            </div>
+            <div class="ability-item">
+              <h4>人机主导权</h4>
+              <p>学会指挥 AI 成为画笔与助手，而不是被 AI 替代思考。</p>
+            </div>
+            <div class="ability-item">
+              <h4>独立完成感</h4>
+              <p>从 0 到 1 亲手做出能分享给全世界的真实交互作品。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 适合 / 不适合 双向筛选 -->
+        <div class="editorial-block fit-wrap">
+          <div class="fit-group">
+            <h3 class="block-label">适合这样的家庭</h3>
+            <ul class="fit-list">
+              <li>孩子爱发呆、爱编故事，对美和好玩的东西有好奇心</li>
+              <li>希望孩子在 AI 时代学会主动创造，而不只是被动刷屏</li>
+              <li>认可作品质量与独立思考，愿意给孩子留出摸索的时间</li>
+            </ul>
+          </div>
+          <div class="fit-group is-muted">
+            <h3 class="block-label">可能不太适合</h3>
+            <ul class="fit-list">
+              <li>只追求短期考级拿证、套模板速成的家庭</li>
+              <li>希望像传统软件班一样按步骤背快捷键的家庭</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="process-bar" aria-label="创作四步">
+          <span>念头</span><span>/</span><span>手稿</span><span>/</span><span>交互</span><span>/</span><span>作品</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ABOUT NANA · Book-Plate Portrait & Calm Bio -->
+    <section class="paper-section chapter" id="about">
+      <div class="col">
+        <div class="chapter-head">
+          <span class="chapter-en">ABOUT</span>
+          <h2 class="chapter-title">关于 NANA</h2>
+        </div>
+
+        <div class="portrait-plate" id="portrait-slot">
+          <div class="portrait-empty">
+            <span>PORTRAIT</span>
+            <p>待放入 1 张 NANA 真人创作侧影（assets/portrait.jpg）</p>
+          </div>
+        </div>
+
+        <div class="about-copy">
+          <p>
+            我不是科班程序员，也没有学院派艺术背景。从园林景观专业出发，零美术基础靠自学一步步跨界进入空间视觉领域；后来遇见 AI，发现那些原本只停留在脑海里的情绪、声音与文化记忆，终于有了被亲手做出来的可能。
           </p>
-          <div class="program-facts">
-            <div><span>形态</span>线上精品小班 + 主题一对一打磨</div>
-            <div><span>成品</span>完整交互作品 + 专属线上展示页与创作手记</div>
-            <div><span>报名</span>小班制 · 私信了解更多</div>
+          <p>
+            因为自己走过从零摸索的路，所以我更相信：稀缺的从来不是标准答案，而是一个人敢把奇思妙想当真的瞬间。现在，我一边继续做有温度的交互作品，一边陪更多孩子，把他们的念头做成看得见、摸得着的作品。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CONNECT & 5 PRACTICAL FAQs -->
+    <section class="paper-section chapter connect-section" id="connect">
+      <div class="col">
+        <div class="chapter-head">
+          <span class="chapter-en">CONNECT</span>
+          <h2 class="chapter-title">找到我</h2>
+        </div>
+
+        <p class="chapter-lead">
+          关于作品交流或青少年小班课排期，欢迎直接复制微信号或抖音私信。
+        </p>
+
+        <p class="gentle-note">
+          还没打算报课也没关系——加微信备注「观察」或「看作品」，偶尔同步新做的交互小作品与不定期体验课预告，绝不群发推销。
+        </p>
+
+        <div class="contact-list">
+          <div class="contact-row">
+            <div class="contact-main">
+              <span class="contact-k">个人微信</span>
+              <span class="contact-v" id="wechat-value">微信号待补充</span>
+            </div>
+            <div class="contact-actions">
+              <button type="button" class="paper-btn" data-copy-wechat>复制</button>
+              <button type="button" class="paper-btn is-outline" data-open-qr>二维码</button>
+            </div>
           </div>
-          <details class="syllabus-toggle">
-            <summary>查看创作大纲</summary>
-            <ol class="syllabus-list">
-              <li><span>一 · 主题深挖</span>从个人兴趣、生活观察或文化记忆中确立独一无二的选题</li>
-              <li><span>二 · 视觉叙事</span>建立完整的页面节奏、字体排版与交互体验原型</li>
-              <li><span>三 · 深度实现</span>人机协作完成核心互动逻辑、动效细节与真机调优</li>
-              <li><span>四 · 策展归档</span>沉淀独立作品展示页与完整创作手记，成为长期个人资产</li>
-            </ol>
+
+          <div class="contact-row">
+            <div class="contact-main">
+              <span class="contact-k">抖音</span>
+              <span class="contact-v" id="douyin-value">Nana不只是设计师</span>
+              <span class="contact-id" id="douyin-id">52255770987</span>
+            </div>
+            <div class="contact-actions">
+              <button type="button" class="paper-btn" data-copy-douyin>复制号</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>零基础、不会画画也不会写代码能学吗？</summary>
+            <p>可以。不要求编程或素描基础，最重要的是孩子有好奇心和想表达的念头，创作方法会在课上一步步带着完成。</p>
           </details>
-        </article>
-      </div>
-
-      <!-- 4 项核心能力收获 -->
-      <div class="sub-block">
-        <div class="sub-label">孩子真正带走的能力</div>
-        <div class="abilities-grid">
-          <div class="ability-cell">
-            <h3>审美判断力</h3>
-            <p>分辨什么叫克制与好看，不再被粗糙的默认模板喂养。</p>
-          </div>
-          <div class="ability-cell">
-            <h3>拆解与表达力</h3>
-            <p>学会把脑海里模糊的灵感，说清楚、画出来、分步落地。</p>
-          </div>
-          <div class="ability-cell">
-            <h3>人机主导权</h3>
-            <p>学会指挥 AI 成为画笔与助手，而不是被 AI 替代思考。</p>
-          </div>
-          <div class="ability-cell">
-            <h3>独立完成感</h3>
-            <p>从 0 到 1 亲手做出能分享给全世界的真实交互作品。</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 适合谁 / 不适合谁 双向筛选 -->
-      <div class="sub-block fit-grid">
-        <div class="fit-col">
-          <div class="sub-label">适合这样的家庭</div>
-          <ul class="fit-list">
-            <li>孩子爱发呆、爱编故事，对美和好玩的东西有好奇心</li>
-            <li>希望孩子在 AI 时代学会主动创造，而不只是被动刷屏</li>
-            <li>认可作品质量与独立思考，愿意给孩子留出摸索的时间</li>
-          </ul>
-        </div>
-        <div class="fit-col is-muted">
-          <div class="sub-label">可能不太适合</div>
-          <ul class="fit-list">
-            <li>只追求短期考级拿证、套模板速成的家庭</li>
-            <li>希望像传统软件班一样按步骤背快捷键的家庭</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="steps-line">
-        <span>念头</span>
-        <span>/</span>
-        <span>手稿</span>
-        <span>/</span>
-        <span>交互</span>
-        <span>/</span>
-        <span>作品</span>
-      </div>
-    </section>
-
-    <!-- 5. ABOUT NANA · 极简自述 + 真人实拍画幅 -->
-    <section class="chapter" id="about">
-      <div class="chapter-rule">
-        <span class="chapter-kicker">ABOUT</span>
-        <span class="chapter-cn">关于 NANA</span>
-      </div>
-
-      <div class="portrait-slot" id="portrait-slot">
-        <!-- When portraitUrl is set in js/config.js, renders crisp unrounded film portrait -->
-        <div class="portrait-empty">
-          <span>PORTRAIT</span>
-          <p>待放入 1 张 NANA 真人创作侧影（assets/portrait.jpg）</p>
-        </div>
-      </div>
-
-      <div class="about-prose">
-        <p>
-          从园林景观专业出发，零美术基础靠自学一步步跨界空间视觉；后来遇见 AI，发现那些原本只停留在脑海里的情绪、声音与文化记忆，终于有了被亲手做出来的可能。
-        </p>
-        <p>
-          因为自己走过从零摸索的路，所以我更相信：稀缺的从来不是标准答案，而是一个人敢把奇思妙想当真的瞬间。现在，我继续做有温度的交互作品，也陪更多孩子，把他们的念头做成看得见的作品。
-        </p>
-      </div>
-    </section>
-
-    <!-- 6. CONNECT & FAQ · 极简工作室名片 -->
-    <section class="chapter connect-chapter" id="connect">
-      <div class="chapter-rule">
-        <span class="chapter-kicker">CONNECT</span>
-        <span class="chapter-cn">找到我</span>
-      </div>
-
-      <p class="chapter-intro">
-        作品交流或小班课排期咨询，直接复制微信号或抖音私信。
-      </p>
-      <p class="no-pressure-note">
-        还没打算报课也没关系——加微信备注「观察」或「看作品」，偶尔同步新做的交互小作品与不定期体验课预告，绝不群发推销。
-      </p>
-
-      <div class="contact-table">
-        <div class="contact-line">
-          <div class="contact-col">
-            <span class="contact-k">微信</span>
-            <span class="contact-v" id="wechat-value">微信号待补充</span>
-          </div>
-          <div class="contact-ops">
-            <button type="button" class="text-btn" data-copy-wechat>复制</button>
-            <button type="button" class="text-btn" data-open-qr>二维码</button>
-          </div>
+          <details class="faq-item">
+            <summary>用 AI 做作品，会不会变成“AI 代工”？</summary>
+            <p>不会。主题、草稿、审美取舍和互动规则全部由孩子自己决定，AI 只负责把想法加速落地。</p>
+          </details>
+          <details class="faq-item">
+            <summary>家里需要准备什么设备？平板可以吗？</summary>
+            <p>建议准备一台普通笔记本或台式电脑（Windows / Mac 均可）加稳定网络，方便孩子完整体验网页与交互创作；平板操作受限，不建议单独用平板上课。</p>
+          </details>
+          <details class="faq-item">
+            <summary>AI 工具需要家长额外花钱买会员吗？需要全程陪读吗？</summary>
+            <p>不需要提前购买任何付费软件或会员，课上会统一引导使用免费或已配置好的创作环境；也不要求家长懂代码或全程陪读，孩子可独立跟练。</p>
+          </details>
+          <details class="faq-item">
+            <summary>课程排期与分组怎么了解？</summary>
+            <p>线上精品小班制，保证每个孩子的想法都能被认真打磨。复制微信号或扫码私信，我会按孩子年龄发近期排期。</p>
+          </details>
         </div>
 
-        <div class="contact-line">
-          <div class="contact-col">
-            <span class="contact-k">抖音</span>
-            <span class="contact-v" id="douyin-value">Nana不只是设计师</span>
-            <span class="contact-id" id="douyin-id">52255770987</span>
-          </div>
-          <div class="contact-ops">
-            <button type="button" class="text-btn" data-copy-douyin>复制号</button>
-          </div>
-        </div>
+        <footer class="colophon">
+          <span class="colophon-mark">NANA</span>
+          <span>让每一个天马行空的念头都有迹可循</span>
+        </footer>
       </div>
-
-      <div class="faq-block">
-        <details class="faq-row">
-          <summary>零基础、不会画画也不会写代码能学吗？</summary>
-          <p>可以。不要求编程或素描基础，最重要的是孩子有好奇心和想表达的念头，创作方法会在课上一步步带着完成。</p>
-        </details>
-        <details class="faq-row">
-          <summary>用 AI 做作品，会不会变成“AI 代工”？</summary>
-          <p>不会。主题、草稿、审美取舍和互动规则全部由孩子自己决定，AI 只负责把想法加速落地。</p>
-        </details>
-        <details class="faq-row">
-          <summary>家里需要准备什么设备？平板可以吗？</summary>
-          <p>建议准备一台普通笔记本或台式电脑（Windows / Mac 均可）加稳定网络，方便孩子完整体验网页与交互创作；平板操作受限，不建议单独用平板上课。</p>
-        </details>
-        <details class="faq-row">
-          <summary>AI 工具需要家长额外花钱买会员吗？需要全程陪读吗？</summary>
-          <p>不需要提前购买任何付费软件或会员，课上会统一引导使用免费或已配置好的创作环境；也不要求家长懂代码或全程陪读，孩子可独立跟练。</p>
-        </details>
-        <details class="faq-row">
-          <summary>课程排期与分组怎么了解？</summary>
-          <p>线上精品小班制，保证每个孩子的想法都能被认真打磨。复制微信号或扫码私信，我会按孩子年龄发近期排期。</p>
-        </details>
-      </div>
-
-      <footer class="colophon">
-        <span>NANA</span>
-        <span>让每一个天马行空的念头都有迹可循</span>
-      </footer>
     </section>
   </main>
 
-  <!-- Minimal WeChat QR Dialog -->
-  <dialog class="qr-modal" id="qr-dialog" aria-labelledby="qr-heading">
-    <div class="qr-inner">
-      <div class="qr-top">
-        <span id="qr-heading">微信扫码</span>
-        <button type="button" class="text-btn" id="qr-close">关闭</button>
+  <!-- Minimal Paper QR Dialog -->
+  <dialog class="qr-dialog" id="qr-dialog" aria-labelledby="qr-title">
+    <div class="qr-sheet">
+      <div class="qr-head">
+        <span id="qr-title">微信扫码</span>
+        <button type="button" class="close-link" id="qr-close">关闭</button>
       </div>
-      <div class="qr-frame" id="qr-box">
+      <div class="qr-box" id="qr-box">
         <div class="qr-empty">
           <span>QR CODE</span>
-          <p>放入 assets/wechat-qr.png 并在 js/config.js 配置路径即可显示</p>
+          <p>将二维码放入 assets/wechat-qr.png 并在 js/config.js 配置路径即可显示</p>
         </div>
       </div>
-      <button type="button" class="editorial-btn" data-copy-wechat>一键复制微信号</button>
+      <button type="button" class="ink-btn qr-full-btn" data-copy-wechat>一键复制微信号</button>
     </div>
   </dialog>
 
