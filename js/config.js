@@ -1,119 +1,115 @@
 /**
- * NANA 个人独立站总配置（V5 · 三幕 3D 潮玩电影开场 × 奶油画册弹窗）
- * 后续补充任何真实素材（微信号、二维码、转场视频、作品实拍、抖音主页截图）只需改这一份文件。
+ * NANA 个人独立站总配置（V7 · 电影级全屏动效 × 水面拖尾 × 奶油画册弹窗）
  */
 export const SITE_CONFIG = {
   contact: {
     wechatId: "NANA_WECHAT_PLACEHOLDER",
     wechatDisplay: "微信号待补充（上线前替换）",
-    wechatQrUrl: "", // 放入 "./assets/wechat-qr.png" 后自动显示
+    wechatQrUrl: "",
     douyinName: "Nana不只是设计师",
     douyinId: "52255770987",
-    douyinShotUrl: "", // 可选：放入你的抖音主页真实截图 "./assets/douyin-profile.jpg"
+    douyinShotUrl: "",
   },
 
-  /**
-   * 3 幕 3D 潮玩开场资产
-   * 当你用 Flow / Veo / 即梦做好 2 段首尾帧过渡 MP4 后，
-   * 放进 ./assets/videos/ 并在 transitions 里填路径即可自动升级为真·一镜到底转场！
-   */
   hero: {
     scenes: [
       {
         id: "01",
         tabLabel: "01 开场",
         image: "./assets/scenes/scene-01.jpg",
-        eyebrow: "AI 交互作品 · 青少年创意实践",
+        eyebrow: "AI INTERACTIVE ART · YOUTH PRACTICE",
         title: "让每一个天马行空的念头\n都有迹可循，有物可依。",
-        body: "常年粉发、爱黑猫，用 AI 把脑海里一闪而过的念头，做成看得见、摸得着的光。",
-        primaryAction: { label: "进入下一幕 ↓", action: "next" },
-        secondaryAction: { label: "直接看作品", href: "#works" },
+        body: "常年粉发、爱黑猫，用 AI 创造有情感与文化温度的交互作品。",
+        primaryAction: { label: "进入下一个画面 ↓", action: "next" },
+        secondaryAction: { label: "探索精选作品", href: "#works" },
       },
       {
         id: "02",
         tabLabel: "02 关于我",
         image: "./assets/scenes/scene-02.jpg",
-        eyebrow: "关于 NANA",
-        title: "零基础自学跨界，\n把情绪与文化做成交互作品。",
-        body: "从园林景观出发，零美术基础一步步自学跨界空间视觉；遇见 AI 之后，开始用代码与光影留存声音、文化与牵挂。",
-        primaryAction: { label: "进入下一幕 ↓", action: "next" },
-        secondaryAction: { label: "读完整自述 ↗", action: "open-about" },
+        eyebrow: "ABOUT NANA",
+        title: "零基础自学跨界，\n让情绪与文化变得可触碰。",
+        body: "从园林景观出发，零美术基础一步步跨界空间视觉；遇见 AI 后，用代码与光影留存声音、文化与牵挂。",
+        primaryAction: { label: "进入下一个画面 ↓", action: "next" },
+        secondaryAction: { label: "阅读完整自述 ↗", action: "open-about" },
       },
       {
         id: "03",
         tabLabel: "03 陪孩子造梦",
         image: "./assets/scenes/scene-03.jpg",
-        eyebrow: "青少年 AI 创意实践",
+        eyebrow: "YOUTH CREATIVE PRACTICE",
         title: "孩子负责天马行空，\n我们一起做成能玩的作品。",
-        body: "不贩卖焦虑，不做流水线刷题。小班制陪伴孩子走完从草稿、审美到真实交互成品的造物闭环。",
-        primaryAction: { label: "浏览作品与课程 ↓", href: "#works" },
-        secondaryAction: { label: "私信了解排期", href: "#connect" },
+        body: "不贩卖焦虑，不做流水线刷题。小班制陪伴孩子走完从手稿、审美到真实交互成品的造物闭环。",
+        primaryAction: { label: "探索精选作品 ↓", href: "#works" },
+        secondaryAction: { label: "和我聊聊 ↗", href: "#connect" },
       },
     ],
-    // 预留一镜到底过渡视频槽位（生成后填入路径如 "./assets/videos/trans-1-2.mp4" 即可自动生效）
+    // 接入一镜到底过渡视频后（如 "./assets/videos/trans-1-2.mp4"），切换时自动无缝播放真视频！
     transitions: {
       "0->1": "",
       "1->2": "",
     },
   },
 
-  /**
-   * 4 件代表交互作品（点击弹出暖奶油纸色精装画册详情）
-   */
   works: [
     {
-      id: "tree",
-      index: "01",
-      name: "蒙古文 AI 交互圣诞树",
-      tag: "文化光影交互",
-      summary: "当指尖靠近，古老的字迹在冬夜里亮成一棵会回应人的树。",
-      quote: "“传统文化不该只被放进玻璃柜，它应该能被伸手触碰。”",
-      story:
-        "把熟悉的节日意象与蒙古文字母结合，通过手势感应与实时光影反馈，让每一次触碰都在树冠上生出独一无二的星火与留痕。",
-      mediaUrl: "", // 填入真实实拍图或静音 MP4，如 "./assets/works/tree.mp4"
-      accentNote: "手势交互 · 实时光影",
-    },
-    {
-      id: "mor",
-      index: "02",
-      name: "MÖR · 墨尔",
-      tag: "互动留痕原型",
-      summary: "把你的照片与颜色揉进蒙古文字母里，让作品真正记住你的存在。",
-      quote: "“Mör 在蒙语里是足迹与痕迹——来看展的人，本身就是画的一部分。”",
-      story:
-        "观者的照片色彩会被实时提取、染色并编织进流动的蒙古文字母结构中。走开之后，你留下的那抹光依然停在作品里。",
-      mediaUrl: "",
-      accentNote: "色彩采样 · 动态字体",
-    },
-    {
       id: "voice",
-      index: "03",
+      index: "01",
+      featured: true,
       name: "《只有你这样叫我》",
       tag: "声音情绪肖像",
+      cover: "./assets/works/voice.jpg",
+      playLabel: "内置收声试玩",
       summary: "收集亲人唤你名字时的声波，化作一幅会呼吸的光影肖像。",
       quote: "“有些称呼只属于一个人，听见的那一秒，光就有了温度。”",
       story:
         "将亲人轻唤名字的音频波形与语调起伏转译为流动的文字光晕与人物轮廓，让看不见的牵挂变成可以珍藏的视觉记忆。",
-      mediaUrl: "",
-      accentNote: "声波转译 · 视觉情绪",
+      accentNote: "声波转译 · 实时光影",
     },
     {
       id: "window",
-      index: "04",
+      index: "02",
+      featured: false,
       name: "《另一边的窗》",
       tag: "跨城情感硬件实验",
+      cover: "./assets/works/window.jpg",
+      playLabel: "内置敲窗试玩",
       summary: "隔着两座城，敲一敲窗，另一边就会亮起微光。",
       quote: "“不必发长长的消息，亮一下灯，就知道你想我了。”",
       story:
         "基于 ESP32 打造的跨城市情感交互小窗实验。当一端轻触窗框，另一端远方的微光便会同步呼吸亮起，像一声无声的晚安。",
-      mediaUrl: "",
       accentNote: "ESP32 硬件 · 远程感应",
+    },
+    {
+      id: "mor",
+      index: "03",
+      featured: false,
+      name: "MÖR · 墨尔",
+      tag: "互动留痕原型",
+      cover: "./assets/works/mor.jpg",
+      playLabel: "内置留痕试玩",
+      summary: "把你的照片与颜色揉进蒙古文字母里，让作品真正记住你的存在。",
+      quote: "“Mör 在蒙语里是足迹与痕迹——来看展的人，本身就是画的一部分。”",
+      story:
+        "观者的照片色彩会被实时提取、染色并编织进流动的蒙古文字母结构中。走开之后，你留下的那抹光依然停在作品里。",
+      accentNote: "色彩采样 · 动态字体",
+    },
+    {
+      id: "tree",
+      index: "04",
+      featured: false,
+      name: "蒙古文 AI 交互圣诞树",
+      tag: "文化光影交互",
+      cover: "./assets/works/tree.jpg",
+      playLabel: "内置点星试玩",
+      summary: "当指尖靠近，古老的字迹在冬夜里亮成一棵会回应人的树。",
+      quote: "“传统文化不该只被放进玻璃柜，它应该能被伸手触碰。”",
+      story:
+        "把熟悉的节日意象与蒙古文字母结合，通过手势感应与实时光影反馈，让每一次触碰都在树冠上生出独一无二的星火与留痕。",
+      accentNote: "手势交互 · 实时光影",
     },
   ],
 
-  /**
-   * 两阶梯青少年 AI 创意实践（点击在奶油纸色手册弹窗里看完整大纲与家长说明）
-   */
   programs: [
     {
       id: "lab-starter",

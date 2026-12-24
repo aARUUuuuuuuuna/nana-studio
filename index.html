@@ -9,93 +9,67 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Minimal Floating Top Bar with Sound & Roaming Black Cat Toy Controls -->
+  <!-- Opening Cinema Shutter Preloader -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <span class="preloader-brand">NANA</span>
+      <div class="preloader-bar"><span id="preloader-fill"></span></div>
+      <span class="preloader-num" id="preloader-num">00</span>
+    </div>
+  </div>
+
+  <!-- Silky 60fps Water-Ripple Trail Overlay (Toggleable like wenting-visual-portfolio) -->
+  <canvas id="ripple-canvas" class="ripple-canvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal Bar-Free Top Nav -->
   <header class="top-nav" id="top-nav">
     <a href="#stage" class="nav-brand">NANA</a>
     <nav class="nav-menu" aria-label="导航">
-      <button type="button" class="icon-chip" id="cat-toggle-btn" title="放出一只小黑猫陪你逛网页">🐾 黑猫</button>
-      <button type="button" class="icon-chip" id="sound-toggle-btn" aria-label="开关互动音效" title="开关互动音效">🔊</button>
-      <a href="#works">玩作品</a>
-      <a href="#connect" class="nav-pill">私信 ↗</a>
+      <button type="button" class="ripple-toggle is-on" id="ripple-toggle">水面拖尾</button>
+      <a href="#works">精选作品</a>
+      <a href="#practice">创意课</a>
+      <a href="#connect" class="nav-cta">联系 ↗</a>
     </nav>
   </header>
 
   <!-- ======================================================================
-       PART 1 · 3-ACT INTERACTIVE 3D COLLECTIBLE STAGE (Every Prop Is Playable!)
+       PART 1 · FULL-BLEED 100dvh CINEMA 3-ACT STAGE (Zero Tourist Dots, Pure Motion)
        ====================================================================== -->
-  <section class="hero-stage" id="stage" aria-label="NANA 三幕可交互开场">
+  <section class="hero-stage" id="stage" aria-label="NANA 三幕电影开场">
     <div class="hero-shell">
-      <!-- Exact 9:16 Coordinate-Locked Visual Frame so Hotspots Align Pixel-Perfectly -->
+      <!-- Full-bleed Cinema Visual Layer (Supports Real Video Morph + Smooth Depth Dolly) -->
       <div class="stage-visual" id="stage-visual">
-        <div class="scene-frame-916" id="scene-frame-916">
-          <img src="./assets/scenes/scene-01.jpg" alt="NANA 3D 潮玩开场第 1 幕" class="scene-img is-active" data-scene-img="0" />
-          <img src="./assets/scenes/scene-02.jpg" alt="NANA 3D 潮玩第 2 幕：樱花粉袖口钻出双黑猫" class="scene-img" data-scene-img="1" />
-          <img src="./assets/scenes/scene-03.jpg" alt="NANA 3D 潮玩第 3 幕：双黑猫与奇思妙想发光斜塔" class="scene-img" data-scene-img="2" />
+        <div class="parallax-rig" id="parallax-rig">
+          <div class="scene-layer is-active" data-scene-layer="0">
+            <img src="./assets/scenes/scene-01.jpg" alt="NANA 第 1 幕：弯月双黑猫水晶球" class="scene-img" draggable="false" />
+          </div>
+          <div class="scene-layer" data-scene-layer="1">
+            <img src="./assets/scenes/scene-02.jpg" alt="NANA 第 2 幕：樱花粉袖口双黑猫" class="scene-img" draggable="false" />
+          </div>
+          <div class="scene-layer" data-scene-layer="2">
+            <img src="./assets/scenes/scene-03.jpg" alt="NANA 第 3 幕：双黑猫与发光造物斜塔" class="scene-img" draggable="false" />
+          </div>
 
-          <!-- Seamless Video Transition Slot (Activates when MP4s are added to js/config.js) -->
+          <!-- Seamless Real AI Video Transition Layer -->
           <video id="transition-video" class="transition-video" muted playsinline preload="auto"></video>
 
-          <!-- Dynamic Visual FX Overlays (Window Dimmer & CRT TV Channel Screen on Scene 03) -->
-          <div class="win-lamp-fx" id="win-lamp-fx" aria-hidden="true"></div>
-          <div class="crt-channel-fx" id="crt-channel-fx" aria-hidden="true"></div>
-
-          <!-- Localized Sparkle Burst & Speech Bubble Layer -->
-          <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
-          <div class="scene-bubble" id="scene-bubble" role="status" aria-live="polite"></div>
-
-          <!-- Scene 01 Playable Hotspots -->
-          <div class="hotspot-group is-active" data-hotspot-group="0">
-            <button type="button" class="hotspot" data-prop="orb" style="left:84%;top:35.5%;width:22%;height:13%;" aria-label="轻点弯月双黑猫水晶球">
-              <span class="beacon"></span>
-            </button>
-            <button type="button" class="hotspot" data-prop="hand" style="left:24%;top:53%;width:26%;height:15%;" aria-label="和 NANA 击掌">
-              <span class="beacon"></span>
-            </button>
-          </div>
-
-          <!-- Scene 02 Playable Hotspots -->
-          <div class="hotspot-group" data-hotspot-group="1">
-            <button type="button" class="hotspot" data-prop="palm-cat" style="left:80%;top:31%;width:22%;height:14%;" aria-label="轻点掌心摸星黑猫">
-              <span class="beacon"></span>
-            </button>
-            <button type="button" class="hotspot" data-prop="sleeve-cat" style="left:69%;top:38.5%;width:16%;height:10%;" aria-label="轻点袖口探头黑猫">
-              <span class="beacon"></span>
-            </button>
-          </div>
-
-          <!-- Scene 03 Playable Hotspots (All 4 Objects on the Tower!) -->
-          <div class="hotspot-group" data-hotspot-group="2">
-            <button type="button" class="hotspot" data-prop="tower-cats" style="left:73%;top:31%;width:22%;height:11%;" aria-label="轻点塔顶两只萌黑猫">
-              <span class="beacon"></span>
-            </button>
-            <button type="button" class="hotspot" data-prop="tower-win" style="left:70%;top:41.5%;width:22%;height:11%;" aria-label="敲一敲暖光小拱窗">
-              <span class="beacon"></span>
-            </button>
-            <button type="button" class="hotspot" data-prop="tower-whale" style="left:73%;top:53.5%;width:24%;height:11.5%;" aria-label="触碰冰块粉鲸鱼">
-              <span class="beacon"></span>
-            </button>
-            <button type="button" class="hotspot" data-prop="tower-tv" style="left:72%;top:66.5%;width:25%;height:12.5%;" aria-label="给复古星星小电视切台">
-              <span class="beacon"></span>
-            </button>
-          </div>
+          <!-- Cinema Luminous Morph Flash Sweep -->
+          <div class="morph-sweep" id="morph-sweep" aria-hidden="true"></div>
         </div>
 
-        <div class="stage-scrim-bottom" aria-hidden="true"></div>
-        <div class="stage-scrim-sides" aria-hidden="true"></div>
+        <div class="stage-scrim" aria-hidden="true"></div>
       </div>
 
-      <!-- Scene Copy & 01/02/03 Interactive Controls -->
+      <!-- Choreographed Typography & 01 / 02 / 03 Cinema Controls -->
       <div class="stage-overlay">
-        <div class="interact-pill" id="interact-hint">✦ 轻点画面里的闪烁光点（水晶球 / 黑猫 / 小电视）有声音和机关</div>
-
         <div class="scene-copy" id="scene-copy">
-          <p class="scene-eyebrow" id="scene-eyebrow">AI 交互作品 · 青少年创意实践</p>
+          <p class="scene-eyebrow" id="scene-eyebrow">AI INTERACTIVE ART · YOUTH PRACTICE</p>
           <h1 class="scene-title" id="scene-title">让每一个天马行空的念头<br/>都有迹可循，有物可依。</h1>
-          <p class="scene-body" id="scene-body">常年粉发、爱黑猫，用 AI 把脑海里一闪而过的念头，做成看得见、摸得着的光。</p>
+          <p class="scene-body" id="scene-body">常年粉发、爱黑猫，用 AI 创造有情感与文化温度的交互作品。</p>
 
-          <div class="scene-ctas" id="scene-ctas">
-            <button type="button" class="cta-primary" id="scene-primary-btn">进入下一幕 ↓</button>
-            <button type="button" class="cta-ghost" id="scene-secondary-btn">直接玩作品</button>
+          <div class="scene-actions">
+            <button type="button" class="btn-primary" id="scene-primary-btn">进入下一个画面 ↓</button>
+            <button type="button" class="btn-ghost" id="scene-secondary-btn">探索精选作品</button>
           </div>
         </div>
 
@@ -105,106 +79,98 @@
             <button type="button" class="scene-tab" role="tab" aria-selected="false" data-goto="1">02 关于我</button>
             <button type="button" class="scene-tab" role="tab" aria-selected="false" data-goto="2">03 造梦</button>
           </div>
-          <a href="#works" class="skip-link">直接玩作品 ↘</a>
+          <a href="#works" class="skip-link">跳过开场 ↘</a>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ======================================================================
-       PART 2 · 4 LIVE PLAYABLE INTERACTIVE WORKS + CREAM HANDBOOK MODALS
+       PART 2 · CINEMATIC SCROLL-CHOREOGRAPHED VISUAL GALLERY & CREAM MODALS
        ====================================================================== -->
   <main class="content-flow">
-    <!-- SECTION A · PLAYABLE INTERACTIVE WORKS -->
-    <section class="block" id="works">
+    <!-- SECTION 01 · SELECTED WORKS (High-Art Visual Cinema Cards -> Cream Playable Modal) -->
+    <section class="section-block" id="works">
       <div class="container">
-        <div class="block-head">
-          <span class="block-tag">01 — PLAYABLE WORKS</span>
-          <h2 class="block-title">点开就能玩的 4 件交互作品</h2>
-          <p class="block-sub">不止是图片——每件作品都内置了手机可上手试玩的 Vibe Coding 迷你原型（支持收声、敲窗、留痕、点星）。</p>
+        <div class="section-head reveal-up">
+          <span class="section-kicker">01 — SELECTED WORKS</span>
+          <h2 class="section-title">精选交互作品</h2>
+          <p class="section-sub">每件作品点开后，都可在暖奶油画册里亲手试玩迷你交互原型。</p>
         </div>
 
-        <div class="works-grid" id="works-grid">
-          <!-- Rendered from js/config.js -->
+        <div class="works-gallery" id="works-gallery">
+          <!-- Rendered from js/config.js with full visual darkroom art covers -->
         </div>
       </div>
     </section>
 
-    <!-- SECTION B · YOUTH CREATIVE PRACTICE -->
-    <section class="block" id="practice">
+    <!-- SECTION 02 · CREATIVE PRACTICE -->
+    <section class="section-block" id="practice">
       <div class="container">
-        <div class="block-head">
-          <span class="block-tag">02 — CREATIVE PRACTICE</span>
-          <h2 class="block-title">陪孩子把脑洞做成作品</h2>
-          <p class="block-sub">不贩卖焦虑，不做流水线刷题。点开卡片在奶油纸色手册里查看完整 4 阶段创作大纲。</p>
+        <div class="section-head reveal-up">
+          <span class="section-kicker">02 — CREATIVE PRACTICE</span>
+          <h2 class="section-title">陪孩子把脑洞做成作品</h2>
+          <p class="section-sub">不贩卖焦虑，不做流水线刷题。点击卡片翻阅完整四阶段创作大纲。</p>
         </div>
 
         <div class="programs-grid" id="programs-grid">
           <!-- Rendered from js/config.js -->
         </div>
 
-        <div class="practice-extra-bar">
-          <button type="button" class="link-chip" id="open-faq-btn">家长常问的 5 件事 ↗</button>
-          <button type="button" class="link-chip" id="open-about-btn">关于 NANA 的跨界自述 ↗</button>
-          <button type="button" class="link-chip" id="practice-cat-btn">🐾 放出一只跟着指尖跑的小黑猫</button>
+        <div class="meta-links reveal-up">
+          <button type="button" class="meta-pill" id="open-faq-btn">家长常问的 5 件事 ↗</button>
+          <button type="button" class="meta-pill" id="open-about-btn">关于 NANA 的跨界自述 ↗</button>
         </div>
       </div>
     </section>
 
-    <!-- SECTION C · CONNECT & REAL SOCIAL PROOF -->
-    <section class="block connect-block" id="connect">
+    <!-- SECTION 03 · GET IN TOUCH (Wenting-Style Editorial Cinema Finale) -->
+    <section class="section-block connect-section" id="connect">
       <div class="container">
-        <div class="block-head">
-          <span class="block-tag">03 — GET IN TOUCH</span>
-          <h2 class="block-title">找到 NANA</h2>
-          <p class="block-sub">作品交流或青少年小班课排期，直接复制微信号或抖音私信。</p>
+        <div class="connect-hero reveal-up">
+          <span class="section-kicker">03 — GET IN TOUCH</span>
+          <h2 class="connect-display">Let's create<br/><em>something together.</em></h2>
+          <p class="connect-lead">作品交流或青少年小班课排期，随时轻声私信。</p>
+          <p class="observe-note">
+            还没打算报课也没关系——加微信备注「观察」或「看作品」，偶尔同步新做的交互小作品与不定期体验课预告，绝不群发推销。
+          </p>
         </div>
 
-        <p class="observe-note">
-          还没打算报课也没关系——加微信备注「观察」或「看作品」，偶尔同步新做的交互小作品与不定期体验课预告，绝不群发推销。
-        </p>
-
-        <div class="connect-grid">
-          <div class="connect-card">
-            <div class="connect-row">
-              <div>
-                <span class="connect-label">个人微信</span>
-                <strong class="connect-val" id="wechat-value">微信号待补充</strong>
-              </div>
-              <div class="connect-btns">
-                <button type="button" class="sakura-btn" data-copy-wechat>复制</button>
-                <button type="button" class="outline-btn" data-open-qr>二维码</button>
-              </div>
+        <div class="connect-list reveal-up">
+          <div class="connect-item">
+            <div>
+              <span class="connect-label">个人微信</span>
+              <strong class="connect-val" id="wechat-value">微信号待补充</strong>
             </div>
-
-            <div class="connect-divider"></div>
-
-            <div class="connect-row">
-              <div>
-                <span class="connect-label">抖音</span>
-                <strong class="connect-val" id="douyin-name">Nana不只是设计师</strong>
-                <span class="connect-id" id="douyin-id">抖音号 52255770987</span>
-              </div>
-              <button type="button" class="outline-btn" data-copy-douyin>复制号</button>
+            <div class="connect-ops">
+              <button type="button" class="btn-primary btn-sm" data-copy-wechat>复制</button>
+              <button type="button" class="btn-ghost btn-sm" data-open-qr>二维码</button>
             </div>
           </div>
 
-          <div class="social-shot-card" id="social-shot-card" hidden></div>
+          <div class="connect-item">
+            <div>
+              <span class="connect-label">抖音 · DOUYIN</span>
+              <strong class="connect-val" id="douyin-name">Nana不只是设计师</strong>
+              <span class="connect-sub" id="douyin-id">抖音号 52255770987</span>
+            </div>
+            <button type="button" class="btn-ghost btn-sm" data-copy-douyin>复制号</button>
+          </div>
         </div>
 
         <footer class="site-footer">
-          <span class="footer-logo">NANA</span>
-          <a href="#stage" class="back-top">回到顶部 ↑</a>
+          <span class="footer-brand">© 2026 NANA</span>
+          <a href="#stage" class="footer-top">BACK TO TOP ↑</a>
         </footer>
       </div>
     </section>
   </main>
 
-  <!-- Warm Cream Editorial Book + Playable Toy Lightbox Modal -->
+  <!-- Warm Cream Editorial Book + Playable Toy Lightbox Modal (#F6F3EC) -->
   <dialog class="cream-modal" id="cream-modal" aria-labelledby="modal-title">
     <div class="cream-sheet">
       <div class="cream-bar">
-        <span class="cream-kicker" id="modal-kicker">NANA / PLAYABLE ARCHIVE</span>
+        <span class="cream-kicker" id="modal-kicker">NANA / SELECTED WORK</span>
         <button type="button" class="cream-close" id="modal-close" aria-label="关闭弹窗">关闭 ×</button>
       </div>
       <div class="cream-scroll" id="modal-body"></div>
@@ -223,7 +189,7 @@
         <div class="qr-frame" id="qr-frame">
           <div class="qr-placeholder">
             <span>微信二维码位</span>
-            <small>把二维码图片放到 assets/wechat-qr.png 并在 js/config.js 启用即可显示</small>
+            <small>把二维码放到 assets/wechat-qr.png 并在 js/config.js 启用即可显示</small>
           </div>
         </div>
         <button type="button" class="cream-dark-btn" data-copy-wechat>一键复制微信号</button>
