@@ -10,10 +10,10 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="is-scene-0-top">
-  <!-- Below-hero subtle water-ring trail canvas (hero uses physical WebGL refraction) -->
-  <canvas id="ripple-canvas" class="ripple-canvas" aria-hidden="true"></canvas>
+  <!-- Interactive Magnetic Stardust & Gossamer Constellation Field (Alive from millisecond 0) -->
+  <canvas id="stardust-canvas" class="stardust-canvas" aria-hidden="true"></canvas>
 
-  <!-- Minimal Floating Top Header (Wenting-grade restraint) -->
+  <!-- Minimal Floating Top Header -->
   <header class="top-nav" id="top-nav">
     <a href="#stage" class="nav-brand" id="nav-brand">
       NANA<span class="brand-sub"> / AI INTERACTION</span>
@@ -28,148 +28,133 @@
   </header>
 
   <!-- ======================================================================
-       PART 1 · FULL-BLEED 100vw × 100dvh SCROLL/SWIPE/CLICK 3-ACT THEATER
+       PART 1 · 350vh CONTINUOUS SCROLL-SCRUBBED LIVING 3D STAGE
+       Zero 1-2-3 slide buttons — alive from millisecond 0 with 3D cursor light,
+       magnetic stardust, water refraction & silky continuous scroll morph!
        ====================================================================== -->
-  <section class="hero-stage" id="stage" data-scene="0" aria-busy="false" aria-label="NANA 三幕互动剧场">
-    <div class="stage-visual" id="stage-visual" aria-hidden="true">
-      <!-- Instant eager fallback layers underneath WebGL canvas -->
-      <div class="scene-layer is-active" data-scene-layer="0">
-        <img src="./assets/scenes/scene-01.jpg" alt="NANA 第 1 幕" class="scene-img" draggable="false" loading="eager" />
-      </div>
-      <div class="scene-layer" data-scene-layer="1">
-        <img src="./assets/scenes/scene-02.jpg" alt="NANA 第 2 幕" class="scene-img" draggable="false" />
-      </div>
-      <div class="scene-layer" data-scene-layer="2">
-        <img src="./assets/scenes/scene-03.jpg" alt="NANA 第 3 幕" class="scene-img" draggable="false" />
-      </div>
+  <section class="scroll-theater" id="stage" aria-label="NANA 实时光影三幕空间">
+    <div class="hero-sticky" id="hero-sticky" data-scene="0">
+      <div class="stage-visual" id="stage-visual" aria-hidden="true">
+        <!-- Eager base image underneath WebGL canvas for instant first paint -->
+        <div class="scene-layer is-active" data-scene-layer="0">
+          <img src="./assets/scenes/scene-01.jpg" alt="NANA 第 1 幕" class="scene-img" draggable="false" loading="eager" />
+        </div>
 
-      <!-- Full-Bleed WebGL 2.5D Depth-Map + Physical Water Refraction + Liquid Morph -->
-      <canvas id="hero-webgl" class="hero-webgl"></canvas>
+        <!-- Continuous Scroll-Scrubbed WebGL 3D Depth + Normal-Map Cursor Light + Water Refraction -->
+        <canvas id="hero-webgl" class="hero-webgl"></canvas>
 
-      <!-- Pre-wired 4-slot Real Video Transition Player (0->1, 1->0, 1->2, 2->1) -->
-      <video id="transition-video" class="transition-video" muted playsinline preload="auto"></video>
-
-      <!-- Subtle readability scrim (light on Act 0, dramatic side/bottom focus on Act 1–2) -->
-      <div class="stage-scrim"></div>
-    </div>
-
-    <!-- Full-Stage Interactive Hit Surface:
-         Tap/click 3D object -> localized light burst & audio chime!
-         Tap/click empty stage -> advance to next act! -->
-    <button type="button" class="stage-hit-surface" id="stage-hit-surface" tabindex="-1" aria-label="进入下一个画面"></button>
-
-    <!-- Floating Water-Ripple Toggle (top-right, wenting style) -->
-    <button type="button" class="motion-toggle is-on" id="ripple-toggle" aria-pressed="true" aria-label="关闭水面拖尾">
-      <span class="spark-icon" aria-hidden="true">✦</span>
-      <span class="toggle-text">水面拖尾</span>
-    </button>
-
-    <!-- Poetic Whisper Feedback when touching 3D objects (zero ugly dots!) -->
-    <div class="object-whisper" id="object-whisper" aria-live="polite"></div>
-
-    <!-- ACT 02 COPY (Staggered 70ms reveal — RIGHT column on Desktop, lower scrim on Mobile) -->
-    <article class="scene-copy about-copy" data-for-scene="1" aria-hidden="true">
-      <p class="stagger-line copy-kicker" style="--line-delay: 0ms">01 — ABOUT NANA</p>
-      <h2 class="stagger-line copy-display" style="--line-delay: 70ms">让每一个天马行空的念头，</h2>
-      <h2 class="stagger-line copy-display accent-line" style="--line-delay: 140ms">有迹可循，有物可依。</h2>
-      <p class="stagger-line copy-role" style="--line-delay: 210ms">独立 AI 交互创作者 · 青少年 AI 创意陪伴</p>
-      <div class="copy-bio">
-        <p class="stagger-line" style="--line-delay: 280ms">零美术基础跨界自学，从空间视觉走到 AI 交互创作。</p>
-        <p class="stagger-line" style="--line-delay: 350ms">常年粉发、爱黑猫，擅长把声音、牵挂与蒙古文化温度，</p>
-        <p class="stagger-line" style="--line-delay: 420ms">做成伸手一碰就会回应人的真实作品。</p>
-      </div>
-      <div class="stagger-line copy-tags" style="--line-delay: 490ms">
-        <span>Vibe Coding</span>
-        <span>声音与光影交互</span>
-        <span>ESP32 硬件</span>
-        <span>文化温度</span>
-      </div>
-      <div class="stagger-line copy-links" style="--line-delay: 560ms">
-        <a href="#playground" class="inline-cta">直接试玩我的作品 ↗</a>
-        <button type="button" class="inline-subtle-btn" id="hero-about-btn">完整自述</button>
-      </div>
-    </article>
-
-    <!-- ACT 03 COPY (Staggered 70ms reveal — LEFT column on Desktop, lower scrim on Mobile) -->
-    <article class="scene-copy practice-copy" data-for-scene="2" aria-hidden="true">
-      <p class="stagger-line copy-kicker" style="--line-delay: 0ms">02 — YOUTH CREATIVE PRACTICE</p>
-      <h2 class="stagger-line copy-display" style="--line-delay: 70ms">孩子负责天马行空，</h2>
-      <h2 class="stagger-line copy-display accent-line" style="--line-delay: 140ms">我们一起做成能玩的作品。</h2>
-      <ol class="practice-timeline">
-        <li class="stagger-line" style="--line-delay: 210ms">
-          <span class="tl-step">STAGE 01</span>
-          <strong>捕获念头</strong>
-          <small>把孩子的奇思妙想画成手稿与故事分镜</small>
-        </li>
-        <li class="stagger-line" style="--line-delay: 280ms">
-          <span class="tl-step">STAGE 02</span>
-          <strong>审美定调</strong>
-          <small>挑色彩、定光影，拒绝粗糙默认模板</small>
-        </li>
-        <li class="stagger-line" style="--line-delay: 350ms">
-          <span class="tl-step">STAGE 03</span>
-          <strong>交互搭建</strong>
-          <small>用 AI 协作加入点击、声音与实时反馈</small>
-        </li>
-        <li class="stagger-line" style="--line-delay: 420ms">
-          <span class="tl-step">STAGE 04</span>
-          <strong>发布讲述</strong>
-          <small>产出带独立链接的原创可玩交互作品</small>
-        </li>
-      </ol>
-      <div class="stagger-line copy-links" style="--line-delay: 490ms">
-        <a href="#playground" class="inline-cta">探索互动实验台 ↓</a>
-        <a href="#practice" class="inline-subtle-btn">了解小班课 ↗</a>
-      </div>
-    </article>
-
-    <!-- Subtle Skip Story Link -->
-    <a href="#playground" class="skip-story">跳过开场 ›</a>
-
-    <!-- Wenting-style 3-column Cinema Footer -->
-    <footer class="hero-footer">
-      <div class="hero-sig">
-        <strong>NANA</strong>
-        <span id="sig-sub">滚轮 / 上滑 / 轻点画面探索 · 碰碰水晶球试试</span>
+        <!-- Subtle readability scrim (light on Act 0, soft velvet on Mobile Acts 1–2) -->
+        <div class="stage-scrim"></div>
       </div>
 
-      <div class="scene-dots" role="tablist" aria-label="场景选择">
-        <button type="button" class="scene-dot is-active" role="tab" aria-selected="true" aria-current="step" data-goto="0">01</button>
-        <button type="button" class="scene-dot" role="tab" aria-selected="false" data-goto="1">02</button>
-        <button type="button" class="scene-dot" role="tab" aria-selected="false" data-goto="2">03</button>
+      <!-- Invisible 3D Object Touch Surface (Tap orb / kittens / arched window -> light burst & chime!) -->
+      <div class="stage-hit-surface" id="stage-hit-surface" aria-hidden="true"></div>
+
+      <!-- Floating Top-Right Interactive Atmosphere Toggle -->
+      <button type="button" class="motion-toggle is-on" id="ripple-toggle" aria-pressed="true" aria-label="关闭流光水波">
+        <span class="spark-icon" aria-hidden="true">✦</span>
+        <span class="toggle-text">流光水波</span>
+      </button>
+
+      <!-- Poetic Whisper Feedback when touching 3D objects -->
+      <div class="object-whisper" id="object-whisper" aria-live="polite"></div>
+
+      <!-- ACT 02 COPY (Streams in smoothly as scroll passes 28%..68% — RIGHT on Desktop) -->
+      <article class="scene-copy about-copy" id="about-copy" aria-hidden="true">
+        <p class="stagger-line copy-kicker" style="--line-delay: 0ms">01 — ABOUT NANA</p>
+        <h2 class="stagger-line copy-display" style="--line-delay: 65ms">让每一个天马行空的念头，</h2>
+        <h2 class="stagger-line copy-display accent-line" style="--line-delay: 130ms">有迹可循，有物可依。</h2>
+        <p class="stagger-line copy-role" style="--line-delay: 195ms">独立 AI 交互创作者 · 青少年 AI 创意陪伴</p>
+        <div class="copy-bio">
+          <p class="stagger-line" style="--line-delay: 260ms">零美术基础跨界自学，从空间视觉走到 AI 交互创作。</p>
+          <p class="stagger-line" style="--line-delay: 325ms">常年粉发、爱黑猫，擅长把声音、牵挂与蒙古文化温度，</p>
+          <p class="stagger-line" style="--line-delay: 390ms">做成伸手一碰就会回应人的真实作品。</p>
+        </div>
+        <div class="stagger-line copy-tags" style="--line-delay: 455ms">
+          <span>Vibe Coding</span>
+          <span>声音与光影交互</span>
+          <span>ESP32 硬件</span>
+          <span>文化温度</span>
+        </div>
+        <div class="stagger-line copy-links" style="--line-delay: 520ms">
+          <a href="#playground" class="inline-cta">直接试玩我的作品 ↗</a>
+          <button type="button" class="inline-subtle-btn" id="hero-about-btn">完整自述</button>
+        </div>
+      </article>
+
+      <!-- ACT 03 COPY (Streams in smoothly as scroll passes 70%..100% — LEFT on Desktop) -->
+      <article class="scene-copy practice-copy" id="practice-copy" aria-hidden="true">
+        <p class="stagger-line copy-kicker" style="--line-delay: 0ms">02 — YOUTH CREATIVE PRACTICE</p>
+        <h2 class="stagger-line copy-display" style="--line-delay: 65ms">孩子负责天马行空，</h2>
+        <h2 class="stagger-line copy-display accent-line" style="--line-delay: 130ms">我们一起做成能玩的作品。</h2>
+        <ol class="practice-timeline">
+          <li class="stagger-line" style="--line-delay: 195ms">
+            <span class="tl-step">STAGE 01</span>
+            <strong>捕获念头</strong>
+            <small>把孩子的奇思妙想画成手稿与故事分镜</small>
+          </li>
+          <li class="stagger-line" style="--line-delay: 260ms">
+            <span class="tl-step">STAGE 02</span>
+            <strong>审美定调</strong>
+            <small>挑色彩、定光影，拒绝粗糙默认模板</small>
+          </li>
+          <li class="stagger-line" style="--line-delay: 325ms">
+            <span class="tl-step">STAGE 03</span>
+            <strong>交互搭建</strong>
+            <small>用 AI 协作加入点击、声音与实时反馈</small>
+          </li>
+          <li class="stagger-line" style="--line-delay: 390ms">
+            <span class="tl-step">STAGE 04</span>
+            <strong>发布讲述</strong>
+            <small>产出带独立链接的原创可玩交互作品</small>
+          </li>
+        </ol>
+        <div class="stagger-line copy-links" style="--line-delay: 455ms">
+          <a href="#playground" class="inline-cta">继续滑进互动实验台 ↓</a>
+          <a href="#practice" class="inline-subtle-btn">了解小班课 ↗</a>
+        </div>
+      </article>
+
+      <!-- Minimal Living Bottom HUD (ZERO 01/02/03 slide buttons!) -->
+      <footer class="hero-footer">
+        <div class="hero-sig">
+          <strong>NANA</strong>
+          <span id="sig-sub">移动光影照亮画面 · 碰碰水晶球有回应</span>
+        </div>
+
+        <div class="scroll-cue" id="scroll-cue" aria-hidden="true">
+          <span class="scroll-line"><i></i></span>
+          <span>向下滚动 · 实时演进</span>
+        </div>
+
+        <a href="#playground" class="skip-story">跳过开场 ›</a>
+      </footer>
+
+      <!-- Continuous Real-Time Scroll Filament -->
+      <div class="hero-progress" aria-hidden="true">
+        <i id="hero-progress-bar"></i>
       </div>
-
-      <button type="button" class="next-cue" id="next-cue">进入下一个画面 ↓</button>
-    </footer>
-
-    <!-- 2px Bottom Progress Bar (scales 0.06 -> 0.50 -> 1.00 across acts) -->
-    <div class="hero-progress" aria-hidden="true">
-      <i id="hero-progress-bar"></i>
     </div>
   </section>
 
   <!-- ======================================================================
-       PART 2 · LIVE INTERACTIVE LAB + VISUAL GALLERY + PRACTICE + CONNECT
+       PART 2 · LIVE HOVER-REACTIVE PLAYGROUND + GALLERY + PRACTICE + CONNECT
        ====================================================================== -->
   <main class="content-flow">
-    <!-- SECTION 01 · LIVE VIBE CODING PLAYGROUND (PLAY DIRECTLY ON MAIN PAGE!) -->
+    <!-- SECTION 01 · LIVE VIBE CODING PLAYGROUND -->
     <section class="section-block playground-section" id="playground">
       <div class="container">
         <div class="section-head reveal-up">
           <span class="section-kicker">01 — LIVE INTERACTION LAB</span>
           <h2 class="section-title">先别看介绍，直接伸手玩。</h2>
-          <p class="section-sub">这 4 件是我做过的 AI 交互作品迷你网页版——不用点开弹窗，直接在下面发声、敲窗、留痕或点亮整棵树。</p>
+          <p class="section-sub">这 4 件是我做过的 AI 交互作品迷你网页版——鼠标划过或轻触画布立刻回应，无需跳弹窗。</p>
         </div>
 
         <div class="lab-shell reveal-up">
-          <div class="lab-tabs" id="lab-tabs" role="tablist" aria-label="切换现场试玩作品">
-            <!-- Populated from js/config.js -->
-          </div>
+          <div class="lab-tabs" id="lab-tabs" role="tablist" aria-label="切换现场试玩作品"></div>
 
           <div class="lab-stage-grid">
-            <div class="lab-canvas-host" id="lab-canvas-host">
-              <!-- Live interactive mountWorkToy() runs directly here! -->
-            </div>
+            <div class="lab-canvas-host" id="lab-canvas-host"></div>
 
             <div class="lab-info" id="lab-info">
               <span class="lab-tag" id="lab-tag"></span>
@@ -186,7 +171,7 @@
       </div>
     </section>
 
-    <!-- SECTION 02 · SELECTED WORKS (1 Full-Width Lead + 3-Col Triptych Gallery -> Cream Book Modal) -->
+    <!-- SECTION 02 · SELECTED WORKS -->
     <section class="section-block" id="works">
       <div class="container">
         <div class="section-head reveal-up">
@@ -217,7 +202,7 @@
       </div>
     </section>
 
-    <!-- SECTION 04 · GET IN TOUCH (Wenting Editorial Finale) -->
+    <!-- SECTION 04 · GET IN TOUCH -->
     <section class="section-block connect-section" id="connect">
       <div class="container">
         <div class="connect-hero reveal-up">

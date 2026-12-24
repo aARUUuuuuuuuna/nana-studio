@@ -1,5 +1,5 @@
 import { SITE_CONFIG } from "./config.js";
-import { initWaterRipple } from "./ripple.js";
+import { initMagneticStardust } from "./particles.js";
 import { playChime, playMusicBoxArp, playWindowKnock } from "./sound.js";
 import { mountWorkToy } from "./toys.js";
 import { initWebGLCinemaStage } from "./webgl-stage.js";
@@ -36,18 +36,19 @@ async function copyText(text, msg) {
 }
 
 /* ==========================================================================
-   1. Water-Ripple Surface + WebGL Full-Bleed 2.5D Interactive Theater
+   1. Millisecond-Zero Living World: Magnetic Stardust + 3D WebGL Stage
    ========================================================================== */
-const ripple = initWaterRipple(document.getElementById("ripple-canvas"));
+const stardust = initMagneticStardust(document.getElementById("stardust-canvas"));
 const whisperEl = document.getElementById("object-whisper");
 const sigSubEl = document.getElementById("sig-sub");
 const hitSurface = document.getElementById("stage-hit-surface");
 let whisperTimer = null;
+let currentStageIdx = 0;
 
-const DEFAULT_SIG_HINTS = [
-  "滚轮 / 上滑 / 轻点画面探索 · 碰碰水晶球试试",
-  "轻点掌心小黑猫与星星 · 向下滚动进入第 3 幕",
-  "轻点暖木拱窗试试 · 继续向下滑进互动实验台",
+const STAGE_HINTS = [
+  "移动光影照亮画面 · 碰碰水晶球有回应",
+  "轻点掌心小黑猫与星星 · 继续往下滑",
+  "轻点发光拱窗与斜塔 · 马上进入互动实验台",
 ];
 
 function showObjectWhisper(text) {
@@ -62,156 +63,87 @@ const webglStage = initWebGLCinemaStage(
   document.getElementById("hero-webgl"),
   SITE_CONFIG.hero.scenes,
   {
-    onReady() {
-      setTimeout(() => webglStage?.pulseCenter(), 220);
-    },
     onObjectHover(meta) {
       hitSurface?.classList.toggle("is-object-hover", Boolean(meta));
       if (sigSubEl) {
-        sigSubEl.textContent = meta ? meta.hint : DEFAULT_SIG_HINTS[currentAct] || DEFAULT_SIG_HINTS[0];
+        sigSubEl.textContent = meta ? meta.hint : STAGE_HINTS[currentStageIdx] || STAGE_HINTS[0];
       }
     },
   }
 );
 
-function syncRippleSurfaceMode() {
-  if (!webglStage) return;
-  ripple.setSuppressed(window.scrollY < window.innerHeight * 0.72);
-}
-window.addEventListener("scroll", syncRippleSurfaceMode, { passive: true });
-syncRippleSurfaceMode();
-
 const rippleToggleBtn = document.getElementById("ripple-toggle");
 rippleToggleBtn?.addEventListener("click", () => {
-  const on = ripple.toggle();
+  const on = stardust.toggle();
   webglStage?.setRippleEnabled(on);
   rippleToggleBtn.classList.toggle("is-on", on);
   rippleToggleBtn.setAttribute("aria-pressed", String(on));
-  rippleToggleBtn.setAttribute("aria-label", on ? "关闭水面拖尾" : "开启水面拖尾");
+  rippleToggleBtn.setAttribute("aria-label", on ? "关闭流光水波" : "开启流光水波");
   const txt = rippleToggleBtn.querySelector(".toggle-text");
-  if (txt) txt.textContent = on ? "水面拖尾" : "拖尾已关";
+  if (txt) txt.textContent = on ? "流光水波" : "特效已关";
 });
 
 /* ==========================================================================
-   2. Wenting-Grade Scroll / Swipe / Click-Anywhere 3-Act Interactive Theater
+   2. 100% Continuous Sticky Scroll-Scrubbed 3D Theater (ZERO 1-2-3 clicks!)
    ========================================================================== */
-let currentAct = 0;
-
-function initHeroTheater() {
-  const stageEl = document.getElementById("stage");
-  const layers = Array.from(document.querySelectorAll("[data-scene-layer]"));
-  const copies = Array.from(document.querySelectorAll(".scene-copy"));
-  const dots = Array.from(document.querySelectorAll(".scene-dot"));
-  const nextCueBtn = document.getElementById("next-cue");
+function initContinuousScrollTheater() {
+  const theaterEl = document.getElementById("stage");
+  const stickyEl = document.getElementById("hero-sticky");
+  const aboutCopy = document.getElementById("about-copy");
+  const practiceCopy = document.getElementById("practice-copy");
+  const scrollCue = document.getElementById("scroll-cue");
   const progressBar = document.getElementById("hero-progress-bar");
-  const transVideo = document.getElementById("transition-video");
-  const transitions = SITE_CONFIG.hero.transitions || {};
-  const maxAct = SITE_CONFIG.hero.scenes.length - 1;
+  const topNav = document.getElementById("top-nav");
 
-  let isBusy = false;
-  let lastActSettledAt = performance.now();
-
-  function syncTopNavBrandState() {
-    document.body.classList.toggle("is-scene-0-top", currentAct === 0 && window.scrollY < 40);
+  function getMaxScroll() {
+    if (!theaterEl) return 1;
+    return Math.max(1, theaterEl.offsetHeight - window.innerHeight);
   }
-  window.addEventListener("scroll", syncTopNavBrandState, { passive: true });
 
-  function updateUI(idx) {
-    currentAct = idx;
-    stageEl?.setAttribute("data-scene", String(idx));
-    stageEl?.setAttribute("aria-busy", String(isBusy));
-    syncTopNavBrandState();
+  function syncScroll() {
+    const y = window.scrollY;
+    const maxS = getMaxScroll();
+    const p = Math.max(0, Math.min(1, y / maxS));
 
-    layers.forEach((layer, i) => layer.classList.toggle("is-active", i === idx));
-    copies.forEach((article) => {
-      const active = Number(article.dataset.forScene) === idx;
-      article.classList.toggle("is-active", active);
-      article.setAttribute("aria-hidden", String(!active));
-    });
-    dots.forEach((dot, i) => {
-      const active = i === idx;
-      dot.classList.toggle("is-active", active);
-      dot.setAttribute("aria-selected", String(active));
-      if (active) dot.setAttribute("aria-current", "step");
-      else dot.removeAttribute("aria-current");
-    });
+    webglStage?.setScrollProgress(p);
 
     if (progressBar) {
-      const ratio = idx === 0 ? 0.06 : idx === 1 ? 0.5 : 1;
-      progressBar.style.transform = `scaleX(${ratio})`;
+      progressBar.style.transform = `scaleX(${0.03 + p * 0.97})`;
     }
 
-    if (nextCueBtn) {
-      nextCueBtn.textContent = isBusy
-        ? "正在切换画面…"
-        : idx < maxAct
-        ? "进入下一个画面 ↓"
-        : "探索互动实验台 ↓";
+    // Dissolve the gentle downward pulse cue the moment user starts scrolling
+    if (scrollCue) {
+      const cueFade = Math.max(0, 1 - p / 0.1);
+      scrollCue.style.opacity = String(cueFade);
     }
 
-    if (hitSurface) {
-      hitSurface.setAttribute("aria-label", idx < maxAct ? "进入下一个画面" : "探索互动实验台");
+    // Determine active act from continuous progress
+    const showAbout = p >= 0.28 && p <= 0.68;
+    const showPractice = p >= 0.70;
+    const nextIdx = p < 0.30 ? 0 : p < 0.70 ? 1 : 2;
+
+    if (nextIdx !== currentStageIdx) {
+      currentStageIdx = nextIdx;
+      stickyEl?.setAttribute("data-scene", String(nextIdx));
+      if (sigSubEl && !hitSurface?.classList.contains("is-object-hover")) {
+        sigSubEl.textContent = STAGE_HINTS[nextIdx];
+      }
     }
 
-    if (sigSubEl) {
-      sigSubEl.textContent = DEFAULT_SIG_HINTS[idx] || DEFAULT_SIG_HINTS[0];
-    }
+    aboutCopy?.classList.toggle("is-active", showAbout);
+    aboutCopy?.setAttribute("aria-hidden", String(!showAbout));
+    practiceCopy?.classList.toggle("is-active", showPractice);
+    practiceCopy?.setAttribute("aria-hidden", String(!showPractice));
+
+    document.body.classList.toggle("is-scene-0-top", p < 0.08 && y < 40);
+    topNav?.classList.toggle("is-scrolled", y > maxS + 10);
   }
 
-  function scrollToPlayground() {
-    revealAllImmediately();
-    document.getElementById("playground")?.scrollIntoView({ behavior: "smooth" });
-  }
+  window.addEventListener("scroll", syncScroll, { passive: true });
+  window.addEventListener("resize", syncScroll);
+  syncScroll();
 
-  function goToAct(targetIdx, { instant = false } = {}) {
-    if (targetIdx < 0 || targetIdx > maxAct || targetIdx === currentAct) return;
-    if (isBusy && !instant) return;
-
-    const key = `${currentAct}->${targetIdx}`;
-    const videoUrl = !instant ? transitions[key] : "";
-
-    if (instant) {
-      isBusy = false;
-      webglStage?.transitionTo(targetIdx, { instant: true });
-      updateUI(targetIdx);
-      lastActSettledAt = performance.now();
-      return;
-    }
-
-    isBusy = true;
-    stageEl?.setAttribute("aria-busy", "true");
-    if (nextCueBtn) nextCueBtn.textContent = "正在切换画面…";
-
-    if (videoUrl && transVideo) {
-      transVideo.src = videoUrl;
-      transVideo.currentTime = 0;
-      transVideo.classList.add("is-playing");
-      const finish = () => {
-        webglStage?.transitionTo(targetIdx, { instant: true });
-        isBusy = false;
-        updateUI(targetIdx);
-        lastActSettledAt = performance.now();
-        setTimeout(() => transVideo.classList.remove("is-playing"), 120);
-      };
-      transVideo.onended = finish;
-      transVideo.onerror = finish;
-      transVideo.play().catch(finish);
-    } else {
-      webglStage?.transitionTo(targetIdx, { instant: false });
-      // Update scene copy & progress early into morph so staggered 70ms lines cascade smoothly as scene settles
-      setTimeout(() => updateUI(targetIdx), 220);
-      setTimeout(() => {
-        isBusy = false;
-        stageEl?.setAttribute("aria-busy", "false");
-        if (nextCueBtn) {
-          nextCueBtn.textContent = currentAct < maxAct ? "进入下一个画面 ↓" : "探索互动实验台 ↓";
-        }
-        lastActSettledAt = performance.now();
-      }, 940);
-    }
-  }
-
-  // Click on hero background: first test magical 3D object hit -> else advance act!
+  // Direct 3D object click interaction (orb / kittens+star / glowing arched window)
   hitSurface?.addEventListener("click", (e) => {
     const hitMeta = webglStage?.tryObjectClick(e.clientX, e.clientY);
     if (hitMeta) {
@@ -222,139 +154,22 @@ function initHeroTheater() {
         setTimeout(() => playChime(2), 180);
       }
       showObjectWhisper(hitMeta.whisper);
-      return;
     }
-
-    if (currentAct < maxAct) goToAct(currentAct + 1);
-    else scrollToPlayground();
   });
 
-  nextCueBtn?.addEventListener("click", () => {
-    if (currentAct < maxAct) goToAct(currentAct + 1);
-    else scrollToPlayground();
-  });
-
-  // Scene dots: instant crisp cut (matching wenting behavior)
-  dots.forEach((dot) => {
-    dot.addEventListener("click", () => goToAct(Number(dot.dataset.goto), { instant: true }));
-  });
-
-  // Top nav "关于我" jumps right into Act 02 cleanly
+  // Top nav "关于我" smoothly glides straight to Act 02 (progress = 0.50)
   document.getElementById("nav-about-btn")?.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    goToAct(1, { instant: window.scrollY > 120 });
+    window.scrollTo({ top: Math.round(getMaxScroll() * 0.5), behavior: "smooth" });
   });
 
   document.getElementById("back-to-top")?.addEventListener("click", (e) => {
     e.preventDefault();
     window.scrollTo({ top: 0, behavior: "smooth" });
-    setTimeout(() => goToAct(0, { instant: true }), 260);
   });
-
-  // 1) Desktop & Trackpad Wheel-Hijack inside Hero (exact wenting choreography!)
-  let wheelLockUntil = 0;
-  window.addEventListener(
-    "wheel",
-    (e) => {
-      // Never interfere when modal is open or when user is scrolled below hero
-      if (document.querySelector("dialog[open]")) return;
-      if (window.scrollY > 12) return;
-
-      const dy = e.deltaY;
-      if (Math.abs(dy) < 12) return;
-
-      const now = performance.now();
-      if (dy > 0) {
-        // Scrolling DOWN
-        if (currentAct < maxAct) {
-          e.preventDefault();
-          if (!isBusy && now > wheelLockUntil) {
-            wheelLockUntil = now + 980;
-            goToAct(currentAct + 1);
-          }
-        } else if (isBusy || now - lastActSettledAt < 520) {
-          // Brief settle grace on Act 03 before unlocking native scroll into #playground
-          e.preventDefault();
-        }
-      } else {
-        // Scrolling UP at top reverses back through 03 -> 02 -> 01!
-        if (currentAct > 0) {
-          e.preventDefault();
-          if (!isBusy && now > wheelLockUntil) {
-            wheelLockUntil = now + 980;
-            goToAct(currentAct - 1);
-          }
-        }
-      }
-    },
-    { passive: false }
-  );
-
-  // 2) Mobile Touch Swipe-Hijack (Vertical UP/DOWN + Horizontal LEFT/RIGHT inside Hero!)
-  let tStartX = 0;
-  let tStartY = 0;
-  let tTracking = false;
-
-  stageEl?.addEventListener(
-    "touchstart",
-    (e) => {
-      if (e.touches.length !== 1 || window.scrollY > 12) {
-        tTracking = false;
-        return;
-      }
-      tStartX = e.touches[0].clientX;
-      tStartY = e.touches[0].clientY;
-      tTracking = true;
-    },
-    { passive: true }
-  );
-
-  stageEl?.addEventListener(
-    "touchmove",
-    (e) => {
-      if (!tTracking || window.scrollY > 12) return;
-      const dy = e.touches[0].clientY - tStartY;
-      // Prevent native scroll while still stepping through Act 01/02 or reversing from Act 02/03
-      if ((dy < -10 && currentAct < maxAct) || (dy > 10 && currentAct > 0)) {
-        e.preventDefault();
-      }
-    },
-    { passive: false }
-  );
-
-  stageEl?.addEventListener(
-    "touchend",
-    (e) => {
-      if (!tTracking) return;
-      tTracking = false;
-      const dx = e.changedTouches[0].clientX - tStartX;
-      const dy = e.changedTouches[0].clientY - tStartY;
-
-      // Vertical swipe (primary wenting mobile gesture!)
-      if (Math.abs(dy) > 42 && Math.abs(dy) >= Math.abs(dx)) {
-        if (dy < 0 && currentAct < maxAct) {
-          goToAct(currentAct + 1);
-          return;
-        }
-        if (dy > 0 && currentAct > 0) {
-          goToAct(currentAct - 1);
-          return;
-        }
-      }
-      // Horizontal swipe fallback
-      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        if (dx < 0 && currentAct < maxAct) goToAct(currentAct + 1);
-        else if (dx > 0 && currentAct > 0) goToAct(currentAct - 1);
-      }
-    },
-    { passive: true }
-  );
-
-  updateUI(0);
 }
 
 /* ==========================================================================
-   3. Live Inline Vibe Coding Playground (#playground — PLAY RIGHT ON PAGE!)
+   3. Live Hover-Reactive Vibe Coding Playground (#playground)
    ========================================================================== */
 let destroyLabToy = null;
 let activeLabWorkId = SITE_CONFIG.works[0].id;
@@ -666,13 +481,8 @@ function initPageContent() {
   qrDialog?.addEventListener("click", (e) => {
     if (e.target === qrDialog) qrDialog.close();
   });
-
-  const topNav = document.getElementById("top-nav");
-  const onScroll = () => topNav?.classList.toggle("is-scrolled", window.scrollY > 40);
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
 }
 
-initHeroTheater();
+initContinuousScrollTheater();
 initLivePlayground();
 initPageContent();

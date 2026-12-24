@@ -1,10 +1,13 @@
 /**
- * NANA V9 · Full-Bleed 100vw × 100dvh WebGL 2.5D Depth-Map Cinema Stage
- * - True full-bleed desktop canvas: NANA smoothly glides Center (Act 0) -> Left (Act 1) -> Right (Act 2)
- * - Dual-pass Z-depth relief parallax + real physical water-ripple refraction ("水面拖尾")
- * - Forward & Reverse liquid-glass optical depth morph transitions
- * - Invisible-until-touched 3D object interaction (orb / kittens+star / glowing tower)
- *   with localized GLSL light burst & hover glow — ZERO ugly pulsing dots!
+ * NANA V10 · Continuous Scroll-Scrubbed Living 3D WebGL Cinema Stage
+ * - Alive from Millisecond 0: cinematic opening bloom + orbiting rim light
+ * - Real-time 3D Surface Normals computed from pixel-aligned Z-depth maps so the user's
+ *   cursor physically casts a sculpted 3D sakura-gold studio key-light across NANA's face,
+ *   pink hair waves, black silk damask, chrome "NANA", and black kittens!
+ * - Bold 2.5D Volumetric Depth Parallax (hand pops forward, chrome NANA floats behind)
+ * - 100% Continuous Scroll-Driven Morph (`progress 0..1` via 360vh sticky stage — ZERO
+ *   discrete 1-2-3 slide clicking or stuck wheel-hijack!)
+ * - Real physical water-ripple refraction ("流光水波") + direct 3D object burst on click
  */
 
 const VERT_SRC = `
@@ -32,32 +35,30 @@ uniform float uSceneA;
 uniform float uSceneB;
 
 uniform float uTime;
+uniform float uIntro;     // 0 -> 1 opening bloom reveal on page load
 uniform float uAspect;
 uniform vec2 uCam;
+uniform vec2 uLightUv;    // Real-time 3D cursor / ambient studio spotlight pos [0..1]
 uniform float uParallaxAmt;
-uniform float uTrans; // 0 = Scene A, 0..1 = morph to Scene B
-uniform float uDir;   // +1 forward, -1 reverse
+uniform float uTrans;     // 0..1 continuous scroll-scrubbed liquid-glass morph
 
 uniform float uRippleOn;
 uniform vec4 uRipples[12]; // xy = uv pos, z = age (sec), w = strength
 
-// Interactive 3D object localized glow & burst pulse (canvas UV space)
 uniform vec2 uHotspotPos;
-uniform float uHotspotHover; // 0..1 smooth hover glow
-uniform vec4 uBurst;         // xy = canvas uv, z = age (sec), w = strength
+uniform float uHotspotHover;
+uniform vec4 uBurst;       // xy = canvas uv, z = age (sec), w = strength
 
-const vec3 STUDIO_BG_TOP = vec3(0.030, 0.049, 0.114);
-const vec3 STUDIO_BG_BOT = vec3(0.017, 0.029, 0.068);
-
-float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
+const vec3 STUDIO_BG_TOP = vec3(0.032, 0.052, 0.122);
+const vec3 STUDIO_BG_BOT = vec3(0.016, 0.028, 0.066);
 
 vec3 studioBackdrop(vec2 uv, float lightX) {
-  float d = length((uv - vec2(lightX, 0.36)) * vec2(uAspect * 0.56, 1.0));
-  return mix(STUDIO_BG_TOP, STUDIO_BG_BOT, smoothstep(0.0, 0.92, d));
+  float d = length((uv - vec2(lightX, 0.36)) * vec2(uAspect * 0.54, 1.0));
+  vec3 base = mix(STUDIO_BG_TOP, STUDIO_BG_BOT, smoothstep(0.0, 0.94, d));
+  // Subtle ambient moonlight glow following the user's cursor across the studio void
+  float dCur = length((uv - uLightUv) * vec2(uAspect, 1.0));
+  base += vec3(0.11, 0.08, 0.16) * exp(-dCur * dCur * 5.2);
+  return base;
 }
 
 void computeWaterField(vec2 uv, out vec2 refractOff, out float specGlow) {
@@ -71,15 +72,15 @@ void computeWaterField(vec2 uv, out vec2 refractOff, out float specGlow) {
 
     vec2 delta = (uv - rp.xy) * vec2(uAspect, 1.0);
     float dist = length(delta);
-    float radius = rp.z * 0.34;
+    float radius = rp.z * 0.36;
     float band = dist - radius;
 
-    float env = exp(-band * band * 520.0) * exp(-rp.z * 1.45) * rp.w;
+    float env = exp(-band * band * 480.0) * exp(-rp.z * 1.38) * rp.w;
     if (env > 0.001) {
       vec2 dir = delta / max(dist, 0.0008);
-      float wave = cos(band * 62.0) * env;
-      refractOff += dir * wave * 0.012;
-      specGlow += pow(max(0.0, sin(band * 62.0 + 0.6)), 3.0) * env;
+      float wave = cos(band * 60.0) * env;
+      refractOff += dir * wave * 0.015;
+      specGlow += pow(max(0.0, sin(band * 60.0 + 0.6)), 3.0) * env;
     }
   }
 }
@@ -90,54 +91,34 @@ vec3 sceneLivingLights(vec2 suv, float sceneId, float t, float hoverBoost) {
   if (sceneId < 0.5) {
     vec2 orbPos = vec2(0.84, 0.36);
     float dOrb = length((suv - orbPos) * vec2(0.5625, 1.0));
-    float pulse = (0.72 + 0.28 * sin(t * 2.1)) * (1.0 + hoverBoost * 0.85);
-    addLight += vec3(1.0, 0.85, 0.56) * exp(-dOrb * dOrb * 90.0) * 0.17 * pulse;
-    addLight += vec3(0.92, 0.67, 0.76) * exp(-dOrb * dOrb * 26.0) * 0.06 * pulse;
+    float pulse = (0.72 + 0.28 * sin(t * 2.2)) * (1.0 + hoverBoost * 0.9);
+    addLight += vec3(1.0, 0.85, 0.55) * exp(-dOrb * dOrb * 86.0) * 0.20 * pulse;
+    addLight += vec3(0.92, 0.67, 0.76) * exp(-dOrb * dOrb * 24.0) * 0.07 * pulse;
   } else if (sceneId < 1.5) {
     vec2 starPos = vec2(0.72, 0.27);
     float dStar = length((suv - starPos) * vec2(0.5625, 1.0));
-    float twinkle = (0.68 + 0.32 * sin(t * 3.4) * cos(t * 1.7)) * (1.0 + hoverBoost * 0.9);
-    addLight += vec3(1.0, 0.88, 0.54) * exp(-dStar * dStar * 130.0) * 0.25 * twinkle;
-    addLight += vec3(0.95, 0.72, 0.80) * exp(-dStar * dStar * 30.0) * 0.07 * twinkle;
+    float twinkle = (0.68 + 0.32 * sin(t * 3.5) * cos(t * 1.7)) * (1.0 + hoverBoost * 0.95);
+    addLight += vec3(1.0, 0.88, 0.54) * exp(-dStar * dStar * 124.0) * 0.27 * twinkle;
+    addLight += vec3(0.95, 0.72, 0.80) * exp(-dStar * dStar * 28.0) * 0.08 * twinkle;
   } else {
     vec2 winPos = vec2(0.71, 0.41);
     float dWin = length((suv - winPos) * vec2(0.5625, 1.0));
-    float candle = (0.76 + 0.24 * sin(t * 2.6 + sin(t * 1.3))) * (1.0 + hoverBoost * 0.9);
-    addLight += vec3(1.0, 0.78, 0.46) * exp(-dWin * dWin * 76.0) * 0.19 * candle;
+    float candle = (0.76 + 0.24 * sin(t * 2.7 + sin(t * 1.3))) * (1.0 + hoverBoost * 0.95);
+    addLight += vec3(1.0, 0.78, 0.46) * exp(-dWin * dWin * 74.0) * 0.21 * candle;
 
     vec2 whalePos = vec2(0.73, 0.55);
     float dWhale = length((suv - whalePos) * vec2(0.5625, 1.0));
-    addLight += vec3(0.95, 0.67, 0.79) * exp(-dWhale * dWhale * 62.0) * 0.095 * (0.75 + 0.25 * sin(t * 1.8 + 1.2) + hoverBoost * 0.5);
+    addLight += vec3(0.95, 0.67, 0.79) * exp(-dWhale * dWhale * 60.0) * 0.11 * (0.75 + 0.25 * sin(t * 1.9 + 1.2) + hoverBoost * 0.5);
 
     vec2 crtPos = vec2(0.70, 0.69);
     float dCrt = length((suv - crtPos) * vec2(0.5625, 1.0));
-    addLight += vec3(0.98, 0.86, 0.58) * exp(-dCrt * dCrt * 72.0) * 0.115 * (0.85 + 0.15 * sin(t * 5.2) + hoverBoost * 0.45);
+    addLight += vec3(0.98, 0.86, 0.58) * exp(-dCrt * dCrt * 70.0) * 0.13 * (0.85 + 0.15 * sin(t * 5.2) + hoverBoost * 0.45);
   }
 
   return addLight;
 }
 
-vec3 microStardust(vec2 uv, float t) {
-  vec3 glow = vec3(0.0);
-  for (int i = 0; i < 16; i++) {
-    float fi = float(i);
-    float seed = hash21(vec2(fi * 7.13, fi * 3.71));
-    float speed = 0.015 + seed * 0.022;
-    vec2 p = vec2(
-      fract(seed * 3.17 + sin(t * (0.26 + seed * 0.28) + fi) * 0.03),
-      fract(hash21(vec2(fi, 9.2)) - t * speed)
-    );
-    float d = length((uv - p) * vec2(uAspect, 1.0));
-    float twinkle = 0.42 + 0.58 * sin(t * (2.1 + seed * 2.8) + fi * 2.1);
-    float size = 0.002 + seed * 0.0024;
-    float spark = smoothstep(size * 3.0, 0.0, d) * twinkle;
-    vec3 tint = mod(fi, 2.0) < 0.5 ? vec3(0.95, 0.73, 0.82) : vec3(0.98, 0.86, 0.62);
-    glow += tint * spark * 0.28;
-  }
-  return glow;
-}
-
-// Sample a 2.5D depth-displaced scene cleanly inside its frame-safe rect with seamless feathering
+// Sample a 2.5D depth-displaced scene WITH REAL-TIME 3D NORMAL-MAP CURSOR LIGHTING!
 vec4 sampleScene(
   sampler2D cTex,
   sampler2D dTex,
@@ -154,8 +135,7 @@ vec4 sampleScene(
   vec2 centered = localUv - vec2(0.5);
   vec2 uv = localUv + distortUv + centered * depthPush;
 
-  // Wide silky edge fade so full-bleed desktop placement melts seamlessly into infinite midnight studio
-  float featherX = uAspect > 1.0 ? 0.145 : 0.075;
+  float featherX = uAspect > 1.0 ? 0.15 : 0.075;
   float featherTop = 0.018;
   float featherBot = 0.065;
   float maskX = smoothstep(0.0, featherX, uv.x) * smoothstep(1.0, 1.0 - featherX, uv.x);
@@ -167,11 +147,11 @@ vec4 sampleScene(
 
   // Two-step 2.5D relief parallax using pixel-aligned Z-depth map
   float d0 = texture2D(dTex, clampedUv).r;
-  vec2 step1 = clamp(clampedUv - cam * (d0 - 0.52) * uParallaxAmt, 0.002, 0.998);
+  vec2 step1 = clamp(clampedUv - cam * (d0 - 0.50) * uParallaxAmt, 0.002, 0.998);
   float d1 = texture2D(dTex, step1).r;
-  float depth = mix(d0, d1, 0.58);
+  float depth = mix(d0, d1, 0.62);
 
-  vec2 breathUv = clamp(clampedUv - cam * (depth - 0.52) * uParallaxAmt, 0.002, 0.998);
+  vec2 breathUv = clamp(clampedUv - cam * (depth - 0.50) * uParallaxAmt, 0.002, 0.998);
 
   vec2 chromOff = normalize(distortUv + vec2(0.0001, 0.0001)) * chromAmt;
   float r = texture2D(cTex, clamp(breathUv + chromOff, 0.002, 0.998)).r;
@@ -179,14 +159,42 @@ vec4 sampleScene(
   float b = texture2D(cTex, clamp(breathUv - chromOff, 0.002, 0.998)).b;
   vec3 col = vec3(r, g, b);
 
+  // REAL-TIME 3D SURFACE NORMAL LIGHTING FROM CURSOR POSITION!
+  // Moving mouse/finger physically sweeps a sakura-gold studio rim-light over the 3D sculpture!
+  float subjectMask = smoothstep(0.06, 0.28, depth);
+  if (subjectMask > 0.01) {
+    vec2 eps = vec2(0.005, 0.005 * 0.5625);
+    float dL = texture2D(dTex, clamp(breathUv - vec2(eps.x, 0.0), 0.002, 0.998)).r;
+    float dR = texture2D(dTex, clamp(breathUv + vec2(eps.x, 0.0), 0.002, 0.998)).r;
+    float dU = texture2D(dTex, clamp(breathUv - vec2(0.0, eps.y), 0.002, 0.998)).r;
+    float dD = texture2D(dTex, clamp(breathUv + vec2(0.0, eps.y), 0.002, 0.998)).r;
+    vec3 N = normalize(vec3((dL - dR) * 4.2, (dU - dD) * 4.2, 0.34));
+
+    vec3 lightPos = vec3(uLightUv.x, uLightUv.y, 0.58);
+    vec3 fragPos = vec3(canvasUv.x, canvasUv.y, depth * 0.42);
+    vec3 L = normalize(lightPos - fragPos);
+    vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+
+    float distL = length((canvasUv - uLightUv) * vec2(uAspect, 1.0));
+    float atten = exp(-distL * distL * 4.2);
+    float ndl = max(dot(N, L), 0.0);
+    float spec = pow(max(dot(N, H), 0.0), 16.0);
+
+    vec3 rimTint = mix(vec3(0.98, 0.74, 0.84), vec3(1.0, 0.89, 0.65), 0.45);
+    vec3 lightAdd = (col * ndl * 0.24 + rimTint * spec * 0.22) * atten * subjectMask;
+    col += (vec3(1.0) - col) * lightAdd;
+  }
+
   col += sceneLivingLights(breathUv, sceneId, uTime, hoverBoost);
   return vec4(col, edgeMask);
 }
 
 void main() {
-  float t0 = clamp(uTrans, 0.0, 1.0);
-  float ease0 = t0 * t0 * (3.0 - 2.0 * t0);
-  float lightX = mix(uRectA.x + uRectA.z * 0.5, uRectB.x + uRectB.z * 0.5, ease0);
+  float t = clamp(uTrans, 0.0, 1.0);
+  float ease = t * t * (3.0 - 2.0 * t);
+  float bell = sin(ease * 3.14159265);
+
+  float lightX = mix(uRectA.x + uRectA.z * 0.5, uRectB.x + uRectB.z * 0.5, ease);
   vec3 bg = studioBackdrop(vUv, lightX);
 
   // 1. Physical water-ripple refraction field
@@ -194,7 +202,12 @@ void main() {
   float waterSpec;
   computeWaterField(vUv, waterRefract, waterSpec);
 
-  // 2. Interactive 3D Object Burst Shockwave (when user taps orb / kittens / glowing tower)
+  // 2. Opening entrance sweep wave (alive from millisecond 0!)
+  float introEase = 1.0 - pow(1.0 - clamp(uIntro, 0.0, 1.0), 3.0);
+  float introZoom = (1.0 - introEase) * -0.10;
+  float introFade = smoothstep(0.0, 0.45, uIntro);
+
+  // 3. Direct 3D object burst shockwave
   vec2 burstRefract = vec2(0.0);
   vec3 burstGlow = vec3(0.0);
   if (uBurst.w > 0.001 && uBurst.z < 1.6) {
@@ -204,81 +217,69 @@ void main() {
     float bRing = exp(-pow((bDist - bRad) * 18.0, 2.0)) * exp(-uBurst.z * 2.2) * uBurst.w;
     vec2 bDir = bd / max(bDist, 0.001);
     burstRefract = bDir * bRing * 0.024;
-    burstGlow += mix(vec3(1.0, 0.85, 0.55), vec3(0.95, 0.68, 0.78), 0.45) * bRing * 0.52;
-    // Soft core flash at object center
+    burstGlow += mix(vec3(1.0, 0.85, 0.55), vec3(0.95, 0.68, 0.78), 0.45) * bRing * 0.36;
     float bCore = exp(-bDist * bDist * 140.0) * exp(-uBurst.z * 4.5) * uBurst.w;
-    burstGlow += vec3(1.0, 0.92, 0.74) * bCore * 0.42;
+    burstGlow += vec3(1.0, 0.92, 0.74) * bCore * 0.26;
   }
 
-  // 3. Forward / Reverse Cinema Liquid-Glass Morph + Spatial Glide
-  float t = clamp(uTrans, 0.0, 1.0);
-  float ease = t * t * (3.0 - 2.0 * t);
-  float bell = sin(ease * 3.14159265);
-
+  // 4. Continuous scroll-scrubbed optical liquid-glass morph & spatial glide
   vec2 deltaC = (vUv - vec2(0.5, 0.44)) * vec2(uAspect, 1.0);
   float distC = length(deltaC);
   vec2 radialDir = deltaC / max(distC, 0.001);
 
-  float waveRadius = uDir > 0.0 ? ease * 1.18 : (1.0 - ease) * 1.18;
-  float waveFront = exp(-pow((distC - waveRadius) * 4.8, 2.0)) * bell;
+  float waveFront = exp(-pow((distC - ease * 1.15) * 4.6, 2.0)) * bell;
   vec2 morphSwirl =
-    radialDir * waveFront * 0.032 * uDir +
-    vec2(sin(vUv.y * 11.0 + ease * 5.0 * uDir), cos(vUv.x * 9.0 - ease * 4.5 * uDir)) * bell * 0.011;
+    radialDir * waveFront * 0.030 +
+    vec2(sin(vUv.y * 10.0 + ease * 5.2), cos(vUv.x * 9.0 - ease * 4.4)) * bell * 0.011;
 
   vec2 refractAll = waterRefract + burstRefract;
   vec2 distortA = refractAll + morphSwirl * (0.35 + ease * 0.85);
   vec2 distortB = refractAll - morphSwirl * (1.2 - ease * 0.85);
+  float chrom = length(refractAll) * 0.28 + bell * 0.0065;
 
-  float chrom = length(refractAll) * 0.28 + bell * 0.006;
-
-  // Smoothly interpolate spatial frame position during transition so NANA glides across the screen!
-  vec4 activeRectA = mix(uRectA, uRectB, ease * 0.35);
-  vec4 activeRectB = mix(uRectA, uRectB, 0.65 + ease * 0.35);
+  // Smoothly interpolate rect during scroll so NANA glides continuously Center -> Left -> Right!
+  vec4 activeRectA = mix(uRectA, uRectB, ease * 0.42);
+  vec4 activeRectB = mix(uRectA, uRectB, 0.58 + ease * 0.42);
 
   vec4 sampA = sampleScene(
     uColorA, uDepthA, activeRectA, uSceneA, vUv, uCam,
-    distortA, chrom, -ease * 0.065 * uDir, t < 0.01 ? uHotspotHover : 0.0
+    distortA, chrom, introZoom - ease * 0.068, t < 0.04 ? uHotspotHover : 0.0
   );
-  vec3 colA = mix(bg, sampA.rgb, sampA.a);
+  vec3 colA = mix(bg, sampA.rgb, sampA.a * introFade);
   vec3 finalCol = colA;
 
   if (t > 0.001) {
     vec4 sampB = sampleScene(
       uColorB, uDepthB, activeRectB, uSceneB, vUv, uCam,
-      distortB, chrom, (1.0 - ease) * 0.065 * uDir, 0.0
+      distortB, chrom, (1.0 - ease) * 0.068, t > 0.96 ? uHotspotHover : 0.0
     );
-    vec3 colB = mix(bg, sampB.rgb, sampB.a);
+    vec3 colB = mix(bg, sampB.rgb, sampB.a * introFade);
 
-    float spatialMix = uDir > 0.0
-      ? smoothstep(-0.24, 0.24, (ease * 1.32 - distC * 0.42) - 0.10)
-      : smoothstep(-0.24, 0.24, (ease * 1.32 + distC * 0.38) - 0.34);
-    float blend = mix(ease, spatialMix, 0.48);
+    float spatialMix = smoothstep(-0.24, 0.24, (ease * 1.32 - distC * 0.42) - 0.10);
+    float blend = mix(ease, spatialMix, 0.46);
     finalCol = mix(colA, colB, blend);
-    finalCol += mix(vec3(0.92, 0.67, 0.76), vec3(0.96, 0.84, 0.60), 0.45) * waveFront * 0.18;
+    finalCol += mix(vec3(0.92, 0.67, 0.76), vec3(0.96, 0.84, 0.60), 0.45) * waveFront * 0.19;
   }
 
-  // Subtle ambient hover halo over interactive 3D object (zero UI sticker needed!)
-  if (uHotspotHover > 0.01 && t < 0.01) {
+  if (uHotspotHover > 0.01 && (t < 0.05 || t > 0.95)) {
     float dh = length((vUv - uHotspotPos) * vec2(uAspect, 1.0));
-    float ring = exp(-pow((dh - 0.062) * 32.0, 2.0)) * uHotspotHover * 0.26;
+    float ring = exp(-pow((dh - 0.064) * 30.0, 2.0)) * uHotspotHover * 0.28;
     finalCol += vec3(0.98, 0.84, 0.62) * ring;
   }
 
-  finalCol += burstGlow;
-  finalCol += mix(vec3(0.92, 0.68, 0.77), vec3(0.86, 0.91, 1.0), 0.45) * waterSpec * 0.32;
-  finalCol += microStardust(vUv, uTime);
+  finalCol += (vec3(1.0) - finalCol) * burstGlow;
+  finalCol += (vec3(1.0) - finalCol) * mix(vec3(0.92, 0.68, 0.77), vec3(0.86, 0.91, 1.0), 0.45) * waterSpec * 0.28;
 
   gl_FragColor = vec4(clamp(finalCol, 0.0, 1.0), 1.0);
 }
 `;
 
-// Scene-local normalized object centers [0..1] for magical direct touch/click response
 const SCENE_HOTSPOTS = [
   {
     id: "orb",
     sx: 0.84,
     sy: 0.36,
-    radius: 0.135,
+    radius: 0.14,
     hint: "✦ 轻点水晶球，唤醒月亮与双黑猫",
     whisper: "「月亮和两只小黑猫，替你藏好今晚的念头。」",
   },
@@ -353,6 +354,11 @@ function loadImage(url) {
   });
 }
 
+function smoothstep(edge0, edge1, x) {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
 export function initWebGLCinemaStage(canvas, scenes, hooks = {}) {
   if (!canvas) return null;
   const gl = canvas.getContext("webgl", {
@@ -397,11 +403,12 @@ export function initWebGLCinemaStage(canvas, scenes, hooks = {}) {
     uSceneA: gl.getUniformLocation(prog, "uSceneA"),
     uSceneB: gl.getUniformLocation(prog, "uSceneB"),
     uTime: gl.getUniformLocation(prog, "uTime"),
+    uIntro: gl.getUniformLocation(prog, "uIntro"),
     uAspect: gl.getUniformLocation(prog, "uAspect"),
     uCam: gl.getUniformLocation(prog, "uCam"),
+    uLightUv: gl.getUniformLocation(prog, "uLightUv"),
     uParallaxAmt: gl.getUniformLocation(prog, "uParallaxAmt"),
     uTrans: gl.getUniformLocation(prog, "uTrans"),
-    uDir: gl.getUniformLocation(prog, "uDir"),
     uRippleOn: gl.getUniformLocation(prog, "uRippleOn"),
     uRipples: gl.getUniformLocation(prog, "uRipples[0]"),
     uHotspotPos: gl.getUniformLocation(prog, "uHotspotPos"),
@@ -417,12 +424,9 @@ export function initWebGLCinemaStage(canvas, scenes, hooks = {}) {
   const fallbackColor = createPlaceholderTexture(gl, 7, 12, 27);
   const fallbackDepth = createPlaceholderTexture(gl, 128, 128, 128);
 
-  const texSet = scenes.map(() => ({
-    color: fallbackColor,
-    depth: fallbackDepth,
-  }));
+  const texSet = scenes.map(() => ({ color: fallbackColor, depth: fallbackDepth }));
 
-  let firstReady = false;
+  let firstReadyAt = null;
   scenes.forEach((sc, idx) => {
     Promise.all([
       loadImage(sc.image),
@@ -431,9 +435,10 @@ export function initWebGLCinemaStage(canvas, scenes, hooks = {}) {
       .then(([colorImg, depthImg]) => {
         texSet[idx].color = createTexture(gl, colorImg);
         texSet[idx].depth = depthImg ? createTexture(gl, depthImg) : fallbackDepth;
-        if (idx === 0 && !firstReady) {
-          firstReady = true;
+        if (idx === 0 && firstReadyAt === null) {
+          firstReadyAt = performance.now() * 0.001;
           canvas.classList.add("is-ready");
+          addRippleUv(0.5, 0.42, 1.3);
           hooks.onReady?.();
         }
       })
@@ -444,18 +449,15 @@ export function initWebGLCinemaStage(canvas, scenes, hooks = {}) {
   let height = 1;
   const IMG_ASPECT = 9 / 16;
 
-  // Compute full-bleed spatial framing:
-  // Desktop: Act 0 centered, Act 1 glided left (copy on right), Act 2 glided right (timeline on left)
-  // Mobile: Act 0 full height below nav, Act 1 upper frame, Act 2 full body above bottom copy
   function computeRect(sceneIdx) {
     const isDesktop = window.innerWidth >= 860;
     if (isDesktop) {
       const topMargin = sceneIdx === 0 ? 44 : 26;
-      const botMargin = sceneIdx === 0 ? 34 : 18;
+      const botMargin = sceneIdx === 0 ? 32 : 18;
       const drawH = Math.max(240, height - topMargin - botMargin);
       const drawW = drawH * IMG_ASPECT;
       const centerX = sceneIdx === 0 ? 0.5 : sceneIdx === 1 ? 0.28 : 0.72;
-      const xMin = centerX - drawW * 0.5 / width;
+      const xMin = centerX - (drawW * 0.5) / width;
       const yMin = topMargin / height;
       return [xMin, yMin, drawW / width, drawH / height];
     }
@@ -475,7 +477,7 @@ export function initWebGLCinemaStage(canvas, scenes, hooks = {}) {
       drawW = drawH * IMG_ASPECT;
     }
 
-    const xMin = (width - drawW) * 0.5 / width;
+    const xMin = ((width - drawW) * 0.5) / width;
     const yMin = (sceneIdx === 2 ? padTop + (availH - drawH) * 0.5 : padTop) / height;
     return [xMin, yMin, drawW / width, drawH / height];
   }
@@ -503,26 +505,27 @@ export function initWebGLCinemaStage(canvas, scenes, hooks = {}) {
   resize();
   window.addEventListener("resize", resize);
 
-  // Camera & ripple state
+  // Continuous scroll progress [0..1]
+  let scrollTarget = 0;
+  let scrollSmooth = 0;
+  let activeSceneIdx = 0;
+
+  // Interactive cursor + ambient 3D light
+  let hasPointer = false;
   let ptrTargetX = 0;
   let ptrTargetY = 0;
   let ptrX = 0;
   let ptrY = 0;
+  let lightTargetX = 0.5;
+  let lightTargetY = 0.36;
+  let lightX = 0.5;
+  let lightY = 0.36;
 
   const MAX_RIPPLES = 12;
   const ripples = [];
   let rippleEnabled = true;
   let lastRippleMs = 0;
 
-  // Scene state
-  let sceneA = 0;
-  let sceneB = 0;
-  let transStart = 0;
-  let transDuration = 0.98;
-  let transDir = 1;
-  let isMorphing = false;
-
-  // Hover & Burst state for 3D objects
   let hoverTarget = 0;
   let hoverSmooth = 0;
   let hoveringObject = false;
@@ -542,13 +545,12 @@ export function initWebGLCinemaStage(canvas, scenes, hooks = {}) {
   }
 
   function hitTestHotspot(clientX, clientY) {
-    if (isMorphing) return null;
     const { inBounds, ux, uy } = clientToCanvasUv(clientX, clientY);
     if (!inBounds) return null;
-    const hs = getHotspotCanvasPos(sceneA);
+    const hs = getHotspotCanvasPos(activeSceneIdx);
     const aspect = width / height;
     const dist = Math.hypot((ux - hs.x) * aspect, uy - hs.y);
-    const hitRad = Math.max(0.085, hs.radius * 1.18);
+    const hitRad = Math.max(0.085, hs.radius * 1.2);
     return dist <= hitRad ? { ...hs, ux, uy } : null;
   }
 
@@ -561,16 +563,18 @@ export function initWebGLCinemaStage(canvas, scenes, hooks = {}) {
   window.addEventListener(
     "pointermove",
     (e) => {
-      if (window.scrollY > window.innerHeight * 0.9) return;
       const { inBounds, ux, uy } = clientToCanvasUv(e.clientX, e.clientY);
       if (inBounds) {
+        hasPointer = true;
         ptrTargetX = Math.max(-1, Math.min(1, (ux - 0.5) * 2));
         ptrTargetY = Math.max(-1, Math.min(1, (uy - 0.5) * 2));
+        lightTargetX = ux;
+        lightTargetY = uy;
 
         const now = performance.now();
-        if (now - lastRippleMs > 62) {
+        if (now - lastRippleMs > 56) {
           lastRippleMs = now;
-          addRippleUv(ux, uy, 0.72);
+          addRippleUv(ux, uy, 0.78);
         }
 
         const hit = hitTestHotspot(e.clientX, e.clientY);
@@ -588,9 +592,13 @@ export function initWebGLCinemaStage(canvas, scenes, hooks = {}) {
   window.addEventListener(
     "pointerdown",
     (e) => {
-      if (window.scrollY > window.innerHeight * 0.9) return;
       const { inBounds, ux, uy } = clientToCanvasUv(e.clientX, e.clientY);
-      if (inBounds) addRippleUv(ux, uy, 1.22);
+      if (inBounds) {
+        hasPointer = true;
+        lightTargetX = ux;
+        lightTargetY = uy;
+        addRippleUv(ux, uy, 1.3);
+      }
     },
     { passive: true }
   );
@@ -599,8 +607,11 @@ export function initWebGLCinemaStage(canvas, scenes, hooks = {}) {
     "deviceorientation",
     (e) => {
       if (window.innerWidth >= 860 || e.gamma == null || e.beta == null) return;
-      ptrTargetX = Math.max(-1, Math.min(1, e.gamma / 28));
-      ptrTargetY = Math.max(-1, Math.min(1, (e.beta - 45) / 28));
+      ptrTargetX = Math.max(-1, Math.min(1, e.gamma / 24));
+      ptrTargetY = Math.max(-1, Math.min(1, (e.beta - 45) / 24));
+      lightTargetX = 0.5 + ptrTargetX * 0.35;
+      lightTargetY = 0.38 + ptrTargetY * 0.25;
+      hasPointer = true;
     },
     { passive: true }
   );
@@ -611,31 +622,56 @@ export function initWebGLCinemaStage(canvas, scenes, hooks = {}) {
   function render(nowMs) {
     requestAnimationFrame(render);
     if (document.hidden) return;
-    if (window.scrollY > window.innerHeight * 1.15) return;
+
+    const stageRect = canvas.getBoundingClientRect();
+    if (stageRect.bottom < -40) return;
 
     const now = nowMs * 0.001;
     const elapsed = now - startTime;
+    const intro = firstReadyAt === null ? 0 : Math.min(1, (now - firstReadyAt) / 1.3);
 
-    ptrX += (ptrTargetX - ptrX) * 0.065;
-    ptrY += (ptrTargetY - ptrY) * 0.065;
+    // Silky spring damping on scroll progress & camera/3D cursor spotlight
+    scrollSmooth += (scrollTarget - scrollSmooth) * 0.12;
+    ptrX += (ptrTargetX - ptrX) * 0.085;
+    ptrY += (ptrTargetY - ptrY) * 0.085;
     hoverSmooth += (hoverTarget - hoverSmooth) * 0.12;
 
-    const isDesktop = window.innerWidth >= 860;
-    const driftX = Math.sin(elapsed * 0.56) * 0.42;
-    const driftY = Math.cos(elapsed * 0.42) * 0.28;
-    const camX = driftX + ptrX * (isDesktop ? 0.85 : 0.46);
-    const camY = driftY + ptrY * (isDesktop ? 0.65 : 0.36);
+    // When idle before mouse moves, smoothly orbit a gentle studio spotlight across NANA!
+    const idleLightX = 0.5 + Math.sin(elapsed * 0.72) * 0.28;
+    const idleLightY = 0.36 + Math.cos(elapsed * 0.54) * 0.16;
+    const targetLX = hasPointer ? lightTargetX : idleLightX;
+    const targetLY = hasPointer ? lightTargetY : idleLightY;
+    lightX += (targetLX - lightX) * 0.09;
+    lightY += (targetLY - lightY) * 0.09;
 
+    const isDesktop = window.innerWidth >= 860;
+    const driftX = Math.sin(elapsed * 0.62) * 0.45;
+    const driftY = Math.cos(elapsed * 0.48) * 0.32;
+    const camX = driftX + ptrX * (isDesktop ? 1.05 : 0.62);
+    const camY = driftY + ptrY * (isDesktop ? 0.78 : 0.45);
+
+    // Map continuous scrollSmooth [0..1] into (sceneA, sceneB, trans):
+    // 0.00..0.16: Act 01 solo
+    // 0.16..0.44: Smooth liquid-glass morph & spatial glide Act 01 -> Act 02
+    // 0.44..0.58: Act 02 solo
+    // 0.58..0.86: Smooth liquid-glass morph & spatial glide Act 02 -> Act 03
+    // 0.86..1.00: Act 03 solo
+    let sceneA = 0;
+    let sceneB = 1;
     let trans = 0;
-    if (isMorphing) {
-      trans = Math.min(1, (now - transStart) / transDuration);
-      if (trans >= 1) {
-        sceneA = sceneB;
-        trans = 0;
-        isMorphing = false;
-      }
+    if (scrollSmooth < 0.5) {
+      sceneA = 0;
+      sceneB = 1;
+      trans = smoothstep(0.14, 0.44, scrollSmooth);
+      activeSceneIdx = trans < 0.5 ? 0 : 1;
+    } else {
+      sceneA = 1;
+      sceneB = 2;
+      trans = smoothstep(0.56, 0.86, scrollSmooth);
+      activeSceneIdx = trans < 0.5 ? 1 : 2;
     }
 
+    // Update water ripples
     rippleUniformArray.fill(0);
     for (let i = ripples.length - 1; i >= 0; i--) {
       if (now - ripples[i].birth > 2.6) ripples.splice(i, 1);
@@ -662,18 +698,19 @@ export function initWebGLCinemaStage(canvas, scenes, hooks = {}) {
 
     const rectA = computeRect(sceneA);
     const rectB = computeRect(sceneB);
-    const hs = getHotspotCanvasPos(sceneA);
+    const hs = getHotspotCanvasPos(activeSceneIdx);
 
     gl.uniform4f(U.uRectA, rectA[0], rectA[1], rectA[2], rectA[3]);
     gl.uniform4f(U.uRectB, rectB[0], rectB[1], rectB[2], rectB[3]);
     gl.uniform1f(U.uSceneA, sceneA);
     gl.uniform1f(U.uSceneB, sceneB);
     gl.uniform1f(U.uTime, elapsed);
+    gl.uniform1f(U.uIntro, intro);
     gl.uniform1f(U.uAspect, width / height);
     gl.uniform2f(U.uCam, camX, camY);
-    gl.uniform1f(U.uParallaxAmt, isDesktop ? 0.022 : 0.018);
+    gl.uniform2f(U.uLightUv, lightX, lightY);
+    gl.uniform1f(U.uParallaxAmt, isDesktop ? 0.042 : 0.028);
     gl.uniform1f(U.uTrans, trans);
-    gl.uniform1f(U.uDir, transDir);
     gl.uniform1f(U.uRippleOn, rippleEnabled ? 1.0 : 0.0);
     gl.uniform4fv(U.uRipples, rippleUniformArray);
     gl.uniform2f(U.uHotspotPos, hs.x, hs.y);
@@ -686,38 +723,19 @@ export function initWebGLCinemaStage(canvas, scenes, hooks = {}) {
   requestAnimationFrame(render);
 
   return {
-    transitionTo(targetIdx, { instant = false } = {}) {
-      if (targetIdx < 0 || targetIdx >= scenes.length) return;
-      if (instant) {
-        sceneA = targetIdx;
-        sceneB = targetIdx;
-        isMorphing = false;
-        hoverTarget = 0;
-        return;
-      }
-      if (targetIdx === sceneB && isMorphing) return;
-      if (targetIdx === sceneA && !isMorphing) return;
-      if (isMorphing) sceneA = sceneB;
-      transDir = targetIdx > sceneA ? 1 : -1;
-      sceneB = targetIdx;
-      transStart = performance.now() * 0.001;
-      isMorphing = true;
-      hoverTarget = 0;
-      addRippleUv(0.5, 0.44, 1.3);
+    setScrollProgress(p) {
+      scrollTarget = Math.max(0, Math.min(1, p));
     },
     tryObjectClick(clientX, clientY) {
       const hit = hitTestHotspot(clientX, clientY);
       if (!hit) return null;
       burst = { x: hit.x, y: hit.y, birth: performance.now() * 0.001, strength: 1.0 };
-      addRippleUv(hit.x, hit.y, 1.4);
+      addRippleUv(hit.x, hit.y, 1.45);
       return hit.meta;
     },
     setRippleEnabled(on) {
       rippleEnabled = Boolean(on);
       if (!rippleEnabled) ripples.length = 0;
-    },
-    pulseCenter() {
-      addRippleUv(0.5, 0.44, 1.25);
     },
   };
 }

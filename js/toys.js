@@ -20,7 +20,7 @@ function mountVoicePortrait(container) {
     <div class="toy-stage toy-voice">
       <canvas class="toy-canvas"></canvas>
       <div class="toy-overlay-top">
-        <span class="toy-status" id="voice-status">按住画布轻唤，或点下方开麦收声</span>
+        <span class="toy-status" id="voice-status">鼠标划过或轻按画布立刻生波，也可开麦轻唤</span>
       </div>
       <div class="toy-controls">
         <button type="button" class="toy-btn is-accent" id="voice-mic-btn">🎙️ 开启麦克风轻唤</button>
@@ -82,11 +82,17 @@ function mountVoicePortrait(container) {
     addVoiceBloom(0.85, pressX * w, pressY * h);
     if (statusEl) statusEl.textContent = "正在把声波频率织成光影肖像…";
   };
+  let lastHoverBloom = 0;
   const onMove = (e) => {
-    if (!pressing) return;
     const r = canvas.getBoundingClientRect();
     pressX = (e.clientX - r.left) / r.width;
     pressY = (e.clientY - r.top) / r.height;
+    const now = performance.now();
+    if (!pressing && e.pointerType === "mouse" && now - lastHoverBloom > 110) {
+      lastHoverBloom = now;
+      addVoiceBloom(0.55, pressX * w, pressY * h);
+      if (statusEl) statusEl.textContent = "正在把声波频率织成光影肖像…";
+    }
   };
   const onUp = () => {
     pressing = false;
@@ -462,7 +468,7 @@ function mountLightTree(container) {
     <div class="toy-stage toy-tree">
       <canvas class="toy-canvas"></canvas>
       <div class="toy-overlay-top">
-        <span class="toy-status" id="tree-status">手指划过冬夜树冠，点亮属于你的星火</span>
+        <span class="toy-status" id="tree-status">鼠标或手指划过冬夜树冠，星火立刻点亮</span>
       </div>
       <div class="toy-controls">
         <button type="button" class="toy-btn is-accent" id="tree-shake-btn">✨ 摇落满树星雪</button>
@@ -534,7 +540,7 @@ function mountLightTree(container) {
     handlePtr(e);
   });
   canvas.addEventListener("pointermove", (e) => {
-    if (touching) handlePtr(e);
+    if (touching || e.pointerType === "mouse") handlePtr(e);
   });
   const onUp = () => {
     touching = false;
