@@ -1,8 +1,9 @@
-import { SITE_CONFIG } from "./config.js";
-import { initMagneticStardust } from "./particles.js";
-import { playChime, playMusicBoxArp, playWindowKnock } from "./sound.js";
-import { mountWorkToy } from "./toys.js";
-import { initWebGLCinemaStage } from "./webgl-stage.js";
+import { SITE_CONFIG } from "./config.js?v=11";
+import { initMagneticStardust } from "./particles.js?v=11";
+import { initPhysicsPlayground } from "./physics-toys.js?v=11";
+import { isAudioMuted, playChime, setAudioMuted } from "./sound.js?v=11";
+import { mountWorkToy } from "./toys.js?v=11";
+import { initWebGLCinemaStage } from "./webgl-stage.js?v=11";
 
 /* ==========================================================================
    Toast & Clipboard
@@ -36,140 +37,72 @@ async function copyText(text, msg) {
 }
 
 /* ==========================================================================
-   1. Millisecond-Zero Living World: Magnetic Stardust + 3D WebGL Stage
+   1. Screen 1: WebGL 3D Centerpiece + Interactive Rigid-Body Physics Toybox
    ========================================================================== */
-const stardust = initMagneticStardust(document.getElementById("stardust-canvas"));
+initMagneticStardust(document.getElementById("stardust-canvas"));
+
 const whisperEl = document.getElementById("object-whisper");
-const sigSubEl = document.getElementById("sig-sub");
-const hitSurface = document.getElementById("stage-hit-surface");
 let whisperTimer = null;
-let currentStageIdx = 0;
 
-const STAGE_HINTS = [
-  "移动光影照亮画面 · 碰碰水晶球有回应",
-  "轻点掌心小黑猫与星星 · 继续往下滑",
-  "轻点发光拱窗与斜塔 · 马上进入互动实验台",
-];
-
-function showObjectWhisper(text) {
+function showWhisper(text) {
   if (!whisperEl) return;
   whisperEl.textContent = text;
   whisperEl.classList.add("is-visible");
   clearTimeout(whisperTimer);
-  whisperTimer = setTimeout(() => whisperEl.classList.remove("is-visible"), 2600);
+  whisperTimer = setTimeout(() => whisperEl.classList.remove("is-visible"), 2800);
 }
 
 const webglStage = initWebGLCinemaStage(
   document.getElementById("hero-webgl"),
-  SITE_CONFIG.hero.scenes,
+  SITE_CONFIG.hero.scenes
+);
+
+const playgroundPhysics = initPhysicsPlayground(
+  document.getElementById("physics-canvas"),
   {
-    onObjectHover(meta) {
-      hitSurface?.classList.toggle("is-object-hover", Boolean(meta));
-      if (sigSubEl) {
-        sigSubEl.textContent = meta ? meta.hint : STAGE_HINTS[currentStageIdx] || STAGE_HINTS[0];
-      }
-    },
+    onWhisper: showWhisper,
   }
 );
 
-const rippleToggleBtn = document.getElementById("ripple-toggle");
-rippleToggleBtn?.addEventListener("click", () => {
-  const on = stardust.toggle();
-  webglStage?.setRippleEnabled(on);
-  rippleToggleBtn.classList.toggle("is-on", on);
-  rippleToggleBtn.setAttribute("aria-pressed", String(on));
-  rippleToggleBtn.setAttribute("aria-label", on ? "关闭流光水波" : "开启流光水波");
-  const txt = rippleToggleBtn.querySelector(".toggle-text");
-  if (txt) txt.textContent = on ? "流光水波" : "特效已关";
+// Expose tiny debug hook for automated QA verification
+window.__NANA_PHYSICS = playgroundPhysics;
+
+const POSE_NAMES = ["第 1 幕 · 弯月双黑猫", "第 2 幕 · 樱花粉袖黑猫", "第 3 幕 · 发光造物斜塔"];
+
+const zeroGBtn = document.getElementById("btn-zerog");
+zeroGBtn?.addEventListener("click", () => {
+  const isZero = playgroundPhysics?.toggleZeroG();
+  zeroGBtn.classList.toggle("is-active", Boolean(isZero));
+  zeroGBtn.textContent = isZero ? "⬇️ 重力掉落" : "🌌 失重飘浮";
+  showWhisper(isZero ? "已切入零重力梦境——把奇物甩出去看它们失重漂浮！" : "重力恢复！奇物哗啦落回桌面啦");
+});
+
+document.getElementById("btn-shake")?.addEventListener("click", () => {
+  playgroundPhysics?.shakeBurst();
+});
+
+document.getElementById("btn-spawn")?.addEventListener("click", () => {
+  const count = playgroundPhysics?.spawnExtraToy();
+  showWhisper(`又掉下来 1 件暗夜奇物（当前桌面 ${count} 件，最多可堆 18 件！）`);
+});
+
+document.getElementById("btn-pose")?.addEventListener("click", () => {
+  const idx = webglStage?.cyclePose() ?? 0;
+  playChime(idx + 2);
+  showWhisper(`已切换 NANA 造型：${POSE_NAMES[idx]}`);
+});
+
+const soundBtn = document.getElementById("btn-sound");
+soundBtn?.addEventListener("click", () => {
+  const nextMuted = !isAudioMuted();
+  setAudioMuted(nextMuted);
+  soundBtn.textContent = nextMuted ? "🔇" : "🔊";
+  soundBtn.classList.toggle("is-muted", nextMuted);
+  showToast(nextMuted ? "已静音" : "碰撞与互动音效已开启");
 });
 
 /* ==========================================================================
-   2. 100% Continuous Sticky Scroll-Scrubbed 3D Theater (ZERO 1-2-3 clicks!)
-   ========================================================================== */
-function initContinuousScrollTheater() {
-  const theaterEl = document.getElementById("stage");
-  const stickyEl = document.getElementById("hero-sticky");
-  const aboutCopy = document.getElementById("about-copy");
-  const practiceCopy = document.getElementById("practice-copy");
-  const scrollCue = document.getElementById("scroll-cue");
-  const progressBar = document.getElementById("hero-progress-bar");
-  const topNav = document.getElementById("top-nav");
-
-  function getMaxScroll() {
-    if (!theaterEl) return 1;
-    return Math.max(1, theaterEl.offsetHeight - window.innerHeight);
-  }
-
-  function syncScroll() {
-    const y = window.scrollY;
-    const maxS = getMaxScroll();
-    const p = Math.max(0, Math.min(1, y / maxS));
-
-    webglStage?.setScrollProgress(p);
-
-    if (progressBar) {
-      progressBar.style.transform = `scaleX(${0.03 + p * 0.97})`;
-    }
-
-    // Dissolve the gentle downward pulse cue the moment user starts scrolling
-    if (scrollCue) {
-      const cueFade = Math.max(0, 1 - p / 0.1);
-      scrollCue.style.opacity = String(cueFade);
-    }
-
-    // Determine active act from continuous progress
-    const showAbout = p >= 0.28 && p <= 0.68;
-    const showPractice = p >= 0.70;
-    const nextIdx = p < 0.30 ? 0 : p < 0.70 ? 1 : 2;
-
-    if (nextIdx !== currentStageIdx) {
-      currentStageIdx = nextIdx;
-      stickyEl?.setAttribute("data-scene", String(nextIdx));
-      if (sigSubEl && !hitSurface?.classList.contains("is-object-hover")) {
-        sigSubEl.textContent = STAGE_HINTS[nextIdx];
-      }
-    }
-
-    aboutCopy?.classList.toggle("is-active", showAbout);
-    aboutCopy?.setAttribute("aria-hidden", String(!showAbout));
-    practiceCopy?.classList.toggle("is-active", showPractice);
-    practiceCopy?.setAttribute("aria-hidden", String(!showPractice));
-
-    document.body.classList.toggle("is-scene-0-top", p < 0.08 && y < 40);
-    topNav?.classList.toggle("is-scrolled", y > maxS + 10);
-  }
-
-  window.addEventListener("scroll", syncScroll, { passive: true });
-  window.addEventListener("resize", syncScroll);
-  syncScroll();
-
-  // Direct 3D object click interaction (orb / kittens+star / glowing arched window)
-  hitSurface?.addEventListener("click", (e) => {
-    const hitMeta = webglStage?.tryObjectClick(e.clientX, e.clientY);
-    if (hitMeta) {
-      if (hitMeta.id === "orb") playMusicBoxArp();
-      else if (hitMeta.id === "star") playChime(4);
-      else {
-        playWindowKnock();
-        setTimeout(() => playChime(2), 180);
-      }
-      showObjectWhisper(hitMeta.whisper);
-    }
-  });
-
-  // Top nav "关于我" smoothly glides straight to Act 02 (progress = 0.50)
-  document.getElementById("nav-about-btn")?.addEventListener("click", () => {
-    window.scrollTo({ top: Math.round(getMaxScroll() * 0.5), behavior: "smooth" });
-  });
-
-  document.getElementById("back-to-top")?.addEventListener("click", (e) => {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-}
-
-/* ==========================================================================
-   3. Live Hover-Reactive Vibe Coding Playground (#playground)
+   2. Upgraded Cinema-Grade Playable Art Lab (#playground)
    ========================================================================== */
 let destroyLabToy = null;
 let activeLabWorkId = SITE_CONFIG.works[0].id;
@@ -217,7 +150,7 @@ function initLivePlayground() {
     btn.dataset.workId = work.id;
     btn.innerHTML = `<span class="lab-tab-num">${work.index}</span><span>${work.shortTab}</span>`;
     btn.addEventListener("click", () => {
-      playChime(Number(work.index));
+      playChime(Number(work.index), 0.06);
       selectLabWork(work.id);
     });
     tabsWrap.appendChild(btn);
@@ -232,7 +165,7 @@ function initLivePlayground() {
 }
 
 /* ==========================================================================
-   4. Warm Cream Editorial Lightbox Modal (#F6F3EC)
+   3. Warm Cream Editorial Lightbox Modal (#F6F3EC)
    ========================================================================== */
 const creamModal = document.getElementById("cream-modal");
 const modalKicker = document.getElementById("modal-kicker");
@@ -364,7 +297,7 @@ function bindModalJumpers() {
 }
 
 /* ==========================================================================
-   5. Visual Works Gallery, Scroll Reveal & Contacts
+   4. Visual Works Gallery, Scroll Reveal & Contacts
    ========================================================================== */
 let revealEls = [];
 
@@ -419,7 +352,7 @@ function initPageContent() {
 
   document.getElementById("open-faq-btn")?.addEventListener("click", openFaqModal);
   document.getElementById("open-about-btn")?.addEventListener("click", openAboutModal);
-  document.getElementById("hero-about-btn")?.addEventListener("click", openAboutModal);
+  document.getElementById("nav-about-btn")?.addEventListener("click", openAboutModal);
 
   revealEls = Array.from(document.querySelectorAll(".reveal-up"));
   const revealObserver = new IntersectionObserver(
@@ -481,8 +414,12 @@ function initPageContent() {
   qrDialog?.addEventListener("click", (e) => {
     if (e.target === qrDialog) qrDialog.close();
   });
+
+  const topNav = document.getElementById("top-nav");
+  const onScroll = () => topNav?.classList.toggle("is-scrolled", window.scrollY > 40);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 }
 
-initContinuousScrollTheater();
 initLivePlayground();
 initPageContent();

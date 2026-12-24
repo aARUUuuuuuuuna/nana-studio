@@ -170,25 +170,11 @@ body {
 }
 
 /* ==========================================================================
-   PART 1 · 350vh CONTINUOUS SCROLL-SCRUBBED LIVING 3D STAGE (ZERO 1-2-3 CLICKS)
+   PART 1 · 1-SCREEN (100dvh) HIGH-ENERGY PHYSICS ART-TOY PLAYGROUND
    ========================================================================== */
 
-.scroll-theater {
+.hero-playground {
   position: relative;
-  width: 100%;
-  height: 310vh;
-  background: var(--night);
-}
-
-@media (min-width: 860px) {
-  .scroll-theater {
-    height: 350vh;
-  }
-}
-
-.hero-sticky {
-  position: sticky;
-  top: 0;
   width: 100%;
   height: 100dvh;
   min-height: 620px;
@@ -199,8 +185,161 @@ body {
   -webkit-touch-callout: none;
 }
 
-.hero-sticky *::selection {
+.hero-playground *::selection {
   background: transparent;
+}
+
+.scene-img-fallback {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  padding: 52px 0 86px;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+.physics-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 12;
+  cursor: default;
+}
+
+.physics-canvas.is-hovering-toy {
+  cursor: grab;
+}
+
+.physics-canvas.is-grabbing {
+  cursor: grabbing;
+}
+
+.hero-badge-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 14;
+  pointer-events: none;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(7, 12, 27, 0.64);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(232, 168, 188, 0.3);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: rgba(244, 241, 245, 0.9);
+  white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 860px) {
+  .hero-badge-hint {
+    bottom: auto;
+    top: 20px;
+    font-size: 0.74rem;
+  }
+}
+
+/* Tactile Floating Toybox Control Dock */
+.toybox-dock {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 18;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 22px;
+  background: rgba(8, 14, 32, 0.84);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+  width: min(366px, calc(100vw - 24px));
+}
+
+@media (min-width: 860px) {
+  .toybox-dock {
+    bottom: 20px;
+    width: auto;
+    flex-wrap: nowrap;
+    border-radius: 999px;
+    padding: 7px 10px;
+  }
+}
+
+.dock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--night-ink);
+  font-family: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.2s var(--ease-expo), background 0.25s ease, border-color 0.25s ease;
+}
+
+@media (min-width: 860px) {
+  .dock-btn {
+    padding: 8px 14px;
+    font-size: 0.76rem;
+  }
+}
+
+.dock-btn:hover {
+  border-color: rgba(232, 168, 188, 0.55);
+  background: rgba(232, 168, 188, 0.16);
+}
+
+.dock-btn:active {
+  transform: scale(0.94);
+}
+
+.dock-btn.is-primary,
+.dock-btn.is-active {
+  border-color: rgba(232, 168, 188, 0.65);
+  background: rgba(232, 168, 188, 0.22);
+  color: #fff6f9;
+}
+
+.dock-icon-btn {
+  padding: 8px 10px;
+}
+
+.dock-down {
+  border-color: rgba(235, 201, 138, 0.42);
+  color: var(--gold);
+}
+
+.toy-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rain-bg-canvas {
+  pointer-events: none;
 }
 
 .stage-visual {
@@ -376,7 +515,7 @@ body {
 .object-whisper {
   position: absolute;
   left: 50%;
-  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(134px + env(safe-area-inset-bottom, 0px));
   transform: translate(-50%, 10px);
   z-index: 18;
   padding: 9px 18px;
