@@ -1,4 +1,15 @@
 import { SITE_CONFIG } from "./config.js";
+import {
+  playBubble,
+  playCatMeow,
+  playChime,
+  playMusicBoxArp,
+  playTvClick,
+  playWindowKnock,
+  toggleMute,
+} from "./sound.js";
+import { mountWorkToy } from "./toys.js";
+import { initRoamingKitten } from "./cat-pet.js";
 
 /* ==========================================================================
    Toast & Clipboard
@@ -32,12 +43,13 @@ async function copyText(text, msg) {
 }
 
 /* ==========================================================================
-   1. 3-Act 3D Collectible Stage Controller (Image Crossfade + Optional Video Morph)
+   1. 3-Act Interactive 3D Stage + Live Clickable Props & Audio FX
    ========================================================================== */
-function initHeroStage() {
+function initInteractiveStage() {
   const scenes = SITE_CONFIG.hero.scenes;
   const transitions = SITE_CONFIG.hero.transitions || {};
   const imgEls = Array.from(document.querySelectorAll("[data-scene-img]"));
+  const hotspotGroups = Array.from(document.querySelectorAll("[data-hotspot-group]"));
   const tabEls = Array.from(document.querySelectorAll(".scene-tab"));
   const copyWrap = document.getElementById("scene-copy");
   const eyebrowEl = document.getElementById("scene-eyebrow");
@@ -46,19 +58,81 @@ function initHeroStage() {
   const primaryBtn = document.getElementById("scene-primary-btn");
   const secondaryBtn = document.getElementById("scene-secondary-btn");
   const transVideo = document.getElementById("transition-video");
+  const fxLayer = document.getElementById("fx-layer");
+  const bubbleEl = document.getElementById("scene-bubble");
+  const winLampFx = document.getElementById("win-lamp-fx");
+  const crtFx = document.getElementById("crt-channel-fx");
 
   let activeIndex = 0;
   let isTransitioning = false;
+  let bubbleTimer = null;
+  let starCollect = 0;
+  let tvChannel = 0;
+  let winState = 0;
+  let catMsgIdx = 0;
+
+  const CRT_CHANNELS = [
+    null, // Channel 0 = original star graphic on artwork
+    "◉_◉\n脑洞电波",
+    "♥_♥\n喵星频道",
+    "♪ 造梦中\nCH-03",
+  ];
+
+  const SLEEVE_LINES = [
+    "喵～袖子里藏着 100 个还没写完的脑洞",
+    "嘘！快切到 03 看我们爬上小电视",
+    "我想把今晚的风做成樱花棉花糖",
+  ];
+
+  const TOWER_CAT_LINES = [
+    "左猫：她又在熬夜给孩子写小玩具了",
+    "右猫：别光戳我，快去点下面 4 个可玩作品！",
+    "双猫合唱：喵～✨ 奇思妙想已上线",
+  ];
+
+  function popBubble(text) {
+    if (!bubbleEl) return;
+    bubbleEl.textContent = text;
+    bubbleEl.classList.add("is-visible");
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => bubbleEl.classList.remove("is-visible"), 2600);
+  }
+
+  function burstSparks(pctX, pctY, count = 12) {
+    if (!fxLayer) return;
+    for (let i = 0; i < count; i++) {
+      const sp = document.createElement("span");
+      sp.className = `fx-spark${i % 2 === 0 ? " is-pink" : ""}`;
+      sp.style.left = `${pctX}%`;
+      sp.style.top = `${pctY}%`;
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const dist = 28 + Math.random() * 44;
+      sp.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+      sp.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+      fxLayer.appendChild(sp);
+      setTimeout(() => sp.remove(), 760);
+    }
+  }
+
+  function resetScene03Overlays() {
+    winLampFx?.classList.remove("is-off", "is-bright");
+    crtFx?.classList.remove("is-shown");
+    tvChannel = 0;
+    winState = 0;
+  }
 
   function applySceneUI(idx) {
     const s = scenes[idx];
     activeIndex = idx;
 
     imgEls.forEach((img, i) => img.classList.toggle("is-active", i === idx));
+    hotspotGroups.forEach((grp, i) => grp.classList.toggle("is-active", i === idx));
     tabEls.forEach((tab, i) => {
       tab.classList.toggle("is-active", i === idx);
       tab.setAttribute("aria-selected", String(i === idx));
     });
+
+    if (idx !== 2) resetScene03Overlays();
 
     if (copyWrap) copyWrap.classList.add("is-fading");
     setTimeout(() => {
@@ -68,13 +142,14 @@ function initHeroStage() {
       if (primaryBtn) primaryBtn.textContent = s.primaryAction.label;
       if (secondaryBtn) secondaryBtn.textContent = s.secondaryAction.label;
       if (copyWrap) copyWrap.classList.remove("is-fading");
-    }, 180);
+    }, 170);
   }
 
   function goToScene(targetIdx) {
     if (targetIdx === activeIndex || targetIdx < 0 || targetIdx >= scenes.length || isTransitioning) {
       return;
     }
+    playChime(targetIdx + 1);
 
     const key = `${activeIndex}->${targetIdx}`;
     const videoUrl = transitions[key];
@@ -99,15 +174,75 @@ function initHeroStage() {
     }
   }
 
+  // Bind every interactive prop inside the 3 scenes!
+  document.querySelectorAll(".hotspot").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const prop = btn.dataset.prop;
+      const lx = parseFloat(btn.style.left);
+      const ty = parseFloat(btn.style.top);
+      burstSparks(lx, ty, 14);
+
+      if (prop === "orb") {
+        playMusicBoxArp();
+        popBubble("月亮上睡着两只黑猫 ✨ 点 02 看它们从袖口钻出来");
+      } else if (prop === "hand") {
+        playChime(4);
+        popBubble("击掌成功！把你的奇思妙想交给我");
+      } else if (prop === "palm-cat") {
+        starCollect++;
+        playCatMeow(60);
+        playChime(starCollect);
+        popBubble(`喵～掌心黑猫帮你摘下第 ${starCollect} 颗念头小金星 ✨`);
+      } else if (prop === "sleeve-cat") {
+        playCatMeow(-20);
+        popBubble(SLEEVE_LINES[catMsgIdx % SLEEVE_LINES.length]);
+        catMsgIdx++;
+      } else if (prop === "tower-cats") {
+        playCatMeow(0);
+        setTimeout(() => playCatMeow(90), 140);
+        popBubble(TOWER_CAT_LINES[catMsgIdx % TOWER_CAT_LINES.length]);
+        catMsgIdx++;
+      } else if (prop === "tower-win") {
+        playWindowKnock();
+        winState = (winState + 1) % 3;
+        winLampFx?.classList.remove("is-off", "is-bright");
+        if (winState === 1) {
+          winLampFx?.classList.add("is-bright");
+          popBubble("叩叩——暖窗亮起来了，另一座城也收到了微光");
+        } else if (winState === 2) {
+          winLampFx?.classList.add("is-off");
+          popBubble("嘘，关灯休息一秒钟，再敲一下重新点亮");
+        } else {
+          popBubble("暖光恢复啦 ✨");
+        }
+      } else if (prop === "tower-whale") {
+        playBubble();
+        setTimeout(playBubble, 110);
+        popBubble("粉鲸鱼在冰块里游了一圈，吐出一串发光气泡 🫧");
+      } else if (prop === "tower-tv") {
+        playTvClick();
+        tvChannel = (tvChannel + 1) % CRT_CHANNELS.length;
+        const screenText = CRT_CHANNELS[tvChannel];
+        if (!screenText) {
+          crtFx?.classList.remove("is-shown");
+          popBubble("切回默认频道：笑脸星星 ★");
+        } else {
+          if (crtFx) {
+            crtFx.innerText = screenText;
+            crtFx.classList.add("is-shown");
+          }
+          popBubble(`小电视已切台 → ${screenText.replace("\n", " ")}`);
+        }
+      }
+    });
+  });
+
   function handleAction(spec) {
     if (!spec) return;
-    if (spec.action === "next") {
-      goToScene(activeIndex + 1);
-    } else if (spec.action === "open-about") {
-      openAboutModal();
-    } else if (spec.href) {
-      document.querySelector(spec.href)?.scrollIntoView({ behavior: "smooth" });
-    }
+    if (spec.action === "next") goToScene(activeIndex + 1);
+    else if (spec.action === "open-about") openAboutModal();
+    else if (spec.href) document.querySelector(spec.href)?.scrollIntoView({ behavior: "smooth" });
   }
 
   tabEls.forEach((tab) => {
@@ -117,23 +252,23 @@ function initHeroStage() {
   primaryBtn?.addEventListener("click", () => handleAction(scenes[activeIndex].primaryAction));
   secondaryBtn?.addEventListener("click", () => handleAction(scenes[activeIndex].secondaryAction));
 
-  // Optional horizontal swipe gesture on mobile hero to step between 01 / 02 / 03
+  // Horizontal swipe gesture on mobile hero
   const stageEl = document.getElementById("stage");
-  let touchStartX = 0;
-  let touchStartY = 0;
+  let startX = 0;
+  let startY = 0;
   stageEl?.addEventListener(
     "touchstart",
     (e) => {
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
     },
     { passive: true }
   );
   stageEl?.addEventListener(
     "touchend",
     (e) => {
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
       if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
         if (dx < 0 && activeIndex < scenes.length - 1) goToScene(activeIndex + 1);
         if (dx > 0 && activeIndex > 0) goToScene(activeIndex - 1);
@@ -146,13 +281,22 @@ function initHeroStage() {
 }
 
 /* ==========================================================================
-   2. Warm Cream Editorial Lightbox Modal Controller
+   2. Warm Cream Editorial + Playable Mini-Toy Modal Controller
    ========================================================================== */
 const creamModal = document.getElementById("cream-modal");
 const modalKicker = document.getElementById("modal-kicker");
 const modalBody = document.getElementById("modal-body");
+let destroyActiveToy = null;
+
+function cleanupToy() {
+  if (typeof destroyActiveToy === "function") {
+    destroyActiveToy();
+    destroyActiveToy = null;
+  }
+}
 
 function openCreamModal(kicker, html) {
+  cleanupToy();
   if (!creamModal || !modalBody) return;
   if (modalKicker) modalKicker.textContent = kicker;
   modalBody.innerHTML = html;
@@ -164,36 +308,37 @@ document.getElementById("modal-close")?.addEventListener("click", () => creamMod
 creamModal?.addEventListener("click", (e) => {
   if (e.target === creamModal) creamModal.close();
 });
+creamModal?.addEventListener("close", cleanupToy);
+
+const WORK_PLAY_HINTS = {
+  voice: "可试玩 · 麦克风/按住发声",
+  window: "可试玩 · 敲窗等远方回信",
+  mor: "可试玩 · 选色划出留痕",
+  tree: "可试玩 · 划过点亮星火树",
+};
 
 function openWorkModal(work) {
-  let mediaHtml = `
-    <div class="modal-media-placeholder">
-      <strong>「${work.name}」实拍画面位</strong><br/>
-      将高清实拍图或 3–5 秒静音 MP4 放入 assets/works/ 并在 js/config.js 填入 mediaUrl 即可直接播放展示
-    </div>
-  `;
-  if (work.mediaUrl) {
-    mediaHtml =
-      work.mediaUrl.endsWith(".mp4") || work.mediaUrl.endsWith(".webm")
-        ? `<video src="${work.mediaUrl}" controls autoplay muted loop playsinline></video>`
-        : `<img src="${work.mediaUrl}" alt="${work.name}" />`;
-  }
-
+  playChime(2);
   openCreamModal(
-    `NANA / WORK ${work.index}`,
+    `NANA / PLAYABLE WORK ${work.index}`,
     `
       <span class="modal-badge">${work.tag} · ${work.accentNote}</span>
       <h2 class="modal-h2" id="modal-title">${work.name}</h2>
-      <div class="modal-media">${mediaHtml}</div>
+      <div class="toy-mount" id="toy-mount"></div>
       <p class="modal-quote">${work.quote}</p>
       <p class="modal-p">${work.story}</p>
-      <button type="button" class="cream-dark-btn" data-jump-connect>交流这件作品 / 联系 NANA</button>
+      <button type="button" class="cream-dark-btn" data-jump-connect>喜欢这种互动感 · 联系 NANA</button>
     `
   );
+  const mountEl = document.getElementById("toy-mount");
+  if (mountEl) {
+    destroyActiveToy = mountWorkToy(work.id, mountEl);
+  }
   bindModalJumpers();
 }
 
 function openProgramModal(prog) {
+  playChime(1);
   const syllabusHtml = prog.syllabus
     .map((s) => `<li><strong>${s.step}</strong>${s.detail}</li>`)
     .join("");
@@ -234,6 +379,7 @@ function openProgramModal(prog) {
 }
 
 function openAboutModal() {
+  playChime(0);
   openCreamModal(
     "NANA / ABOUT",
     `
@@ -278,33 +424,30 @@ function bindModalJumpers() {
 }
 
 /* ==========================================================================
-   3. Render Works, Programs & Connect Bindings
+   3. Render Playable Works, Programs, Sound/Cat Toggles & Contacts
    ========================================================================== */
 function initContent() {
   const worksGrid = document.getElementById("works-grid");
-  SITE_CONFIG.works.forEach((work) => {
+  // Order voice & window first since they're the most immediate mobile jaw-droppers
+  const orderedWorks = [...SITE_CONFIG.works].sort((a, b) => {
+    const order = ["voice", "window", "mor", "tree"];
+    return order.indexOf(a.id) - order.indexOf(b.id);
+  });
+
+  orderedWorks.forEach((work) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "work-card";
-
-    const media = work.mediaUrl
-      ? work.mediaUrl.endsWith(".mp4")
-        ? `<video src="${work.mediaUrl}" autoplay muted loop playsinline></video>`
-        : `<img src="${work.mediaUrl}" alt="${work.name}" loading="lazy" />`
-      : "";
-
     btn.innerHTML = `
-      <div class="work-thumb">
-        ${media}
-        <span class="work-thumb-index">${work.index}</span>
-        <span class="work-thumb-pill">${work.tag}</span>
+      <div class="work-card-top">
+        <span class="work-play-badge">▶ ${WORK_PLAY_HINTS[work.id] || "可互动试玩"}</span>
+        <span class="work-tag-label">${work.tag}</span>
       </div>
-      <div class="work-meta">
-        <div class="work-meta-top">
-          <h3 class="work-name">${work.name}</h3>
-          <span class="work-arrow">↗</span>
-        </div>
-        <p class="work-summary">${work.summary}</p>
+      <h3 class="work-name">${work.name}</h3>
+      <p class="work-summary">${work.summary}</p>
+      <div class="work-foot">
+        <span>点开直接上手玩 10 秒</span>
+        <span>↗</span>
       </div>
     `;
     btn.addEventListener("click", () => openWorkModal(work));
@@ -322,7 +465,7 @@ function initContent() {
       <p class="program-desc">${prog.shortDesc}</p>
       <div class="program-foot">
         <span class="program-meta-note">${prog.meta}</span>
-        <span class="program-open-cta">查看完整大纲 ↗</span>
+        <span>查看完整大纲 ↗</span>
       </div>
     `;
     btn.addEventListener("click", () => openProgramModal(prog));
@@ -331,6 +474,27 @@ function initContent() {
 
   document.getElementById("open-faq-btn")?.addEventListener("click", openFaqModal);
   document.getElementById("open-about-btn")?.addEventListener("click", openAboutModal);
+
+  // Sound toggle
+  const soundBtn = document.getElementById("sound-toggle-btn");
+  soundBtn?.addEventListener("click", () => {
+    const isNowMuted = toggleMute();
+    soundBtn.textContent = isNowMuted ? "🔇" : "🔊";
+    showToast(isNowMuted ? "已静音" : "已开启互动音效");
+  });
+
+  // Roaming Black Kitten Companion toggle
+  const catPet = initRoamingKitten();
+  const catBtnTop = document.getElementById("cat-toggle-btn");
+  const catBtnPractice = document.getElementById("practice-cat-btn");
+
+  function onToggleCat() {
+    const on = catPet.toggle();
+    catBtnTop?.classList.toggle("is-on", on);
+    if (!on) showToast("小黑猫回袖子里睡觉啦");
+  }
+  catBtnTop?.addEventListener("click", onToggleCat);
+  catBtnPractice?.addEventListener("click", onToggleCat);
 
   // Contact bindings
   const wechatEl = document.getElementById("wechat-value");
@@ -344,14 +508,6 @@ function initContent() {
     const qrFrame = document.getElementById("qr-frame");
     if (qrFrame) {
       qrFrame.innerHTML = `<img src="${SITE_CONFIG.contact.wechatQrUrl}" alt="NANA 微信二维码" />`;
-    }
-  }
-
-  if (SITE_CONFIG.contact.douyinShotUrl) {
-    const shotCard = document.getElementById("social-shot-card");
-    if (shotCard) {
-      shotCard.hidden = false;
-      shotCard.innerHTML = `<img src="${SITE_CONFIG.contact.douyinShotUrl}" alt="NANA 抖音主页" loading="lazy" />`;
     }
   }
 
@@ -380,12 +536,11 @@ function initContent() {
     if (e.target === qrDialog) qrDialog.close();
   });
 
-  // Top nav solid-scrim on scroll
   const topNav = document.getElementById("top-nav");
   const onScroll = () => topNav?.classList.toggle("is-scrolled", window.scrollY > 40);
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 }
 
-initHeroStage();
+initInteractiveStage();
 initContent();

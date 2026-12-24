@@ -9,37 +9,85 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Minimal Floating Top Bar (Never obscures NANA's face or chrome logo) -->
+  <!-- Minimal Floating Top Bar with Sound & Roaming Black Cat Toy Controls -->
   <header class="top-nav" id="top-nav">
     <a href="#stage" class="nav-brand">NANA</a>
     <nav class="nav-menu" aria-label="导航">
-      <a href="#works">作品</a>
-      <a href="#practice">创意课</a>
+      <button type="button" class="icon-chip" id="cat-toggle-btn" title="放出一只小黑猫陪你逛网页">🐾 黑猫</button>
+      <button type="button" class="icon-chip" id="sound-toggle-btn" aria-label="开关互动音效" title="开关互动音效">🔊</button>
+      <a href="#works">玩作品</a>
       <a href="#connect" class="nav-pill">私信 ↗</a>
     </nav>
   </header>
 
   <!-- ======================================================================
-       PART 1 · 3-ACT 3D COLLECTIBLE OPENING STAGE (Mobile Full-Bleed / Desktop Cinema)
+       PART 1 · 3-ACT INTERACTIVE 3D COLLECTIBLE STAGE (Every Prop Is Playable!)
        ====================================================================== -->
-  <section class="hero-stage" id="stage" aria-label="NANA 三幕开场">
+  <section class="hero-stage" id="stage" aria-label="NANA 三幕可交互开场">
     <div class="hero-shell">
-      <!-- 9:16 3D Character Visual Frame -->
+      <!-- Exact 9:16 Coordinate-Locked Visual Frame so Hotspots Align Pixel-Perfectly -->
       <div class="stage-visual" id="stage-visual">
-        <img src="./assets/scenes/scene-01.jpg" alt="NANA 3D 潮玩开场第 1 幕" class="scene-img is-active" data-scene-img="0" />
-        <img src="./assets/scenes/scene-02.jpg" alt="NANA 3D 潮玩第 2 幕：樱花粉袖口钻出双黑猫" class="scene-img" data-scene-img="1" />
-        <img src="./assets/scenes/scene-03.jpg" alt="NANA 3D 潮玩第 3 幕：双黑猫与奇思妙想发光斜塔" class="scene-img" data-scene-img="2" />
+        <div class="scene-frame-916" id="scene-frame-916">
+          <img src="./assets/scenes/scene-01.jpg" alt="NANA 3D 潮玩开场第 1 幕" class="scene-img is-active" data-scene-img="0" />
+          <img src="./assets/scenes/scene-02.jpg" alt="NANA 3D 潮玩第 2 幕：樱花粉袖口钻出双黑猫" class="scene-img" data-scene-img="1" />
+          <img src="./assets/scenes/scene-03.jpg" alt="NANA 3D 潮玩第 3 幕：双黑猫与奇思妙想发光斜塔" class="scene-img" data-scene-img="2" />
 
-        <!-- Seamless Video Transition Slot (Activates automatically when MP4s are added to js/config.js) -->
-        <video id="transition-video" class="transition-video" muted playsinline preload="auto"></video>
+          <!-- Seamless Video Transition Slot (Activates when MP4s are added to js/config.js) -->
+          <video id="transition-video" class="transition-video" muted playsinline preload="auto"></video>
 
-        <!-- Seamless Dark Edge Blending for Mobile Copy & Desktop Immersion -->
+          <!-- Dynamic Visual FX Overlays (Window Dimmer & CRT TV Channel Screen on Scene 03) -->
+          <div class="win-lamp-fx" id="win-lamp-fx" aria-hidden="true"></div>
+          <div class="crt-channel-fx" id="crt-channel-fx" aria-hidden="true"></div>
+
+          <!-- Localized Sparkle Burst & Speech Bubble Layer -->
+          <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+          <div class="scene-bubble" id="scene-bubble" role="status" aria-live="polite"></div>
+
+          <!-- Scene 01 Playable Hotspots -->
+          <div class="hotspot-group is-active" data-hotspot-group="0">
+            <button type="button" class="hotspot" data-prop="orb" style="left:84%;top:35.5%;width:22%;height:13%;" aria-label="轻点弯月双黑猫水晶球">
+              <span class="beacon"></span>
+            </button>
+            <button type="button" class="hotspot" data-prop="hand" style="left:24%;top:53%;width:26%;height:15%;" aria-label="和 NANA 击掌">
+              <span class="beacon"></span>
+            </button>
+          </div>
+
+          <!-- Scene 02 Playable Hotspots -->
+          <div class="hotspot-group" data-hotspot-group="1">
+            <button type="button" class="hotspot" data-prop="palm-cat" style="left:80%;top:31%;width:22%;height:14%;" aria-label="轻点掌心摸星黑猫">
+              <span class="beacon"></span>
+            </button>
+            <button type="button" class="hotspot" data-prop="sleeve-cat" style="left:69%;top:38.5%;width:16%;height:10%;" aria-label="轻点袖口探头黑猫">
+              <span class="beacon"></span>
+            </button>
+          </div>
+
+          <!-- Scene 03 Playable Hotspots (All 4 Objects on the Tower!) -->
+          <div class="hotspot-group" data-hotspot-group="2">
+            <button type="button" class="hotspot" data-prop="tower-cats" style="left:73%;top:31%;width:22%;height:11%;" aria-label="轻点塔顶两只萌黑猫">
+              <span class="beacon"></span>
+            </button>
+            <button type="button" class="hotspot" data-prop="tower-win" style="left:70%;top:41.5%;width:22%;height:11%;" aria-label="敲一敲暖光小拱窗">
+              <span class="beacon"></span>
+            </button>
+            <button type="button" class="hotspot" data-prop="tower-whale" style="left:73%;top:53.5%;width:24%;height:11.5%;" aria-label="触碰冰块粉鲸鱼">
+              <span class="beacon"></span>
+            </button>
+            <button type="button" class="hotspot" data-prop="tower-tv" style="left:72%;top:66.5%;width:25%;height:12.5%;" aria-label="给复古星星小电视切台">
+              <span class="beacon"></span>
+            </button>
+          </div>
+        </div>
+
         <div class="stage-scrim-bottom" aria-hidden="true"></div>
         <div class="stage-scrim-sides" aria-hidden="true"></div>
       </div>
 
       <!-- Scene Copy & 01/02/03 Interactive Controls -->
       <div class="stage-overlay">
+        <div class="interact-pill" id="interact-hint">✦ 轻点画面里的闪烁光点（水晶球 / 黑猫 / 小电视）有声音和机关</div>
+
         <div class="scene-copy" id="scene-copy">
           <p class="scene-eyebrow" id="scene-eyebrow">AI 交互作品 · 青少年创意实践</p>
           <h1 class="scene-title" id="scene-title">让每一个天马行空的念头<br/>都有迹可循，有物可依。</h1>
@@ -47,7 +95,7 @@
 
           <div class="scene-ctas" id="scene-ctas">
             <button type="button" class="cta-primary" id="scene-primary-btn">进入下一幕 ↓</button>
-            <button type="button" class="cta-ghost" id="scene-secondary-btn">直接看作品</button>
+            <button type="button" class="cta-ghost" id="scene-secondary-btn">直接玩作品</button>
           </div>
         </div>
 
@@ -57,23 +105,23 @@
             <button type="button" class="scene-tab" role="tab" aria-selected="false" data-goto="1">02 关于我</button>
             <button type="button" class="scene-tab" role="tab" aria-selected="false" data-goto="2">03 造梦</button>
           </div>
-          <a href="#works" class="skip-link">跳过开场 ↘</a>
+          <a href="#works" class="skip-link">直接玩作品 ↘</a>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ======================================================================
-       PART 2 · CLEAN DARK CONTENT FLOW (Heavy Details Live in Cream Book Modals!)
+       PART 2 · 4 LIVE PLAYABLE INTERACTIVE WORKS + CREAM HANDBOOK MODALS
        ====================================================================== -->
   <main class="content-flow">
-    <!-- SECTION A · SELECTED WORKS -->
+    <!-- SECTION A · PLAYABLE INTERACTIVE WORKS -->
     <section class="block" id="works">
       <div class="container">
         <div class="block-head">
-          <span class="block-tag">01 — SELECTED WORKS</span>
-          <h2 class="block-title">精选交互作品</h2>
-          <p class="block-sub">点开任一作品，翻阅奶油纸色创作手记。</p>
+          <span class="block-tag">01 — PLAYABLE WORKS</span>
+          <h2 class="block-title">点开就能玩的 4 件交互作品</h2>
+          <p class="block-sub">不止是图片——每件作品都内置了手机可上手试玩的 Vibe Coding 迷你原型（支持收声、敲窗、留痕、点星）。</p>
         </div>
 
         <div class="works-grid" id="works-grid">
@@ -82,13 +130,13 @@
       </div>
     </section>
 
-    <!-- SECTION B · YOUTH CREATIVE PRACTICE (2 Sleek Cards -> Cream Handbook Modal) -->
+    <!-- SECTION B · YOUTH CREATIVE PRACTICE -->
     <section class="block" id="practice">
       <div class="container">
         <div class="block-head">
           <span class="block-tag">02 — CREATIVE PRACTICE</span>
           <h2 class="block-title">陪孩子把脑洞做成作品</h2>
-          <p class="block-sub">不贩卖焦虑，不做流水线刷题。点开卡片查看完整创作大纲与家长说明。</p>
+          <p class="block-sub">不贩卖焦虑，不做流水线刷题。点开卡片在奶油纸色手册里查看完整 4 阶段创作大纲。</p>
         </div>
 
         <div class="programs-grid" id="programs-grid">
@@ -98,6 +146,7 @@
         <div class="practice-extra-bar">
           <button type="button" class="link-chip" id="open-faq-btn">家长常问的 5 件事 ↗</button>
           <button type="button" class="link-chip" id="open-about-btn">关于 NANA 的跨界自述 ↗</button>
+          <button type="button" class="link-chip" id="practice-cat-btn">🐾 放出一只跟着指尖跑的小黑猫</button>
         </div>
       </div>
     </section>
@@ -140,7 +189,6 @@
             </div>
           </div>
 
-          <!-- Optional Real Douyin Profile Screenshot Card (Wenting-style social proof) -->
           <div class="social-shot-card" id="social-shot-card" hidden></div>
         </div>
 
@@ -152,23 +200,18 @@
     </section>
   </main>
 
-  <!-- ======================================================================
-       HIGH-CONTRAST WARM CREAM EDITORIAL LIGHTBOX MODAL (#F6F3EC)
-       Used for Works Stories, Full Course Handbooks, About Bio & Parent FAQs
-       ====================================================================== -->
+  <!-- Warm Cream Editorial Book + Playable Toy Lightbox Modal -->
   <dialog class="cream-modal" id="cream-modal" aria-labelledby="modal-title">
     <div class="cream-sheet">
       <div class="cream-bar">
-        <span class="cream-kicker" id="modal-kicker">NANA / ARCHIVE</span>
+        <span class="cream-kicker" id="modal-kicker">NANA / PLAYABLE ARCHIVE</span>
         <button type="button" class="cream-close" id="modal-close" aria-label="关闭弹窗">关闭 ×</button>
       </div>
-      <div class="cream-scroll" id="modal-body">
-        <!-- Hydrated dynamically -->
-      </div>
+      <div class="cream-scroll" id="modal-body"></div>
     </div>
   </dialog>
 
-  <!-- WeChat QR Modal (Cream Paper Theme) -->
+  <!-- WeChat QR Modal -->
   <dialog class="cream-modal qr-modal" id="qr-dialog" aria-labelledby="qr-heading">
     <div class="cream-sheet qr-sheet">
       <div class="cream-bar">
