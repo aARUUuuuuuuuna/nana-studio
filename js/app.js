@@ -1,6 +1,7 @@
 import { SITE_CONFIG } from "./config.js";
 import { initWaterRipple } from "./ripple.js";
 import { mountWorkToy } from "./toys.js";
+import { initWebGLCinemaStage } from "./webgl-stage.js";
 
 /* ==========================================================================
    Toast & Clipboard
@@ -37,9 +38,23 @@ async function copyText(text, msg) {
    1. Opening Cinema Curtain Preloader + Water-Ripple Trail
    ========================================================================== */
 const ripple = initWaterRipple(document.getElementById("ripple-canvas"));
+const webglStage = initWebGLCinemaStage(
+  document.getElementById("hero-webgl"),
+  SITE_CONFIG.hero.scenes
+);
+
+// Suppress 2D overlay rings on top of the Hero when WebGL physical refraction engine is active
+function syncRippleSurfaceMode() {
+  if (!webglStage) return;
+  ripple.setSuppressed(window.scrollY < window.innerHeight * 0.72);
+}
+window.addEventListener("scroll", syncRippleSurfaceMode, { passive: true });
+syncRippleSurfaceMode();
+
 const rippleToggleBtn = document.getElementById("ripple-toggle");
 rippleToggleBtn?.addEventListener("click", () => {
   const on = ripple.toggle();
+  webglStage?.setRippleEnabled(on);
   rippleToggleBtn.classList.toggle("is-on", on);
   rippleToggleBtn.textContent = on ? "水面拖尾" : "拖尾已关";
 });
@@ -59,7 +74,8 @@ function runPreloader() {
       clearInterval(timer);
       setTimeout(() => {
         preloader.classList.add("is-done");
-        ripple.pulse();
+        if (webglStage) webglStage.pulseCenter();
+        else ripple.pulse();
       }, 160);
     }
   }, 65);
@@ -92,11 +108,11 @@ function initHeroCinema() {
   window.addEventListener("scroll", syncTopNavBrandState, { passive: true });
   syncTopNavBrandState();
 
-  // Smooth 2.5D subtle pointer parallax on desktop
+  // Smooth 2.5D fallback pointer parallax on desktop (disabled when WebGL owns full 3D depth parallax)
   window.addEventListener(
     "pointermove",
     (e) => {
-      if (!parallaxRig || window.innerWidth < 860) return;
+      if (webglStage || !parallaxRig || window.innerWidth < 860) return;
       const nx = (e.clientX / window.innerWidth - 0.5) * 10;
       const ny = (e.clientY / window.innerHeight - 0.5) * 7;
       parallaxRig.style.transform = `translate3d(${-nx}px, ${-ny}px, 0)`;
@@ -141,6 +157,7 @@ function initHeroCinema() {
       transVideo.currentTime = 0;
       transVideo.classList.add("is-playing");
       const finish = () => {
+        webglStage?.transitionTo(targetIdx);
         applyScene(targetIdx);
         setTimeout(() => {
           transVideo.classList.remove("is-playing");
@@ -150,6 +167,9 @@ function initHeroCinema() {
       transVideo.onended = finish;
       transVideo.onerror = finish;
       transVideo.play().catch(finish);
+    } else if (webglStage) {
+      webglStage.transitionTo(targetIdx);
+      applyScene(targetIdx);
     } else {
       if (morphSweep) {
         morphSweep.classList.remove("is-flashing");

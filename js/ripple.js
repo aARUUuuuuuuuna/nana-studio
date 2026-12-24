@@ -10,6 +10,7 @@ export function initWaterRipple(canvas) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   let enabled = true;
+  let suppressed = false;
   let w = 0;
   let h = 0;
   let raf = null;
@@ -47,7 +48,7 @@ export function initWaterRipple(canvas) {
   }
 
   function onPointerMove(e) {
-    if (!enabled) return;
+    if (!enabled || suppressed) return;
     const now = performance.now();
     addRibbonPoint(e.clientX, e.clientY);
     if (now - lastMoveTime > 58) {
@@ -57,7 +58,7 @@ export function initWaterRipple(canvas) {
   }
 
   function onPointerDown(e) {
-    if (!enabled) return;
+    if (!enabled || suppressed) return;
     addRipple(e.clientX, e.clientY, 1.25, "sakura");
     setTimeout(() => addRipple(e.clientX, e.clientY, 0.9, "gold"), 95);
   }
@@ -144,6 +145,14 @@ export function initWaterRipple(canvas) {
         addRipple(w * 0.5, h * 0.45, 1.3, "sakura");
       }
       return enabled;
+    },
+    setSuppressed(flag) {
+      suppressed = Boolean(flag);
+      if (suppressed) {
+        ripples.length = 0;
+        ribbon.length = 0;
+        ctx.clearRect(0, 0, w, h);
+      }
     },
     isEnabled: () => enabled,
     pulse(x = w * 0.5, y = h * 0.46) {
