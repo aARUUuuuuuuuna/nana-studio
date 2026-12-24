@@ -1,5 +1,6 @@
 import { SITE_CONFIG } from "./config.js";
 import { initWaterRipple } from "./ripple.js";
+import { playChime, playMusicBoxArp, playWindowKnock } from "./sound.js";
 import { mountWorkToy } from "./toys.js";
 import { initWebGLCinemaStage } from "./webgl-stage.js";
 
@@ -35,15 +36,44 @@ async function copyText(text, msg) {
 }
 
 /* ==========================================================================
-   1. Opening Cinema Curtain Preloader + Water-Ripple Trail
+   1. Water-Ripple Surface + WebGL Full-Bleed 2.5D Interactive Theater
    ========================================================================== */
 const ripple = initWaterRipple(document.getElementById("ripple-canvas"));
+const whisperEl = document.getElementById("object-whisper");
+const sigSubEl = document.getElementById("sig-sub");
+const hitSurface = document.getElementById("stage-hit-surface");
+let whisperTimer = null;
+
+const DEFAULT_SIG_HINTS = [
+  "滚轮 / 上滑 / 轻点画面探索 · 碰碰水晶球试试",
+  "轻点掌心小黑猫与星星 · 向下滚动进入第 3 幕",
+  "轻点暖木拱窗试试 · 继续向下滑进互动实验台",
+];
+
+function showObjectWhisper(text) {
+  if (!whisperEl) return;
+  whisperEl.textContent = text;
+  whisperEl.classList.add("is-visible");
+  clearTimeout(whisperTimer);
+  whisperTimer = setTimeout(() => whisperEl.classList.remove("is-visible"), 2600);
+}
+
 const webglStage = initWebGLCinemaStage(
   document.getElementById("hero-webgl"),
-  SITE_CONFIG.hero.scenes
+  SITE_CONFIG.hero.scenes,
+  {
+    onReady() {
+      setTimeout(() => webglStage?.pulseCenter(), 220);
+    },
+    onObjectHover(meta) {
+      hitSurface?.classList.toggle("is-object-hover", Boolean(meta));
+      if (sigSubEl) {
+        sigSubEl.textContent = meta ? meta.hint : DEFAULT_SIG_HINTS[currentAct] || DEFAULT_SIG_HINTS[0];
+      }
+    },
+  }
 );
 
-// Suppress 2D overlay rings on top of the Hero when WebGL physical refraction engine is active
 function syncRippleSurfaceMode() {
   if (!webglStage) return;
   ripple.setSuppressed(window.scrollY < window.innerHeight * 0.72);
@@ -56,187 +86,353 @@ rippleToggleBtn?.addEventListener("click", () => {
   const on = ripple.toggle();
   webglStage?.setRippleEnabled(on);
   rippleToggleBtn.classList.toggle("is-on", on);
-  rippleToggleBtn.textContent = on ? "水面拖尾" : "拖尾已关";
+  rippleToggleBtn.setAttribute("aria-pressed", String(on));
+  rippleToggleBtn.setAttribute("aria-label", on ? "关闭水面拖尾" : "开启水面拖尾");
+  const txt = rippleToggleBtn.querySelector(".toggle-text");
+  if (txt) txt.textContent = on ? "水面拖尾" : "拖尾已关";
 });
 
-function runPreloader() {
-  const preloader = document.getElementById("preloader");
-  const fill = document.getElementById("preloader-fill");
-  const num = document.getElementById("preloader-num");
-  if (!preloader) return;
-
-  let pct = 0;
-  const timer = setInterval(() => {
-    pct = Math.min(100, pct + 18 + Math.round(Math.random() * 14));
-    if (fill) fill.style.width = `${pct}%`;
-    if (num) num.textContent = String(pct).padStart(2, "0");
-    if (pct >= 100) {
-      clearInterval(timer);
-      setTimeout(() => {
-        preloader.classList.add("is-done");
-        if (webglStage) webglStage.pulseCenter();
-        else ripple.pulse();
-      }, 160);
-    }
-  }, 65);
-}
-
 /* ==========================================================================
-   2. 3-Act Cinema Stage (Real Video Morph Hook + Depth Blur-Zoom & 2.5D Rig)
+   2. Wenting-Grade Scroll / Swipe / Click-Anywhere 3-Act Interactive Theater
    ========================================================================== */
-function initHeroCinema() {
-  const scenes = SITE_CONFIG.hero.scenes;
-  const transitions = SITE_CONFIG.hero.transitions || {};
-  const layers = Array.from(document.querySelectorAll("[data-scene-layer]"));
-  const tabs = Array.from(document.querySelectorAll(".scene-tab"));
-  const copyWrap = document.getElementById("scene-copy");
-  const eyebrowEl = document.getElementById("scene-eyebrow");
-  const titleEl = document.getElementById("scene-title");
-  const bodyEl = document.getElementById("scene-body");
-  const primaryBtn = document.getElementById("scene-primary-btn");
-  const secondaryBtn = document.getElementById("scene-secondary-btn");
-  const transVideo = document.getElementById("transition-video");
-  const morphSweep = document.getElementById("morph-sweep");
-  const parallaxRig = document.getElementById("parallax-rig");
+let currentAct = 0;
 
-  let activeIndex = 0;
-  let isTransitioning = false;
+function initHeroTheater() {
+  const stageEl = document.getElementById("stage");
+  const layers = Array.from(document.querySelectorAll("[data-scene-layer]"));
+  const copies = Array.from(document.querySelectorAll(".scene-copy"));
+  const dots = Array.from(document.querySelectorAll(".scene-dot"));
+  const nextCueBtn = document.getElementById("next-cue");
+  const progressBar = document.getElementById("hero-progress-bar");
+  const transVideo = document.getElementById("transition-video");
+  const transitions = SITE_CONFIG.hero.transitions || {};
+  const maxAct = SITE_CONFIG.hero.scenes.length - 1;
+
+  let isBusy = false;
+  let lastActSettledAt = performance.now();
 
   function syncTopNavBrandState() {
-    document.body.classList.toggle("is-scene-0-top", activeIndex === 0 && window.scrollY < 40);
+    document.body.classList.toggle("is-scene-0-top", currentAct === 0 && window.scrollY < 40);
   }
   window.addEventListener("scroll", syncTopNavBrandState, { passive: true });
-  syncTopNavBrandState();
 
-  // Smooth 2.5D fallback pointer parallax on desktop (disabled when WebGL owns full 3D depth parallax)
-  window.addEventListener(
-    "pointermove",
-    (e) => {
-      if (webglStage || !parallaxRig || window.innerWidth < 860) return;
-      const nx = (e.clientX / window.innerWidth - 0.5) * 10;
-      const ny = (e.clientY / window.innerHeight - 0.5) * 7;
-      parallaxRig.style.transform = `translate3d(${-nx}px, ${-ny}px, 0)`;
-    },
-    { passive: true }
-  );
-
-  function applyScene(idx) {
-    const s = scenes[idx];
-    activeIndex = idx;
+  function updateUI(idx) {
+    currentAct = idx;
+    stageEl?.setAttribute("data-scene", String(idx));
+    stageEl?.setAttribute("aria-busy", String(isBusy));
     syncTopNavBrandState();
 
     layers.forEach((layer, i) => layer.classList.toggle("is-active", i === idx));
-    tabs.forEach((tab, i) => {
-      tab.classList.toggle("is-active", i === idx);
-      tab.setAttribute("aria-selected", String(i === idx));
+    copies.forEach((article) => {
+      const active = Number(article.dataset.forScene) === idx;
+      article.classList.toggle("is-active", active);
+      article.setAttribute("aria-hidden", String(!active));
+    });
+    dots.forEach((dot, i) => {
+      const active = i === idx;
+      dot.classList.toggle("is-active", active);
+      dot.setAttribute("aria-selected", String(active));
+      if (active) dot.setAttribute("aria-current", "step");
+      else dot.removeAttribute("aria-current");
     });
 
-    if (copyWrap) copyWrap.classList.add("is-leaving");
-    setTimeout(() => {
-      if (eyebrowEl) eyebrowEl.textContent = s.eyebrow;
-      if (titleEl) titleEl.textContent = s.title;
-      if (bodyEl) bodyEl.textContent = s.body;
-      if (primaryBtn) primaryBtn.textContent = s.primaryAction.label;
-      if (secondaryBtn) secondaryBtn.textContent = s.secondaryAction.label;
-      if (copyWrap) copyWrap.classList.remove("is-leaving");
-    }, 240);
+    if (progressBar) {
+      const ratio = idx === 0 ? 0.06 : idx === 1 ? 0.5 : 1;
+      progressBar.style.transform = `scaleX(${ratio})`;
+    }
+
+    if (nextCueBtn) {
+      nextCueBtn.textContent = isBusy
+        ? "正在切换画面…"
+        : idx < maxAct
+        ? "进入下一个画面 ↓"
+        : "探索互动实验台 ↓";
+    }
+
+    if (hitSurface) {
+      hitSurface.setAttribute("aria-label", idx < maxAct ? "进入下一个画面" : "探索互动实验台");
+    }
+
+    if (sigSubEl) {
+      sigSubEl.textContent = DEFAULT_SIG_HINTS[idx] || DEFAULT_SIG_HINTS[0];
+    }
   }
 
-  function goToScene(targetIdx) {
-    if (targetIdx === activeIndex || targetIdx < 0 || targetIdx >= scenes.length || isTransitioning) {
+  function scrollToPlayground() {
+    revealAllImmediately();
+    document.getElementById("playground")?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function goToAct(targetIdx, { instant = false } = {}) {
+    if (targetIdx < 0 || targetIdx > maxAct || targetIdx === currentAct) return;
+    if (isBusy && !instant) return;
+
+    const key = `${currentAct}->${targetIdx}`;
+    const videoUrl = !instant ? transitions[key] : "";
+
+    if (instant) {
+      isBusy = false;
+      webglStage?.transitionTo(targetIdx, { instant: true });
+      updateUI(targetIdx);
+      lastActSettledAt = performance.now();
       return;
     }
 
-    ripple.pulse();
-    const key = `${activeIndex}->${targetIdx}`;
-    const videoUrl = transitions[key];
+    isBusy = true;
+    stageEl?.setAttribute("aria-busy", "true");
+    if (nextCueBtn) nextCueBtn.textContent = "正在切换画面…";
 
     if (videoUrl && transVideo) {
-      isTransitioning = true;
       transVideo.src = videoUrl;
       transVideo.currentTime = 0;
       transVideo.classList.add("is-playing");
       const finish = () => {
-        webglStage?.transitionTo(targetIdx);
-        applyScene(targetIdx);
-        setTimeout(() => {
-          transVideo.classList.remove("is-playing");
-          isTransitioning = false;
-        }, 140);
+        webglStage?.transitionTo(targetIdx, { instant: true });
+        isBusy = false;
+        updateUI(targetIdx);
+        lastActSettledAt = performance.now();
+        setTimeout(() => transVideo.classList.remove("is-playing"), 120);
       };
       transVideo.onended = finish;
       transVideo.onerror = finish;
       transVideo.play().catch(finish);
-    } else if (webglStage) {
-      webglStage.transitionTo(targetIdx);
-      applyScene(targetIdx);
     } else {
-      if (morphSweep) {
-        morphSweep.classList.remove("is-flashing");
-        void morphSweep.offsetWidth;
-        morphSweep.classList.add("is-flashing");
-      }
-      applyScene(targetIdx);
+      webglStage?.transitionTo(targetIdx, { instant: false });
+      // Update scene copy & progress early into morph so staggered 70ms lines cascade smoothly as scene settles
+      setTimeout(() => updateUI(targetIdx), 220);
+      setTimeout(() => {
+        isBusy = false;
+        stageEl?.setAttribute("aria-busy", "false");
+        if (nextCueBtn) {
+          nextCueBtn.textContent = currentAct < maxAct ? "进入下一个画面 ↓" : "探索互动实验台 ↓";
+        }
+        lastActSettledAt = performance.now();
+      }, 940);
     }
   }
 
-  function handleAction(spec) {
-    if (!spec) return;
-    if (spec.action === "next") goToScene(activeIndex + 1);
-    else if (spec.action === "open-about") openAboutModal();
-    else if (spec.href) document.querySelector(spec.href)?.scrollIntoView({ behavior: "smooth" });
-  }
+  // Click on hero background: first test magical 3D object hit -> else advance act!
+  hitSurface?.addEventListener("click", (e) => {
+    const hitMeta = webglStage?.tryObjectClick(e.clientX, e.clientY);
+    if (hitMeta) {
+      if (hitMeta.id === "orb") playMusicBoxArp();
+      else if (hitMeta.id === "star") playChime(4);
+      else {
+        playWindowKnock();
+        setTimeout(() => playChime(2), 180);
+      }
+      showObjectWhisper(hitMeta.whisper);
+      return;
+    }
 
-  tabs.forEach((tab) => {
-    tab.addEventListener("click", () => goToScene(Number(tab.dataset.goto)));
+    if (currentAct < maxAct) goToAct(currentAct + 1);
+    else scrollToPlayground();
   });
 
-  primaryBtn?.addEventListener("click", () => handleAction(scenes[activeIndex].primaryAction));
-  secondaryBtn?.addEventListener("click", () => handleAction(scenes[activeIndex].secondaryAction));
+  nextCueBtn?.addEventListener("click", () => {
+    if (currentAct < maxAct) goToAct(currentAct + 1);
+    else scrollToPlayground();
+  });
 
-  // Smooth horizontal swipe gesture on phone hero
-  const stageEl = document.getElementById("stage");
-  let startX = 0;
-  let startY = 0;
+  // Scene dots: instant crisp cut (matching wenting behavior)
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => goToAct(Number(dot.dataset.goto), { instant: true }));
+  });
+
+  // Top nav "关于我" jumps right into Act 02 cleanly
+  document.getElementById("nav-about-btn")?.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    goToAct(1, { instant: window.scrollY > 120 });
+  });
+
+  document.getElementById("back-to-top")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(() => goToAct(0, { instant: true }), 260);
+  });
+
+  // 1) Desktop & Trackpad Wheel-Hijack inside Hero (exact wenting choreography!)
+  let wheelLockUntil = 0;
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      // Never interfere when modal is open or when user is scrolled below hero
+      if (document.querySelector("dialog[open]")) return;
+      if (window.scrollY > 12) return;
+
+      const dy = e.deltaY;
+      if (Math.abs(dy) < 12) return;
+
+      const now = performance.now();
+      if (dy > 0) {
+        // Scrolling DOWN
+        if (currentAct < maxAct) {
+          e.preventDefault();
+          if (!isBusy && now > wheelLockUntil) {
+            wheelLockUntil = now + 980;
+            goToAct(currentAct + 1);
+          }
+        } else if (isBusy || now - lastActSettledAt < 520) {
+          // Brief settle grace on Act 03 before unlocking native scroll into #playground
+          e.preventDefault();
+        }
+      } else {
+        // Scrolling UP at top reverses back through 03 -> 02 -> 01!
+        if (currentAct > 0) {
+          e.preventDefault();
+          if (!isBusy && now > wheelLockUntil) {
+            wheelLockUntil = now + 980;
+            goToAct(currentAct - 1);
+          }
+        }
+      }
+    },
+    { passive: false }
+  );
+
+  // 2) Mobile Touch Swipe-Hijack (Vertical UP/DOWN + Horizontal LEFT/RIGHT inside Hero!)
+  let tStartX = 0;
+  let tStartY = 0;
+  let tTracking = false;
+
   stageEl?.addEventListener(
     "touchstart",
     (e) => {
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
+      if (e.touches.length !== 1 || window.scrollY > 12) {
+        tTracking = false;
+        return;
+      }
+      tStartX = e.touches[0].clientX;
+      tStartY = e.touches[0].clientY;
+      tTracking = true;
     },
     { passive: true }
   );
+
+  stageEl?.addEventListener(
+    "touchmove",
+    (e) => {
+      if (!tTracking || window.scrollY > 12) return;
+      const dy = e.touches[0].clientY - tStartY;
+      // Prevent native scroll while still stepping through Act 01/02 or reversing from Act 02/03
+      if ((dy < -10 && currentAct < maxAct) || (dy > 10 && currentAct > 0)) {
+        e.preventDefault();
+      }
+    },
+    { passive: false }
+  );
+
   stageEl?.addEventListener(
     "touchend",
     (e) => {
-      const dx = e.changedTouches[0].clientX - startX;
-      const dy = e.changedTouches[0].clientY - startY;
-      if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        if (dx < 0 && activeIndex < scenes.length - 1) goToScene(activeIndex + 1);
-        if (dx > 0 && activeIndex > 0) goToScene(activeIndex - 1);
+      if (!tTracking) return;
+      tTracking = false;
+      const dx = e.changedTouches[0].clientX - tStartX;
+      const dy = e.changedTouches[0].clientY - tStartY;
+
+      // Vertical swipe (primary wenting mobile gesture!)
+      if (Math.abs(dy) > 42 && Math.abs(dy) >= Math.abs(dx)) {
+        if (dy < 0 && currentAct < maxAct) {
+          goToAct(currentAct + 1);
+          return;
+        }
+        if (dy > 0 && currentAct > 0) {
+          goToAct(currentAct - 1);
+          return;
+        }
+      }
+      // Horizontal swipe fallback
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        if (dx < 0 && currentAct < maxAct) goToAct(currentAct + 1);
+        else if (dx > 0 && currentAct > 0) goToAct(currentAct - 1);
       }
     },
     { passive: true }
   );
+
+  updateUI(0);
 }
 
 /* ==========================================================================
-   3. Warm Cream Editorial Lightbox Modal (with Playable Prototype Inside)
+   3. Live Inline Vibe Coding Playground (#playground — PLAY RIGHT ON PAGE!)
+   ========================================================================== */
+let destroyLabToy = null;
+let activeLabWorkId = SITE_CONFIG.works[0].id;
+
+function initLivePlayground() {
+  const tabsWrap = document.getElementById("lab-tabs");
+  const hostEl = document.getElementById("lab-canvas-host");
+  const tagEl = document.getElementById("lab-tag");
+  const titleEl = document.getElementById("lab-title");
+  const quoteEl = document.getElementById("lab-quote");
+  const storyEl = document.getElementById("lab-story");
+  const openBookBtn = document.getElementById("lab-open-book-btn");
+
+  if (!tabsWrap || !hostEl) return;
+
+  function selectLabWork(workId) {
+    const work = SITE_CONFIG.works.find((w) => w.id === workId) || SITE_CONFIG.works[0];
+    activeLabWorkId = work.id;
+
+    tabsWrap.querySelectorAll(".lab-tab").forEach((btn) => {
+      const active = btn.dataset.workId === work.id;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+
+    if (typeof destroyLabToy === "function") {
+      destroyLabToy();
+      destroyLabToy = null;
+    }
+
+    hostEl.innerHTML = "";
+    destroyLabToy = mountWorkToy(work.id, hostEl);
+
+    if (tagEl) tagEl.textContent = `${work.index} · ${work.tag} · ${work.accentNote}`;
+    if (titleEl) titleEl.textContent = work.name;
+    if (quoteEl) quoteEl.textContent = work.quote;
+    if (storyEl) storyEl.textContent = work.story;
+  }
+
+  SITE_CONFIG.works.forEach((work) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lab-tab";
+    btn.role = "tab";
+    btn.dataset.workId = work.id;
+    btn.innerHTML = `<span class="lab-tab-num">${work.index}</span><span>${work.shortTab}</span>`;
+    btn.addEventListener("click", () => {
+      playChime(Number(work.index));
+      selectLabWork(work.id);
+    });
+    tabsWrap.appendChild(btn);
+  });
+
+  openBookBtn?.addEventListener("click", () => {
+    const work = SITE_CONFIG.works.find((w) => w.id === activeLabWorkId) || SITE_CONFIG.works[0];
+    openWorkModal(work);
+  });
+
+  selectLabWork(SITE_CONFIG.works[0].id);
+}
+
+/* ==========================================================================
+   4. Warm Cream Editorial Lightbox Modal (#F6F3EC)
    ========================================================================== */
 const creamModal = document.getElementById("cream-modal");
 const modalKicker = document.getElementById("modal-kicker");
 const modalBody = document.getElementById("modal-body");
-let destroyActiveToy = null;
+let destroyModalToy = null;
 
-function cleanupToy() {
-  if (typeof destroyActiveToy === "function") {
-    destroyActiveToy();
-    destroyActiveToy = null;
+function cleanupModalToy() {
+  if (typeof destroyModalToy === "function") {
+    destroyModalToy();
+    destroyModalToy = null;
   }
 }
 
 function openCreamModal(kicker, html) {
-  cleanupToy();
+  cleanupModalToy();
   if (!creamModal || !modalBody) return;
   if (modalKicker) modalKicker.textContent = kicker;
   modalBody.innerHTML = html;
@@ -248,7 +444,7 @@ document.getElementById("modal-close")?.addEventListener("click", () => creamMod
 creamModal?.addEventListener("click", (e) => {
   if (e.target === creamModal) creamModal.close();
 });
-creamModal?.addEventListener("close", cleanupToy);
+creamModal?.addEventListener("close", cleanupModalToy);
 
 function openWorkModal(work) {
   openCreamModal(
@@ -263,7 +459,7 @@ function openWorkModal(work) {
     `
   );
   const mountEl = document.getElementById("toy-mount");
-  if (mountEl) destroyActiveToy = mountWorkToy(work.id, mountEl);
+  if (mountEl) destroyModalToy = mountWorkToy(work.id, mountEl);
   bindModalJumpers();
 }
 
@@ -346,14 +542,21 @@ function bindModalJumpers() {
   modalBody?.querySelectorAll("[data-jump-connect]").forEach((btn) => {
     btn.addEventListener("click", () => {
       creamModal?.close();
+      revealAllImmediately();
       document.getElementById("connect")?.scrollIntoView({ behavior: "smooth" });
     });
   });
 }
 
 /* ==========================================================================
-   4. Visual Works Gallery, Scroll Choreography & Contacts
+   5. Visual Works Gallery, Scroll Reveal & Contacts
    ========================================================================== */
+let revealEls = [];
+
+function revealAllImmediately() {
+  revealEls.forEach((el) => el.classList.add("is-in"));
+}
+
 function initPageContent() {
   const gallery = document.getElementById("works-gallery");
   SITE_CONFIG.works.forEach((work) => {
@@ -401,9 +604,9 @@ function initPageContent() {
 
   document.getElementById("open-faq-btn")?.addEventListener("click", openFaqModal);
   document.getElementById("open-about-btn")?.addEventListener("click", openAboutModal);
+  document.getElementById("hero-about-btn")?.addEventListener("click", openAboutModal);
 
-  // Scroll-triggered cinema reveal choreography (pre-triggers early so anchor jumps never flash blank)
-  const revealEls = Array.from(document.querySelectorAll(".reveal-up"));
+  revealEls = Array.from(document.querySelectorAll(".reveal-up"));
   const revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -417,13 +620,10 @@ function initPageContent() {
   );
   revealEls.forEach((el) => revealObserver.observe(el));
 
-  // Ensure nav anchor jumps reveal target sections immediately
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
     link.addEventListener("click", () => {
       const targetId = link.getAttribute("href");
-      if (targetId && targetId !== "#stage") {
-        revealEls.forEach((el) => el.classList.add("is-in"));
-      }
+      if (targetId && targetId !== "#stage") revealAllImmediately();
     });
   });
 
@@ -473,6 +673,6 @@ function initPageContent() {
   onScroll();
 }
 
-runPreloader();
-initHeroCinema();
+initHeroTheater();
+initLivePlayground();
 initPageContent();

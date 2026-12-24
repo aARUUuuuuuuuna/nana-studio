@@ -1,5 +1,5 @@
 /**
- * NANA 个人独立站总配置（V7 · 电影级全屏动效 × 水面拖尾 × 奶油画册弹窗）
+ * NANA 个人独立站总配置（V9 · 全屏滚轮三幕互动剧场 × 现场可玩 Vibe Coding 实验台 × 暖奶油画册）
  */
 export const SITE_CONFIG = {
   contact: {
@@ -15,42 +15,29 @@ export const SITE_CONFIG = {
     scenes: [
       {
         id: "01",
-        tabLabel: "01 开场",
+        label: "开场",
         image: "./assets/scenes/scene-01.jpg",
         depth: "./assets/scenes/depth-01.jpg",
-        eyebrow: "AI INTERACTIVE ART · YOUTH PRACTICE",
-        title: "让每一个天马行空的念头\n都有迹可循，有物可依。",
-        body: "常年粉发、爱黑猫，用 AI 创造有情感与文化温度的交互作品。",
-        primaryAction: { label: "进入下一个画面 ↓", action: "next" },
-        secondaryAction: { label: "探索精选作品", href: "#works" },
       },
       {
         id: "02",
-        tabLabel: "02 关于我",
+        label: "关于我",
         image: "./assets/scenes/scene-02.jpg",
         depth: "./assets/scenes/depth-02.jpg",
-        eyebrow: "ABOUT NANA",
-        title: "零基础自学跨界，\n让情绪与文化变得可触碰。",
-        body: "从园林景观出发，零美术基础一步步跨界空间视觉；遇见 AI 后，用代码与光影留存声音、文化与牵挂。",
-        primaryAction: { label: "进入下一个画面 ↓", action: "next" },
-        secondaryAction: { label: "阅读完整自述 ↗", action: "open-about" },
       },
       {
         id: "03",
-        tabLabel: "03 陪孩子造梦",
+        label: "陪孩子造梦",
         image: "./assets/scenes/scene-03.jpg",
         depth: "./assets/scenes/depth-03.jpg",
-        eyebrow: "YOUTH CREATIVE PRACTICE",
-        title: "孩子负责天马行空，\n我们一起做成能玩的作品。",
-        body: "不贩卖焦虑，不做流水线刷题。小班制陪伴孩子走完从手稿、审美到真实交互成品的造物闭环。",
-        primaryAction: { label: "探索精选作品 ↓", href: "#works" },
-        secondaryAction: { label: "和我聊聊 ↗", href: "#connect" },
       },
     ],
-    // 接入一镜到底过渡视频后（如 "./assets/videos/trans-1-2.mp4"），切换时自动无缝播放真视频！
+    // 预留 4 条正/倒放真过渡视频槽位（接入 Seedance / Flow 导出 MP4 即刻无缝升级真视频）
     transitions: {
       "0->1": "",
+      "1->0": "",
       "1->2": "",
+      "2->1": "",
     },
   },
 
@@ -59,10 +46,11 @@ export const SITE_CONFIG = {
       id: "voice",
       index: "01",
       featured: true,
+      shortTab: "声波肖像",
       name: "《只有你这样叫我》",
       tag: "声音情绪肖像",
       cover: "./assets/works/voice.jpg",
-      playLabel: "内置收声试玩",
+      playLabel: "按住发声 · 实时光影",
       summary: "收集亲人唤你名字时的声波，化作一幅会呼吸的光影肖像。",
       quote: "“有些称呼只属于一个人，听见的那一秒，光就有了温度。”",
       story:
@@ -73,10 +61,11 @@ export const SITE_CONFIG = {
       id: "window",
       index: "02",
       featured: false,
+      shortTab: "跨城敲窗",
       name: "《另一边的窗》",
       tag: "跨城情感硬件实验",
       cover: "./assets/works/window.jpg",
-      playLabel: "内置敲窗试玩",
+      playLabel: "轻敲微光 · 远方回应",
       summary: "隔着两座城，敲一敲窗，另一边就会亮起微光。",
       quote: "“不必发长长的消息，亮一下灯，就知道你想我了。”",
       story:
@@ -87,10 +76,11 @@ export const SITE_CONFIG = {
       id: "mor",
       index: "03",
       featured: false,
+      shortTab: "染色留痕",
       name: "MÖR · 墨尔",
       tag: "互动留痕原型",
       cover: "./assets/works/mor.jpg",
-      playLabel: "内置留痕试玩",
+      playLabel: "取色落笔 · 垂直光痕",
       summary: "把你的照片与颜色揉进蒙古文字母里，让作品真正记住你的存在。",
       quote: "“Mör 在蒙语里是足迹与痕迹——来看展的人，本身就是画的一部分。”",
       story:
@@ -101,10 +91,11 @@ export const SITE_CONFIG = {
       id: "tree",
       index: "04",
       featured: false,
+      shortTab: "触碰星树",
       name: "蒙古文 AI 交互圣诞树",
       tag: "文化光影交互",
       cover: "./assets/works/tree.jpg",
-      playLabel: "内置点星试玩",
+      playLabel: "指尖点星 · 摇落星雪",
       summary: "当指尖靠近，古老的字迹在冬夜里亮成一棵会回应人的树。",
       quote: "“传统文化不该只被放进玻璃柜，它应该能被伸手触碰。”",
       story:
