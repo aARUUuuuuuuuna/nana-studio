@@ -13,7 +13,7 @@ import {
   playWindowKnock,
   stopNightRain,
   toggleNightRain,
-} from "./sound.js?v=11";
+} from "./sound.js?v=12";
 
 export function mountWorkToy(workId, container) {
   if (workId === "voice") return mountVoiceParticleSculpture(container);

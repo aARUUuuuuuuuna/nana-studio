@@ -1,5 +1,5 @@
 /**
- * NANA 个人独立站总配置（V9 · 全屏滚轮三幕互动剧场 × 现场可玩 Vibe Coding 实验台 × 暖奶油画册）
+ * NANA 个人独立站总配置（V12 · 真 Seedance 2.6 人物一镜到底视频 × 滑屏/点击即动 × 可保存艺术实验室）
  */
 export const SITE_CONFIG = {
   contact: {
@@ -32,12 +32,12 @@ export const SITE_CONFIG = {
         depth: "./assets/scenes/depth-03.jpg",
       },
     ],
-    // 预留 4 条正/倒放真过渡视频槽位（接入 Seedance / Flow 导出 MP4 即刻无缝升级真视频）
+    // 4 条真实 Seedance 2.6 人物动态过渡视频（正放 + 倒放，30fps faststart 秒播）
     transitions: {
-      "0->1": "",
-      "1->0": "",
-      "1->2": "",
-      "2->1": "",
+      "0->1": "./assets/videos/cover-01.mp4",
+      "1->0": "./assets/videos/cover-01-reverse.mp4",
+      "1->2": "./assets/videos/cover-02.mp4",
+      "2->1": "./assets/videos/cover-02-reverse.mp4",
     },
   },
 
@@ -46,11 +46,11 @@ export const SITE_CONFIG = {
       id: "voice",
       index: "01",
       featured: true,
-      shortTab: "声波肖像",
+      shortTab: "声波星海",
       name: "《只有你这样叫我》",
       tag: "声音情绪肖像",
       cover: "./assets/works/voice.jpg",
-      playLabel: "按住发声 · 实时光影",
+      playLabel: "粒子声波 · 可存 PNG",
       summary: "收集亲人唤你名字时的声波，化作一幅会呼吸的光影肖像。",
       quote: "“有些称呼只属于一个人，听见的那一秒，光就有了温度。”",
       story:
@@ -61,11 +61,11 @@ export const SITE_CONFIG = {
       id: "window",
       index: "02",
       featured: false,
-      shortTab: "跨城敲窗",
+      shortTab: "雨夜敲窗",
       name: "《另一边的窗》",
       tag: "跨城情感硬件实验",
       cover: "./assets/works/window.jpg",
-      playLabel: "轻敲微光 · 远方回应",
+      playLabel: "雨声白噪音 · 跨城微光",
       summary: "隔着两座城，敲一敲窗，另一边就会亮起微光。",
       quote: "“不必发长长的消息，亮一下灯，就知道你想我了。”",
       story:
@@ -76,11 +76,11 @@ export const SITE_CONFIG = {
       id: "mor",
       index: "03",
       featured: false,
-      shortTab: "染色留痕",
+      shortTab: "万花筒墨尔",
       name: "MÖR · 墨尔",
       tag: "互动留痕原型",
       cover: "./assets/works/mor.jpg",
-      playLabel: "取色落笔 · 垂直光痕",
+      playLabel: "6 轴流光 · 可存壁纸",
       summary: "把你的照片与颜色揉进蒙古文字母里，让作品真正记住你的存在。",
       quote: "“Mör 在蒙语里是足迹与痕迹——来看展的人，本身就是画的一部分。”",
       story:
@@ -91,11 +91,11 @@ export const SITE_CONFIG = {
       id: "tree",
       index: "04",
       featured: false,
-      shortTab: "触碰星树",
+      shortTab: "3D 星火树",
       name: "蒙古文 AI 交互圣诞树",
       tag: "文化光影交互",
       cover: "./assets/works/tree.jpg",
-      playLabel: "指尖点星 · 摇落星雪",
+      playLabel: "3D 旋转 · 许愿流星雨",
       summary: "当指尖靠近，古老的字迹在冬夜里亮成一棵会回应人的树。",
       quote: "“传统文化不该只被放进玻璃柜，它应该能被伸手触碰。”",
       story:

@@ -4,73 +4,153 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070c1b" />
-  <title>NANA — 暗夜奇物游乐场 · AI 交互作品与青少年创意实践</title>
-  <meta name="description" content="NANA 个人独立站｜一个可以直接上手把玩的暗夜奇物游乐场：物理碰撞奇物、可保存交互艺术装置与青少年 AI 创意实践。" />
+  <title>NANA — 交互作品与青少年创意实践</title>
+  <meta name="description" content="NANA 个人独立站｜用 AI 做有情感与文化温度的交互作品，陪孩子把天马行空的念头做成能互动的作品。" />
   <link rel="preload" href="./assets/scenes/scene-01.jpg" as="image" fetchpriority="high" />
-  <link rel="stylesheet" href="./styles.css?v=11" />
+  <link rel="stylesheet" href="./styles.css?v=12.1" />
 </head>
-<body>
-  <!-- Subtle ambient stardust constellation behind the whole site -->
+<body class="is-scene-0-top">
+  <!-- Subtle Magnetic Stardust Field -->
   <canvas id="stardust-canvas" class="stardust-canvas" aria-hidden="true"></canvas>
 
   <!-- Minimal Floating Top Header -->
   <header class="top-nav" id="top-nav">
-    <a href="#stage" class="nav-brand">
-      NANA<span class="brand-sub"> / PLAYABLE STUDIO</span>
+    <a href="#stage" class="nav-brand" id="nav-brand">
+      NANA<span class="brand-sub"> / AI INTERACTION</span>
     </a>
     <nav class="nav-menu" aria-label="主导航">
+      <button type="button" class="nav-link-btn" id="nav-about-btn">关于我</button>
       <a href="#playground">互动实验室</a>
       <a href="#works" class="nav-hide-xs">作品集</a>
       <a href="#practice">创意课</a>
-      <button type="button" class="nav-link-btn nav-hide-xs" id="nav-about-btn">关于我</button>
       <a href="#connect" class="nav-cta">联系 ↗</a>
     </nav>
   </header>
 
   <!-- ======================================================================
-       PART 1 · 1-SCREEN (100dvh) HIGH-ENERGY PHYSICS ART-TOY PLAYGROUND
-       Zero 3-screen scrolling wait! Grab, fling, bounce, slam, shake & float
-       all 9 glowing NANA art-toys right from the very first second!
+       PART 1 · FULL-BLEED REAL SEEDANCE 2.6 CHARACTER-MOTION 3-ACT THEATER
+       Scroll / Swipe / Click anywhere -> NANA herself moves in real video!
        ====================================================================== -->
-  <section class="hero-playground" id="stage" aria-label="NANA 物理奇物游乐场">
-    <div class="stage-visual" aria-hidden="true">
-      <img src="./assets/scenes/scene-01.jpg" alt="NANA 3D 潮玩主场" class="scene-img-fallback" draggable="false" loading="eager" />
+  <section class="hero-stage" id="stage" data-scene="0" aria-busy="false" aria-label="NANA 三幕人物动态剧场">
+    <!-- Exact 9:16 Character Stage (glides Center -> Left -> Right on Desktop in sync with real MP4!) -->
+    <div class="character-stage" id="character-stage" aria-hidden="true">
+      <img src="./assets/scenes/scene-01.jpg" alt="NANA 第 1 幕" class="plate-img is-active" data-plate="0" draggable="false" loading="eager" />
+      <img src="./assets/scenes/scene-02.jpg" alt="NANA 第 2 幕" class="plate-img" data-plate="1" draggable="false" />
+      <img src="./assets/scenes/scene-03.jpg" alt="NANA 第 3 幕" class="plate-img" data-plate="2" draggable="false" />
+
+      <!-- Resting Live WebGL 2.5D Depth Parallax + Water Refraction Layer (exact 1:1 pixel match) -->
       <canvas id="hero-webgl" class="hero-webgl"></canvas>
-      <div class="stage-scrim"></div>
+
+      <!-- 4 Pre-Loaded Real Seedance 2.6 Character Transition Videos (Zero Black Flicker!) -->
+      <video class="trans-video" data-trans="0->1" src="./assets/videos/cover-01.mp4" muted playsinline preload="auto"></video>
+      <video class="trans-video" data-trans="1->0" src="./assets/videos/cover-01-reverse.mp4" muted playsinline preload="auto"></video>
+      <video class="trans-video" data-trans="1->2" src="./assets/videos/cover-02.mp4" muted playsinline preload="auto"></video>
+      <video class="trans-video" data-trans="2->1" src="./assets/videos/cover-02-reverse.mp4" muted playsinline preload="auto"></video>
     </div>
 
-    <!-- Real 60/120fps Interactive 2D Rigid-Body Physics Playground Canvas -->
-    <canvas id="physics-canvas" class="physics-canvas" aria-label="可拖拽碰撞的 NANA 奇物游乐场"></canvas>
+    <div class="stage-scrim" aria-hidden="true"></div>
 
-    <!-- Subtle Floating Tagline Hint (non-blocking pointer-events: none) -->
-    <div class="hero-badge-hint" aria-hidden="true">
-      <span>✦ 抓住画面里的奇物随便甩 · 撞击有彩蛋与音效</span>
-    </div>
+    <!-- Full-Stage Click / Tap Target: Click anywhere -> NANA animates to next scene! -->
+    <button type="button" class="stage-hit-surface" id="stage-hit-surface" tabindex="-1" aria-label="触发人物动态进入下一幕"></button>
 
-    <!-- Poetic Whisper Feedback when tapping/slamming toys -->
-    <div class="object-whisper" id="object-whisper" aria-live="polite"></div>
+    <!-- Top-Right Toggleable Water-Ripple Control -->
+    <button type="button" class="motion-toggle is-on" id="ripple-toggle" aria-pressed="true" aria-label="关闭水面拖尾">
+      <span class="spark-icon" aria-hidden="true">✦</span>
+      <span class="toggle-text">水面拖尾</span>
+    </button>
 
-    <!-- Tactile Floating Toybox Control Dock -->
-    <div class="toybox-dock" role="toolbar" aria-label="物理游乐场控制台">
-      <button type="button" class="dock-btn is-primary" id="btn-zerog">🌌 失重飘浮</button>
-      <button type="button" class="dock-btn" id="btn-shake">💥 摇一摇</button>
-      <button type="button" class="dock-btn" id="btn-spawn">✨ 再掉一个</button>
-      <button type="button" class="dock-btn" id="btn-pose">🎭 换造型</button>
-      <button type="button" class="dock-btn dock-icon-btn" id="btn-sound" aria-label="音效开关">🔊</button>
-      <a href="#playground" class="dock-btn dock-down">实验室 ↓</a>
+    <!-- ACT 02 COPY (Staggered 70ms reveal on RIGHT as NANA releases the kittens & glides LEFT!) -->
+    <article class="scene-copy about-copy" data-for-scene="1" aria-hidden="true">
+      <p class="stagger-line copy-kicker" style="--line-delay: 0ms">01 — ABOUT NANA</p>
+      <h2 class="stagger-line copy-display" style="--line-delay: 70ms">让每一个天马行空的念头，</h2>
+      <h2 class="stagger-line copy-display accent-line" style="--line-delay: 140ms">有迹可循，有物可依。</h2>
+      <p class="stagger-line copy-role" style="--line-delay: 210ms">独立 AI 交互创作者 · 青少年 AI 创意陪伴</p>
+      <div class="copy-bio">
+        <p class="stagger-line" style="--line-delay: 280ms">零美术基础跨界自学，从空间视觉走到 AI 交互创作。</p>
+        <p class="stagger-line" style="--line-delay: 350ms">常年粉发、爱黑猫，擅长把声音、牵挂与蒙古文化温度，</p>
+        <p class="stagger-line" style="--line-delay: 420ms">做成伸手一碰就会回应人的真实作品。</p>
+      </div>
+      <div class="stagger-line copy-tags" style="--line-delay: 490ms">
+        <span>Vibe Coding</span>
+        <span>声音与光影交互</span>
+        <span>ESP32 硬件</span>
+        <span>文化温度</span>
+      </div>
+      <div class="stagger-line copy-links" style="--line-delay: 560ms">
+        <a href="#playground" class="inline-cta">直接试玩我的作品 ↗</a>
+        <button type="button" class="inline-subtle-btn" id="hero-about-btn">完整自述</button>
+      </div>
+    </article>
+
+    <!-- ACT 03 COPY (Staggered 70ms reveal on LEFT as kittens leap onto the glowing tower & NANA glides RIGHT!) -->
+    <article class="scene-copy practice-copy" data-for-scene="2" aria-hidden="true">
+      <p class="stagger-line copy-kicker" style="--line-delay: 0ms">02 — YOUTH CREATIVE PRACTICE</p>
+      <h2 class="stagger-line copy-display" style="--line-delay: 70ms">孩子负责天马行空，</h2>
+      <h2 class="stagger-line copy-display accent-line" style="--line-delay: 140ms">我们一起做成能玩的作品。</h2>
+      <ol class="practice-timeline">
+        <li class="stagger-line" style="--line-delay: 210ms">
+          <span class="tl-step">STAGE 01</span>
+          <strong>捕获念头</strong>
+          <small>把孩子的奇思妙想画成手稿与故事分镜</small>
+        </li>
+        <li class="stagger-line" style="--line-delay: 280ms">
+          <span class="tl-step">STAGE 02</span>
+          <strong>审美定调</strong>
+          <small>挑色彩、定光影，拒绝粗糙默认模板</small>
+        </li>
+        <li class="stagger-line" style="--line-delay: 350ms">
+          <span class="tl-step">STAGE 03</span>
+          <strong>交互搭建</strong>
+          <small>用 AI 协作加入点击、声音与实时反馈</small>
+        </li>
+        <li class="stagger-line" style="--line-delay: 420ms">
+          <span class="tl-step">STAGE 04</span>
+          <strong>发布讲述</strong>
+          <small>产出带独立链接的原创可玩交互作品</small>
+        </li>
+      </ol>
+      <div class="stagger-line copy-links" style="--line-delay: 490ms">
+        <a href="#playground" class="inline-cta">探索互动实验室 ↓</a>
+        <a href="#practice" class="inline-subtle-btn">了解小班课 ↗</a>
+      </div>
+    </article>
+
+    <!-- Floating Skip Story Link -->
+    <a href="#playground" class="skip-story">跳过开场 ›</a>
+
+    <!-- Minimal Cinema Footer -->
+    <footer class="hero-footer">
+      <div class="hero-sig">
+        <strong>NANA</strong>
+        <span id="sig-sub">滑动页面或轻点画面，看 NANA 动起来</span>
+      </div>
+
+      <div class="scene-dots" role="tablist" aria-label="场景进度">
+        <button type="button" class="scene-dot is-active" role="tab" aria-selected="true" aria-current="step" data-goto="0">01</button>
+        <button type="button" class="scene-dot" role="tab" aria-selected="false" data-goto="1">02</button>
+        <button type="button" class="scene-dot" role="tab" aria-selected="false" data-goto="2">03</button>
+      </div>
+
+      <button type="button" class="next-cue" id="next-cue">滑动或点击继续 ↓</button>
+    </footer>
+
+    <!-- 2px Bottom Progress Bar -->
+    <div class="hero-progress" aria-hidden="true">
+      <i id="hero-progress-bar"></i>
     </div>
   </section>
 
   <!-- ======================================================================
-       PART 2 · CINEMA-GRADE INTERACTIVE ART LAB (WITH PNG EXPORT!)
+       PART 2 · EXHIBITION-GRADE PLAYABLE ART LAB + GALLERY + PRACTICE + CONNECT
        ====================================================================== -->
   <main class="content-flow">
+    <!-- SECTION 01 · PLAYABLE ART LAB (WITH ONE-CLICK PNG SAVE!) -->
     <section class="section-block playground-section" id="playground">
       <div class="container">
         <div class="section-head reveal-up">
           <span class="section-kicker">01 — PLAYABLE ART LAB</span>
           <h2 class="section-title">不止能看，还能亲手创作带走。</h2>
-          <p class="section-sub">把我的 4 件 AI 交互作品做成可现场玩、可一键保存 PNG 的艺术装置——冲散 800 颗声波粒子、画一幅 6 轴流光万花筒、听雨敲亮远方的窗，或召唤 3D 许愿流星雨。</p>
+          <p class="section-sub">把我的 4 件 AI 交互作品做成可现场玩、可一键保存 PNG 的艺术装置——冲散 680 颗声波粒子、画一幅 6 轴流光万花筒、听雨敲亮远方的窗，或召唤 3D 许愿流星雨。</p>
         </div>
 
         <div class="lab-shell reveal-up">
@@ -100,7 +180,7 @@
         <div class="section-head reveal-up">
           <span class="section-kicker">02 — SELECTED WORKS</span>
           <h2 class="section-title">精选交互作品集</h2>
-          <p class="section-sub">让每一个天马行空的念头都有迹可循，有物可依。点击任意封面翻阅暖奶油画册。</p>
+          <p class="section-sub">点击任意作品暗房封面，在暖奶油画册里查看完整创作脉络并继续试玩。</p>
         </div>
 
         <div class="works-gallery" id="works-gallery"></div>
@@ -112,8 +192,8 @@
       <div class="container">
         <div class="section-head reveal-up">
           <span class="section-kicker">03 — CREATIVE PRACTICE</span>
-          <h2 class="section-title">陪孩子把脑洞做成能玩的作品</h2>
-          <p class="section-sub">零基础自学跨界 + 设计师审美视角。不贩卖焦虑，不做流水线刷题，点击翻阅四阶段大纲。</p>
+          <h2 class="section-title">陪孩子把脑洞做成作品</h2>
+          <p class="section-sub">不贩卖焦虑，不做流水线刷题。点击卡片翻阅完整四阶段创作大纲与适配说明。</p>
         </div>
 
         <div class="programs-grid" id="programs-grid"></div>
@@ -200,6 +280,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/app.js?v=11"></script>
+  <script type="module" src="./js/app.js?v=12"></script>
 </body>
 </html>

@@ -1,9 +1,8 @@
-import { SITE_CONFIG } from "./config.js?v=11";
-import { initMagneticStardust } from "./particles.js?v=11";
-import { initPhysicsPlayground } from "./physics-toys.js?v=11";
-import { isAudioMuted, playChime, setAudioMuted } from "./sound.js?v=11";
-import { mountWorkToy } from "./toys.js?v=11";
-import { initWebGLCinemaStage } from "./webgl-stage.js?v=11";
+import { SITE_CONFIG } from "./config.js?v=12";
+import { initMagneticStardust } from "./particles.js?v=12";
+import { playChime, playMusicBoxArp } from "./sound.js?v=12";
+import { mountWorkToy } from "./toys.js?v=12";
+import { initWebGLCinemaStage } from "./webgl-stage.js?v=12";
 
 /* ==========================================================================
    Toast & Clipboard
@@ -37,72 +36,315 @@ async function copyText(text, msg) {
 }
 
 /* ==========================================================================
-   1. Screen 1: WebGL 3D Centerpiece + Interactive Rigid-Body Physics Toybox
+   1. Magnetic Stardust + Exact-Box WebGL Parallax + Real Seedance 2.6 Videos
    ========================================================================== */
-initMagneticStardust(document.getElementById("stardust-canvas"));
-
-const whisperEl = document.getElementById("object-whisper");
-let whisperTimer = null;
-
-function showWhisper(text) {
-  if (!whisperEl) return;
-  whisperEl.textContent = text;
-  whisperEl.classList.add("is-visible");
-  clearTimeout(whisperTimer);
-  whisperTimer = setTimeout(() => whisperEl.classList.remove("is-visible"), 2800);
-}
-
+const stardust = initMagneticStardust(document.getElementById("stardust-canvas"));
 const webglStage = initWebGLCinemaStage(
   document.getElementById("hero-webgl"),
   SITE_CONFIG.hero.scenes
 );
 
-const playgroundPhysics = initPhysicsPlayground(
-  document.getElementById("physics-canvas"),
-  {
-    onWhisper: showWhisper,
-  }
-);
-
-// Expose tiny debug hook for automated QA verification
-window.__NANA_PHYSICS = playgroundPhysics;
-
-const POSE_NAMES = ["第 1 幕 · 弯月双黑猫", "第 2 幕 · 樱花粉袖黑猫", "第 3 幕 · 发光造物斜塔"];
-
-const zeroGBtn = document.getElementById("btn-zerog");
-zeroGBtn?.addEventListener("click", () => {
-  const isZero = playgroundPhysics?.toggleZeroG();
-  zeroGBtn.classList.toggle("is-active", Boolean(isZero));
-  zeroGBtn.textContent = isZero ? "⬇️ 重力掉落" : "🌌 失重飘浮";
-  showWhisper(isZero ? "已切入零重力梦境——把奇物甩出去看它们失重漂浮！" : "重力恢复！奇物哗啦落回桌面啦");
-});
-
-document.getElementById("btn-shake")?.addEventListener("click", () => {
-  playgroundPhysics?.shakeBurst();
-});
-
-document.getElementById("btn-spawn")?.addEventListener("click", () => {
-  const count = playgroundPhysics?.spawnExtraToy();
-  showWhisper(`又掉下来 1 件暗夜奇物（当前桌面 ${count} 件，最多可堆 18 件！）`);
-});
-
-document.getElementById("btn-pose")?.addEventListener("click", () => {
-  const idx = webglStage?.cyclePose() ?? 0;
-  playChime(idx + 2);
-  showWhisper(`已切换 NANA 造型：${POSE_NAMES[idx]}`);
-});
-
-const soundBtn = document.getElementById("btn-sound");
-soundBtn?.addEventListener("click", () => {
-  const nextMuted = !isAudioMuted();
-  setAudioMuted(nextMuted);
-  soundBtn.textContent = nextMuted ? "🔇" : "🔊";
-  soundBtn.classList.toggle("is-muted", nextMuted);
-  showToast(nextMuted ? "已静音" : "碰撞与互动音效已开启");
+const rippleToggleBtn = document.getElementById("ripple-toggle");
+rippleToggleBtn?.addEventListener("click", () => {
+  const on = stardust.toggle();
+  webglStage?.setRippleEnabled(on);
+  rippleToggleBtn.classList.toggle("is-on", on);
+  rippleToggleBtn.setAttribute("aria-pressed", String(on));
+  rippleToggleBtn.setAttribute("aria-label", on ? "关闭水面拖尾" : "开启水面拖尾");
+  const txt = rippleToggleBtn.querySelector(".toggle-text");
+  if (txt) txt.textContent = on ? "水面拖尾" : "拖尾已关";
 });
 
 /* ==========================================================================
-   2. Upgraded Cinema-Grade Playable Art Lab (#playground)
+   2. Real-Video 3-Act Character-Motion Theater (Scroll / Swipe / Click -> Live Video!)
+   ========================================================================== */
+function initRealVideoTheater() {
+  const stageEl = document.getElementById("stage");
+  const plates = Array.from(document.querySelectorAll("[data-plate]"));
+  const videos = {};
+  document.querySelectorAll(".trans-video").forEach((v) => {
+    videos[v.dataset.trans] = v;
+  });
+  const copies = Array.from(document.querySelectorAll(".scene-copy"));
+  const dots = Array.from(document.querySelectorAll(".scene-dot"));
+  const nextCueBtn = document.getElementById("next-cue");
+  const progressBar = document.getElementById("hero-progress-bar");
+  const hitSurface = document.getElementById("stage-hit-surface");
+  const sigSub = document.getElementById("sig-sub");
+
+  const maxAct = SITE_CONFIG.hero.scenes.length - 1;
+  let currentAct = 0;
+  let isBusy = false;
+  let settledAt = performance.now();
+
+  const SIG_TEXTS = [
+    "滑动页面或轻点画面，看 NANA 动起来",
+    "向下继续滑动，看两只小黑猫跃上发光斜塔",
+    "向上滑可倒放重温，再向下滑进入互动实验室",
+  ];
+
+  function syncTopNavBrand() {
+    document.body.classList.toggle("is-scene-0-top", currentAct === 0 && window.scrollY < 40);
+  }
+  window.addEventListener("scroll", syncTopNavBrand, { passive: true });
+
+  function hideAllVideos() {
+    Object.values(videos).forEach((v) => {
+      v.classList.remove("is-playing");
+      try {
+        v.pause();
+      } catch {}
+    });
+  }
+
+  function applyActUI(idx, { showCopy = true } = {}) {
+    currentAct = idx;
+    stageEl?.setAttribute("data-scene", String(idx));
+    stageEl?.setAttribute("aria-busy", String(isBusy));
+    syncTopNavBrand();
+
+    plates.forEach((img, i) => img.classList.toggle("is-active", i === idx));
+    webglStage?.setScene(idx);
+
+    copies.forEach((article) => {
+      const active = showCopy && Number(article.dataset.forScene) === idx;
+      article.classList.toggle("is-active", active);
+      article.setAttribute("aria-hidden", String(!active));
+    });
+
+    dots.forEach((dot, i) => {
+      const active = i === idx;
+      dot.classList.toggle("is-active", active);
+      dot.setAttribute("aria-selected", String(active));
+      if (active) dot.setAttribute("aria-current", "step");
+      else dot.removeAttribute("aria-current");
+    });
+
+    if (progressBar) {
+      const ratio = idx === 0 ? 0.06 : idx === 1 ? 0.5 : 1;
+      progressBar.style.transform = `scaleX(${ratio})`;
+    }
+
+    if (nextCueBtn) {
+      nextCueBtn.textContent = isBusy
+        ? "NANA 正在演绎中…"
+        : idx < maxAct
+        ? "滑动或点击继续 ↓"
+        : "探索互动实验室 ↓";
+    }
+
+    if (sigSub) sigSub.textContent = SIG_TEXTS[idx] || SIG_TEXTS[0];
+  }
+
+  function scrollToPlayground() {
+    revealAllImmediately();
+    document.getElementById("playground")?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function transitionToAct(targetIdx, { forceInstant = false } = {}) {
+    if (targetIdx < 0 || targetIdx > maxAct || targetIdx === currentAct) return;
+    if (isBusy && !forceInstant) return;
+
+    const key = `${currentAct}->${targetIdx}`;
+    const vid = !forceInstant ? videos[key] : null;
+
+    if (!vid) {
+      hideAllVideos();
+      webglStage?.setPaused(false);
+      isBusy = false;
+      applyActUI(targetIdx, { showCopy: true });
+      settledAt = performance.now();
+      return;
+    }
+
+    // Play REAL Seedance 2.6 character transition video seamlessly in exact 1:1 9:16 box!
+    isBusy = true;
+    stageEl?.setAttribute("aria-busy", "true");
+    // Hide outgoing copy cleanly, glide `.character-stage` smoothly to target desktop side in sync with video!
+    copies.forEach((c) => {
+      c.classList.remove("is-active");
+      c.setAttribute("aria-hidden", "true");
+    });
+    stageEl?.setAttribute("data-scene", String(targetIdx));
+    if (nextCueBtn) nextCueBtn.textContent = "NANA 正在演绎中…";
+    if (progressBar) {
+      const ratio = targetIdx === 0 ? 0.06 : targetIdx === 1 ? 0.5 : 1;
+      progressBar.style.transform = `scaleX(${ratio})`;
+    }
+
+    hideAllVideos();
+    webglStage?.setPaused(true);
+
+    // Subtle dreamy music-box sparkle as NANA comes alive
+    if (targetIdx > currentAct) playMusicBoxArp();
+    else playChime(3, 0.05);
+
+    let finished = false;
+    let safetyTimer = null;
+
+    const complete = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(safetyTimer);
+      vid.onended = null;
+      vid.onerror = null;
+
+      // Swap underlying still plate & WebGL texture BEFORE hiding the final frame of the video!
+      plates.forEach((img, i) => img.classList.toggle("is-active", i === targetIdx));
+      webglStage?.setScene(targetIdx);
+      webglStage?.setPaused(false);
+
+      isBusy = false;
+      applyActUI(targetIdx, { showCopy: true });
+      settledAt = performance.now();
+
+      // Fade video out softly over 160ms on top of the pixel-identical target plate
+      setTimeout(() => {
+        vid.classList.remove("is-playing");
+      }, 80);
+    };
+
+    vid.onended = complete;
+    vid.onerror = complete;
+    try {
+      vid.currentTime = 0;
+    } catch {}
+    vid.classList.add("is-playing");
+
+    // Safety fallback in case a browser stalls video playback
+    safetyTimer = setTimeout(complete, 4800);
+
+    const playPromise = vid.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(complete);
+    }
+  }
+
+  // Click / tap anywhere on hero stage -> triggers NANA's live animation!
+  hitSurface?.addEventListener("click", () => {
+    if (isBusy) return;
+    if (currentAct < maxAct) transitionToAct(currentAct + 1);
+    else scrollToPlayground();
+  });
+
+  nextCueBtn?.addEventListener("click", () => {
+    if (isBusy) return;
+    if (currentAct < maxAct) transitionToAct(currentAct + 1);
+    else scrollToPlayground();
+  });
+
+  // Clicking adjacent dot plays the real transition video; clicking 01 <-> 03 jumps directly
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      const target = Number(dot.dataset.goto);
+      const isAdjacent = Math.abs(target - currentAct) === 1;
+      transitionToAct(target, { forceInstant: !isAdjacent });
+    });
+  });
+
+  document.getElementById("nav-about-btn")?.addEventListener("click", () => {
+    const atTop = window.scrollY < 40;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (atTop && Math.abs(1 - currentAct) === 1) transitionToAct(1);
+    else transitionToAct(1, { forceInstant: true });
+  });
+
+  document.getElementById("back-to-top")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(() => transitionToAct(0, { forceInstant: true }), 260);
+  });
+
+  // 1) Desktop & Trackpad Wheel Scroll triggers NANA's real forward/reverse character videos!
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      if (document.querySelector("dialog[open]")) return;
+      if (window.scrollY > 12) return;
+
+      const dy = e.deltaY;
+      if (Math.abs(dy) < 10) return;
+
+      const now = performance.now();
+      if (dy > 0) {
+        if (currentAct < maxAct) {
+          e.preventDefault();
+          if (!isBusy) transitionToAct(currentAct + 1);
+        } else if (isBusy || now - settledAt < 650) {
+          e.preventDefault();
+        }
+      } else {
+        if (currentAct > 0) {
+          e.preventDefault();
+          if (!isBusy) transitionToAct(currentAct - 1);
+        }
+      }
+    },
+    { passive: false }
+  );
+
+  // 2) Mobile Touch Vertical Swipe UP/DOWN triggers NANA's real forward/reverse character videos!
+  let tStartX = 0;
+  let tStartY = 0;
+  let tActive = false;
+
+  stageEl?.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches.length !== 1 || window.scrollY > 12) {
+        tActive = false;
+        return;
+      }
+      tStartX = e.touches[0].clientX;
+      tStartY = e.touches[0].clientY;
+      tActive = true;
+    },
+    { passive: true }
+  );
+
+  stageEl?.addEventListener(
+    "touchmove",
+    (e) => {
+      if (!tActive || window.scrollY > 12) return;
+      const dy = e.touches[0].clientY - tStartY;
+      if ((dy < -10 && currentAct < maxAct) || (dy > 10 && currentAct > 0)) {
+        e.preventDefault();
+      }
+    },
+    { passive: false }
+  );
+
+  stageEl?.addEventListener(
+    "touchend",
+    (e) => {
+      if (!tActive) return;
+      tActive = false;
+      const dx = e.changedTouches[0].clientX - tStartX;
+      const dy = e.changedTouches[0].clientY - tStartY;
+
+      if (Math.abs(dy) > 38 && Math.abs(dy) >= Math.abs(dx)) {
+        if (dy < 0 && currentAct < maxAct) {
+          transitionToAct(currentAct + 1);
+          return;
+        }
+        if (dy > 0 && currentAct > 0) {
+          transitionToAct(currentAct - 1);
+          return;
+        }
+      }
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        if (dx < 0 && currentAct < maxAct) transitionToAct(currentAct + 1);
+        else if (dx > 0 && currentAct > 0) transitionToAct(currentAct - 1);
+      }
+    },
+    { passive: true }
+  );
+
+  applyActUI(0, { showCopy: true });
+}
+
+/* ==========================================================================
+   3. Exhibition-Grade Playable Art Lab (#playground)
    ========================================================================== */
 let destroyLabToy = null;
 let activeLabWorkId = SITE_CONFIG.works[0].id;
@@ -165,7 +407,7 @@ function initLivePlayground() {
 }
 
 /* ==========================================================================
-   3. Warm Cream Editorial Lightbox Modal (#F6F3EC)
+   4. Warm Cream Editorial Lightbox Modal (#F6F3EC)
    ========================================================================== */
 const creamModal = document.getElementById("cream-modal");
 const modalKicker = document.getElementById("modal-kicker");
@@ -297,7 +539,7 @@ function bindModalJumpers() {
 }
 
 /* ==========================================================================
-   4. Visual Works Gallery, Scroll Reveal & Contacts
+   5. Visual Works Gallery, Scroll Reveal & Contacts
    ========================================================================== */
 let revealEls = [];
 
@@ -352,7 +594,7 @@ function initPageContent() {
 
   document.getElementById("open-faq-btn")?.addEventListener("click", openFaqModal);
   document.getElementById("open-about-btn")?.addEventListener("click", openAboutModal);
-  document.getElementById("nav-about-btn")?.addEventListener("click", openAboutModal);
+  document.getElementById("hero-about-btn")?.addEventListener("click", openAboutModal);
 
   revealEls = Array.from(document.querySelectorAll(".reveal-up"));
   const revealObserver = new IntersectionObserver(
@@ -421,5 +663,6 @@ function initPageContent() {
   onScroll();
 }
 
+initRealVideoTheater();
 initLivePlayground();
 initPageContent();

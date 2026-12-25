@@ -1,9 +1,8 @@
 /**
- * NANA V11 · 1-Screen Full-Bleed WebGL 3D Sculpture Centerpiece
- * Backs the interactive 2D rigid-body physics toy playground with:
- * - Bold 2.5D Z-depth volumetric parallax
- * - Real-time 3D normal-map cursor rim-lighting (with filmic highlight roll-off)
- * - 1-click liquid-glass pose cycling across NANA's 3 locked 3D art-toy scenes
+ * NANA V12 · Exact-Box 9:16 WebGL Depth Parallax + Physical Water Refraction Layer
+ * Mounted inside `.character-stage` (100% identical bounding box as the 4 real MP4 videos)
+ * so handoffs between live interactive 2.5D resting states and Seedance 2.6 character videos
+ * have ZERO pixel jump!
  */
 
 const VERT_SRC = `
@@ -20,137 +19,95 @@ precision highp float;
 
 varying vec2 vUv;
 
-uniform sampler2D uColorA;
-uniform sampler2D uDepthA;
-uniform sampler2D uColorB;
-uniform sampler2D uDepthB;
-
-uniform vec4 uRectA;
-uniform vec4 uRectB;
-uniform float uSceneA;
-uniform float uSceneB;
-
+uniform sampler2D uColor;
+uniform sampler2D uDepth;
+uniform float uSceneId;
 uniform float uTime;
-uniform float uAspect;
 uniform vec2 uCam;
 uniform vec2 uLightUv;
 uniform float uParallaxAmt;
-uniform float uTrans;
+uniform float uRippleOn;
+uniform vec4 uRipples[12];
 
-const vec3 STUDIO_BG_TOP = vec3(0.032, 0.052, 0.122);
-const vec3 STUDIO_BG_BOT = vec3(0.014, 0.025, 0.062);
+void computeWaterField(vec2 uv, out vec2 refractOff, out float specGlow) {
+  refractOff = vec2(0.0);
+  specGlow = 0.0;
+  if (uRippleOn < 0.5) return;
 
-vec3 studioBackdrop(vec2 uv) {
-  float d = length((uv - vec2(0.5, 0.36)) * vec2(uAspect * 0.54, 1.0));
-  vec3 base = mix(STUDIO_BG_TOP, STUDIO_BG_BOT, smoothstep(0.0, 0.96, d));
-  float dCur = length((uv - uLightUv) * vec2(uAspect, 1.0));
-  base += vec3(0.09, 0.065, 0.13) * exp(-dCur * dCur * 5.0);
-  return base;
+  for (int i = 0; i < 12; i++) {
+    vec4 rp = uRipples[i];
+    if (rp.w <= 0.001) continue;
+    vec2 delta = (uv - rp.xy) * vec2(0.5625, 1.0);
+    float dist = length(delta);
+    float radius = rp.z * 0.34;
+    float band = dist - radius;
+    float env = exp(-band * band * 520.0) * exp(-rp.z * 1.45) * rp.w;
+    if (env > 0.001) {
+      vec2 dir = delta / max(dist, 0.0008);
+      float wave = cos(band * 62.0) * env;
+      refractOff += dir * wave * 0.013;
+      specGlow += pow(max(0.0, sin(band * 62.0 + 0.6)), 3.0) * env;
+    }
+  }
 }
 
-vec3 sceneLivingLights(vec2 suv, float sceneId, float t) {
-  vec3 addLight = vec3(0.0);
-  if (sceneId < 0.5) {
-    vec2 orbPos = vec2(0.84, 0.36);
-    float dOrb = length((suv - orbPos) * vec2(0.5625, 1.0));
-    float pulse = 0.75 + 0.25 * sin(t * 2.2);
-    addLight += vec3(1.0, 0.85, 0.56) * exp(-dOrb * dOrb * 88.0) * 0.18 * pulse;
-  } else if (sceneId < 1.5) {
-    vec2 starPos = vec2(0.72, 0.27);
-    float dStar = length((suv - starPos) * vec2(0.5625, 1.0));
-    float twinkle = 0.70 + 0.30 * sin(t * 3.4);
-    addLight += vec3(1.0, 0.88, 0.54) * exp(-dStar * dStar * 124.0) * 0.24 * twinkle;
+vec3 sceneLivingLights(vec2 uv, float sid, float t) {
+  vec3 add = vec3(0.0);
+  if (sid < 0.5) {
+    float d = length((uv - vec2(0.84, 0.36)) * vec2(0.5625, 1.0));
+    add += vec3(1.0, 0.85, 0.56) * exp(-d * d * 90.0) * 0.16 * (0.75 + 0.25 * sin(t * 2.2));
+  } else if (sid < 1.5) {
+    float d = length((uv - vec2(0.72, 0.27)) * vec2(0.5625, 1.0));
+    add += vec3(1.0, 0.88, 0.54) * exp(-d * d * 124.0) * 0.22 * (0.72 + 0.28 * sin(t * 3.4));
   } else {
-    vec2 winPos = vec2(0.71, 0.41);
-    float dWin = length((suv - winPos) * vec2(0.5625, 1.0));
-    addLight += vec3(1.0, 0.78, 0.46) * exp(-dWin * dWin * 76.0) * 0.18 * (0.78 + 0.22 * sin(t * 2.6));
+    float d = length((uv - vec2(0.71, 0.41)) * vec2(0.5625, 1.0));
+    add += vec3(1.0, 0.78, 0.46) * exp(-d * d * 76.0) * 0.18 * (0.78 + 0.22 * sin(t * 2.6));
   }
-  return addLight;
-}
-
-vec4 sampleScene(
-  sampler2D cTex,
-  sampler2D dTex,
-  vec4 rect,
-  float sceneId,
-  vec2 canvasUv,
-  vec2 cam,
-  vec2 distortUv,
-  float depthPush
-) {
-  vec2 localUv = (canvasUv - rect.xy) / rect.zw;
-  vec2 centered = localUv - vec2(0.5);
-  vec2 uv = localUv + distortUv + centered * depthPush;
-
-  float featherX = uAspect > 1.0 ? 0.15 : 0.065;
-  float maskX = smoothstep(0.0, featherX, uv.x) * smoothstep(1.0, 1.0 - featherX, uv.x);
-  float maskY = smoothstep(0.0, 0.018, uv.y) * smoothstep(1.0, 0.93, uv.y);
-  float edgeMask = maskX * maskY;
-  if (edgeMask <= 0.001) return vec4(0.0);
-
-  vec2 clampedUv = clamp(uv, 0.002, 0.998);
-  float d0 = texture2D(dTex, clampedUv).r;
-  vec2 step1 = clamp(clampedUv - cam * (d0 - 0.50) * uParallaxAmt, 0.002, 0.998);
-  float d1 = texture2D(dTex, step1).r;
-  float depth = mix(d0, d1, 0.62);
-  vec2 breathUv = clamp(clampedUv - cam * (depth - 0.50) * uParallaxAmt, 0.002, 0.998);
-
-  vec3 col = texture2D(cTex, breathUv).rgb;
-
-  // Real-time 3D surface-normal cursor lighting with filmic highlight roll-off
-  float subjectMask = smoothstep(0.06, 0.28, depth);
-  if (subjectMask > 0.01) {
-    vec2 eps = vec2(0.005, 0.005 * 0.5625);
-    float dL = texture2D(dTex, clamp(breathUv - vec2(eps.x, 0.0), 0.002, 0.998)).r;
-    float dR = texture2D(dTex, clamp(breathUv + vec2(eps.x, 0.0), 0.002, 0.998)).r;
-    float dU = texture2D(dTex, clamp(breathUv - vec2(0.0, eps.y), 0.002, 0.998)).r;
-    float dD = texture2D(dTex, clamp(breathUv + vec2(0.0, eps.y), 0.002, 0.998)).r;
-    vec3 N = normalize(vec3((dL - dR) * 4.0, (dU - dD) * 4.0, 0.35));
-
-    vec3 lightPos = vec3(uLightUv.x, uLightUv.y, 0.58);
-    vec3 fragPos = vec3(canvasUv.x, canvasUv.y, depth * 0.42);
-    vec3 L = normalize(lightPos - fragPos);
-    vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
-
-    float distL = length((canvasUv - uLightUv) * vec2(uAspect, 1.0));
-    float atten = exp(-distL * distL * 4.4);
-    float ndl = max(dot(N, L), 0.0);
-    float spec = pow(max(dot(N, H), 0.0), 16.0);
-
-    vec3 rimTint = mix(vec3(0.98, 0.74, 0.84), vec3(1.0, 0.89, 0.65), 0.45);
-    vec3 lightAdd = (col * ndl * 0.22 + rimTint * spec * 0.20) * atten * subjectMask;
-    col += (vec3(1.0) - col) * lightAdd;
-  }
-
-  col += (vec3(1.0) - col) * sceneLivingLights(breathUv, sceneId, uTime);
-  return vec4(col, edgeMask);
+  return add;
 }
 
 void main() {
-  vec3 bg = studioBackdrop(vUv);
+  vec2 waterOff;
+  float waterSpec;
+  computeWaterField(vUv, waterOff, waterSpec);
 
-  float t = clamp(uTrans, 0.0, 1.0);
-  float ease = t * t * (3.0 - 2.0 * t);
-  float bell = sin(ease * 3.14159265);
+  vec2 uv0 = clamp(vUv + waterOff, 0.002, 0.998);
+  float d0 = texture2D(uDepth, uv0).r;
+  vec2 step1 = clamp(uv0 - uCam * (d0 - 0.50) * uParallaxAmt, 0.002, 0.998);
+  float d1 = texture2D(uDepth, step1).r;
+  float depth = mix(d0, d1, 0.6);
+  vec2 uv = clamp(uv0 - uCam * (depth - 0.50) * uParallaxAmt, 0.002, 0.998);
 
-  vec2 deltaC = (vUv - vec2(0.5, 0.44)) * vec2(uAspect, 1.0);
-  float distC = length(deltaC);
-  vec2 radialDir = deltaC / max(distC, 0.001);
-  float waveFront = exp(-pow((distC - ease * 1.15) * 4.8, 2.0)) * bell;
-  vec2 morphSwirl = radialDir * waveFront * 0.028;
+  vec2 chromOff = normalize(waterOff + vec2(0.0001)) * length(waterOff) * 0.28;
+  float r = texture2D(uColor, clamp(uv + chromOff, 0.002, 0.998)).r;
+  float g = texture2D(uColor, uv).g;
+  float b = texture2D(uColor, clamp(uv - chromOff, 0.002, 0.998)).b;
+  vec3 col = vec3(r, g, b);
 
-  vec4 sampA = sampleScene(uColorA, uDepthA, uRectA, uSceneA, vUv, uCam, morphSwirl * ease, -ease * 0.06);
-  vec3 colA = mix(bg, sampA.rgb, sampA.a);
-  vec3 finalCol = colA;
+  // Subtle 3D normal-map rim lighting tracking pointer with filmic roll-off
+  float subj = smoothstep(0.08, 0.30, depth);
+  if (subj > 0.01) {
+    vec2 eps = vec2(0.005, 0.005 * 0.5625);
+    float dL = texture2D(uDepth, clamp(uv - vec2(eps.x, 0.0), 0.002, 0.998)).r;
+    float dR = texture2D(uDepth, clamp(uv + vec2(eps.x, 0.0), 0.002, 0.998)).r;
+    float dU = texture2D(uDepth, clamp(uv - vec2(0.0, eps.y), 0.002, 0.998)).r;
+    float dD = texture2D(uDepth, clamp(uv + vec2(0.0, eps.y), 0.002, 0.998)).r;
+    vec3 N = normalize(vec3((dL - dR) * 3.8, (dU - dD) * 3.8, 0.36));
 
-  if (t > 0.001) {
-    vec4 sampB = sampleScene(uColorB, uDepthB, uRectB, uSceneB, vUv, uCam, -morphSwirl * (1.0 - ease), (1.0 - ease) * 0.06);
-    vec3 colB = mix(bg, sampB.rgb, sampB.a);
-    finalCol = mix(colA, colB, ease);
-    finalCol += (vec3(1.0) - finalCol) * vec3(0.94, 0.72, 0.80) * waveFront * 0.16;
+    vec3 L = normalize(vec3(uLightUv.x, uLightUv.y, 0.56) - vec3(uv.x, uv.y, depth * 0.42));
+    vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+    float distL = length((uv - uLightUv) * vec2(0.5625, 1.0));
+    float atten = exp(-distL * distL * 4.5);
+    float ndl = max(dot(N, L), 0.0);
+    float spec = pow(max(dot(N, H), 0.0), 16.0);
+    vec3 tint = mix(vec3(0.98, 0.74, 0.84), vec3(1.0, 0.89, 0.65), 0.45);
+    col += (vec3(1.0) - col) * (col * ndl * 0.20 + tint * spec * 0.18) * atten * subj;
   }
 
-  gl_FragColor = vec4(clamp(finalCol, 0.0, 1.0), 1.0);
+  col += (vec3(1.0) - col) * sceneLivingLights(uv, uSceneId, uTime);
+  col += (vec3(1.0) - col) * mix(vec3(0.92, 0.68, 0.77), vec3(0.86, 0.91, 1.0), 0.45) * waterSpec * 0.28;
+
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `;
 
@@ -221,26 +178,18 @@ export function initWebGLCinemaStage(canvas, scenes) {
   gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
   const U = {
-    uColorA: gl.getUniformLocation(prog, "uColorA"),
-    uDepthA: gl.getUniformLocation(prog, "uDepthA"),
-    uColorB: gl.getUniformLocation(prog, "uColorB"),
-    uDepthB: gl.getUniformLocation(prog, "uDepthB"),
-    uRectA: gl.getUniformLocation(prog, "uRectA"),
-    uRectB: gl.getUniformLocation(prog, "uRectB"),
-    uSceneA: gl.getUniformLocation(prog, "uSceneA"),
-    uSceneB: gl.getUniformLocation(prog, "uSceneB"),
+    uColor: gl.getUniformLocation(prog, "uColor"),
+    uDepth: gl.getUniformLocation(prog, "uDepth"),
+    uSceneId: gl.getUniformLocation(prog, "uSceneId"),
     uTime: gl.getUniformLocation(prog, "uTime"),
-    uAspect: gl.getUniformLocation(prog, "uAspect"),
     uCam: gl.getUniformLocation(prog, "uCam"),
     uLightUv: gl.getUniformLocation(prog, "uLightUv"),
     uParallaxAmt: gl.getUniformLocation(prog, "uParallaxAmt"),
-    uTrans: gl.getUniformLocation(prog, "uTrans"),
+    uRippleOn: gl.getUniformLocation(prog, "uRippleOn"),
+    uRipples: gl.getUniformLocation(prog, "uRipples[0]"),
   };
-
-  gl.uniform1i(U.uColorA, 0);
-  gl.uniform1i(U.uDepthA, 1);
-  gl.uniform1i(U.uColorB, 2);
-  gl.uniform1i(U.uDepthB, 3);
+  gl.uniform1i(U.uColor, 0);
+  gl.uniform1i(U.uDepth, 1);
 
   const fallbackColor = createPlaceholderTexture(gl, 7, 12, 27);
   const fallbackDepth = createPlaceholderTexture(gl, 128, 128, 128);
@@ -259,37 +208,19 @@ export function initWebGLCinemaStage(canvas, scenes) {
       .catch(() => {});
   });
 
-  let width = 1;
-  let height = 1;
-  const IMG_ASPECT = 9 / 16;
-
-  function computeRect(sceneIdx) {
-    const isDesktop = window.innerWidth >= 860;
-    const padTop = isDesktop ? 50 : 54;
-    const padBot = isDesktop ? 76 : 92;
-    const availH = Math.max(220, height - padTop - padBot);
-    let drawH = availH;
-    let drawW = drawH * IMG_ASPECT;
-    if (drawW > width * (isDesktop ? 0.48 : 0.96)) {
-      drawW = width * (isDesktop ? 0.48 : 0.96);
-      drawH = drawW / IMG_ASPECT;
-    }
-    const xMin = (width - drawW) * 0.5 / width;
-    const yMin = (padTop + (availH - drawH) * 0.42) / height;
-    return [xMin, yMin, drawW / width, drawH / height];
-  }
-
   function resize() {
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = Math.max(1, rect.width);
-    height = Math.max(1, rect.height);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
   resize();
   window.addEventListener("resize", resize);
+
+  let activeScene = 0;
+  let paused = false;
+  let rippleEnabled = true;
 
   let ptrTargetX = 0;
   let ptrTargetY = 0;
@@ -301,22 +232,40 @@ export function initWebGLCinemaStage(canvas, scenes) {
   let lightY = 0.36;
   let hasPointer = false;
 
-  let sceneA = 0;
-  let sceneB = 0;
-  let transStart = 0;
-  let isMorphing = false;
+  const MAX_RIPPLES = 12;
+  const ripples = [];
+  let lastRippleMs = 0;
+  const rippleUniformArray = new Float32Array(MAX_RIPPLES * 4);
+
+  function addRippleAtClient(cx, cy, strength = 0.9) {
+    if (!rippleEnabled || paused) return;
+    const rect = canvas.getBoundingClientRect();
+    if (cx < rect.left || cx > rect.right || cy < rect.top || cy > rect.bottom) return;
+    const ux = (cx - rect.left) / Math.max(1, rect.width);
+    const uy = (cy - rect.top) / Math.max(1, rect.height);
+    ripples.push({ x: ux, y: uy, birth: performance.now() * 0.001, strength });
+    if (ripples.length > MAX_RIPPLES) ripples.shift();
+  }
 
   window.addEventListener(
     "pointermove",
     (e) => {
-      if (window.scrollY > window.innerHeight) return;
-      hasPointer = true;
-      const ux = e.clientX / Math.max(1, window.innerWidth);
-      const uy = e.clientY / Math.max(1, window.innerHeight);
-      ptrTargetX = Math.max(-1, Math.min(1, (ux - 0.5) * 2));
-      ptrTargetY = Math.max(-1, Math.min(1, (uy - 0.5) * 2));
-      lightTargetX = ux;
-      lightTargetY = uy;
+      if (paused || window.scrollY > window.innerHeight) return;
+      const rect = canvas.getBoundingClientRect();
+      if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+        hasPointer = true;
+        const ux = (e.clientX - rect.left) / Math.max(1, rect.width);
+        const uy = (e.clientY - rect.top) / Math.max(1, rect.height);
+        ptrTargetX = (ux - 0.5) * 2;
+        ptrTargetY = (uy - 0.5) * 2;
+        lightTargetX = ux;
+        lightTargetY = uy;
+        const now = performance.now();
+        if (now - lastRippleMs > 60) {
+          lastRippleMs = now;
+          addRippleAtClient(e.clientX, e.clientY, 0.72);
+        }
+      }
     },
     { passive: true }
   );
@@ -325,56 +274,47 @@ export function initWebGLCinemaStage(canvas, scenes) {
 
   function render(nowMs) {
     requestAnimationFrame(render);
-    if (document.hidden || window.scrollY > window.innerHeight * 1.15) return;
+    if (document.hidden || paused || window.scrollY > window.innerHeight * 1.1) return;
 
     const now = nowMs * 0.001;
     const elapsed = now - startTime;
-
     ptrX += (ptrTargetX - ptrX) * 0.08;
     ptrY += (ptrTargetY - ptrY) * 0.08;
 
-    const idleLX = 0.5 + Math.sin(elapsed * 0.72) * 0.25;
-    const idleLY = 0.36 + Math.cos(elapsed * 0.52) * 0.14;
+    const idleLX = 0.5 + Math.sin(elapsed * 0.7) * 0.25;
+    const idleLY = 0.36 + Math.cos(elapsed * 0.5) * 0.14;
     lightX += ((hasPointer ? lightTargetX : idleLX) - lightX) * 0.08;
     lightY += ((hasPointer ? lightTargetY : idleLY) - lightY) * 0.08;
 
     const isDesktop = window.innerWidth >= 860;
-    const camX = Math.sin(elapsed * 0.55) * 0.38 + ptrX * (isDesktop ? 0.92 : 0.48);
-    const camY = Math.cos(elapsed * 0.42) * 0.26 + ptrY * (isDesktop ? 0.68 : 0.36);
+    const camX = Math.sin(elapsed * 0.55) * 0.28 + ptrX * (isDesktop ? 0.65 : 0.32);
+    const camY = Math.cos(elapsed * 0.42) * 0.20 + ptrY * (isDesktop ? 0.48 : 0.24);
 
-    let trans = 0;
-    if (isMorphing) {
-      trans = Math.min(1, (now - transStart) / 0.85);
-      if (trans >= 1) {
-        sceneA = sceneB;
-        trans = 0;
-        isMorphing = false;
-      }
+    rippleUniformArray.fill(0);
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      if (now - ripples[i].birth > 2.5) ripples.splice(i, 1);
+    }
+    for (let i = 0; i < ripples.length && i < MAX_RIPPLES; i++) {
+      const rp = ripples[i];
+      rippleUniformArray[i * 4 + 0] = rp.x;
+      rippleUniformArray[i * 4 + 1] = rp.y;
+      rippleUniformArray[i * 4 + 2] = now - rp.birth;
+      rippleUniformArray[i * 4 + 3] = rp.strength;
     }
 
-    const setA = texSet[sceneA] || texSet[0];
-    const setB = texSet[sceneB] || texSet[0];
+    const set = texSet[activeScene] || texSet[0];
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, setA.color);
+    gl.bindTexture(gl.TEXTURE_2D, set.color);
     gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, setA.depth);
-    gl.activeTexture(gl.TEXTURE2);
-    gl.bindTexture(gl.TEXTURE_2D, setB.color);
-    gl.activeTexture(gl.TEXTURE3);
-    gl.bindTexture(gl.TEXTURE_2D, setB.depth);
+    gl.bindTexture(gl.TEXTURE_2D, set.depth);
 
-    const rectA = computeRect(sceneA);
-    const rectB = computeRect(sceneB);
-    gl.uniform4f(U.uRectA, rectA[0], rectA[1], rectA[2], rectA[3]);
-    gl.uniform4f(U.uRectB, rectB[0], rectB[1], rectB[2], rectB[3]);
-    gl.uniform1f(U.uSceneA, sceneA);
-    gl.uniform1f(U.uSceneB, sceneB);
+    gl.uniform1f(U.uSceneId, activeScene);
     gl.uniform1f(U.uTime, elapsed);
-    gl.uniform1f(U.uAspect, width / height);
     gl.uniform2f(U.uCam, camX, camY);
     gl.uniform2f(U.uLightUv, lightX, lightY);
-    gl.uniform1f(U.uParallaxAmt, isDesktop ? 0.036 : 0.024);
-    gl.uniform1f(U.uTrans, trans);
+    gl.uniform1f(U.uParallaxAmt, isDesktop ? 0.022 : 0.015);
+    gl.uniform1f(U.uRippleOn, rippleEnabled ? 1.0 : 0.0);
+    gl.uniform4fv(U.uRipples, rippleUniformArray);
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
@@ -382,14 +322,18 @@ export function initWebGLCinemaStage(canvas, scenes) {
   requestAnimationFrame(render);
 
   return {
-    cyclePose() {
-      const next = (sceneB + 1) % scenes.length;
-      if (isMorphing) sceneA = sceneB;
-      sceneB = next;
-      transStart = performance.now() * 0.001;
-      isMorphing = true;
-      return next;
+    setScene(idx) {
+      activeScene = Math.max(0, Math.min(scenes.length - 1, idx));
+      ptrX = ptrTargetX = 0;
+      ptrY = ptrTargetY = 0;
     },
-    getPoseIndex: () => sceneB,
+    setPaused(flag) {
+      paused = Boolean(flag);
+      canvas.classList.toggle("is-video-active", paused);
+    },
+    setRippleEnabled(on) {
+      rippleEnabled = Boolean(on);
+      if (!rippleEnabled) ripples.length = 0;
+    },
   };
 }
