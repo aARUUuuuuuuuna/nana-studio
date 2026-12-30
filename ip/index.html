@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070c1b" />
+  <title>NANA IP Bible — 角色母版设定与自媒体视觉套件</title>
+  <style>
+    :root {
+      --navy: #070c1b;
+      --navy-card: #0c1328;
+      --navy-elev: #111a36;
+      --ink: #f4f1f5;
+      --mid: #a7abc0;
+      --dim: #737891;
+      --line: rgba(255, 255, 255, 0.1);
+      --sakura: #e8a8bc;
+      --gold: #ebc98a;
+      --chrome: #d8dee9;
+      --crimson: #2b0812;
+      --serif: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      --sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", -apple-system, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--navy); color: var(--ink); font-family: var(--sans); }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 75% 8%, rgba(232, 168, 188, 0.08), transparent 36%),
+                  radial-gradient(circle at 18% 45%, rgba(235, 201, 138, 0.05), transparent 42%),
+                  var(--navy);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px clamp(18px, 4vw, 48px);
+      background: rgba(7, 12, 27, 0.84);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-family: var(--serif);
+      letter-spacing: 0.22em;
+      font-size: 0.95rem;
+    }
+
+    .branch-pill {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      color: var(--sakura);
+      background: rgba(232, 168, 188, 0.12);
+      border: 1px solid rgba(232, 168, 188, 0.34);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.82rem;
+      color: var(--mid);
+      overflow-x: auto;
+    }
+
+    .nav a:hover { color: var(--sakura); }
+
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 40px clamp(18px, 4vw, 48px) 96px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: end;
+      padding: 20px 0 44px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+
+    .kicker {
+      margin: 0 0 10px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      color: var(--sakura);
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(1.9rem, 4.2vw, 3rem);
+      line-height: 1.24;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--mid);
+      font-size: 0.94rem;
+      max-width: 56ch;
+    }
+
+    .dna-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .dna-pills span {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.76rem;
+      color: var(--chrome);
+    }
+
+    .masters-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .master-thumb {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--navy-card);
+      aspect-ratio: 9 / 16;
+      cursor: zoom-in;
+    }
+
+    .master-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .master-thumb:hover img { transform: scale(1.04); }
+    .master-thumb span {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(7, 12, 27, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    section {
+      margin-top: 64px;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .sec-head h2 {
+      margin: 4px 0 0;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+    }
+
+    .sec-note {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--mid);
+    }
+
+    .sheet-grid {
+      display: grid;
+      gap: 22px;
+    }
+
+    .sheet-card {
+      background: var(--navy-card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .sheet-media {
+      position: relative;
+      background: #050814;
+      cursor: zoom-in;
+    }
+
+    .sheet-media img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .view-guides {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .view-guides span {
+      display: inline-block;
+      margin: 0 auto;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--chrome);
+      background: rgba(7, 12, 27, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .sheet-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 16px 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .sheet-meta h3 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 1.04rem;
+    }
+
+    .sheet-meta p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: var(--mid);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 168, 188, 0.45);
+      background: rgba(232, 168, 188, 0.12);
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: rgba(232, 168, 188, 0.24); }
+    .btn-ghost {
+      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--mid);
+    }
+    .btn-ghost:hover { color: var(--ink); background: rgba(255, 255, 255, 0.09); }
+
+    /* Palette Grid */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .swatch {
+      background: var(--navy-card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+      color: inherit;
+      font-family: inherit;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .swatch:hover { transform: translateY(-2px); border-color: rgba(232, 168, 188, 0.5); }
+    .swatch-color { height: 76px; border-bottom: 1px solid var(--line); }
+    .swatch-info { padding: 12px 14px; }
+    .swatch-hex { font-family: var(--mono); font-size: 0.84rem; color: var(--ink); }
+    .swatch-name { font-size: 0.8rem; color: var(--sakura); margin-top: 2px; }
+    .swatch-use { font-size: 0.72rem; color: var(--dim); margin-top: 4px; }
+
+    /* Social Kit Simulator Grid */
+    .kit-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+    }
+
+    .kit-card {
+      background: var(--navy-card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .col-5 { grid-column: span 5; }
+    .col-7 { grid-column: span 7; }
+    .col-6 { grid-column: span 6; }
+
+    @media (max-width: 920px) {
+      .col-5, .col-7, .col-6 { grid-column: span 12; }
+    }
+
+    .avatar-lab {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .avatar-square {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      aspect-ratio: 1 / 1;
+      cursor: zoom-in;
+    }
+
+    .avatar-square img { width: 100%; height: 100%; object-fit: cover; }
+
+    .avatar-circles {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .circle-preview {
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(232, 168, 188, 0.55);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .circle-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .circle-lg { width: 104px; height: 104px; }
+    .circle-sm { width: 48px; height: 48px; border-width: 1px; }
+    .micro-label { font-family: var(--mono); font-size: 0.66rem; color: var(--dim); text-align: center; }
+
+    .banner-stage {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      aspect-ratio: 16 / 9;
+      cursor: zoom-in;
+    }
+
+    .banner-stage img { width: 100%; height: 100%; object-fit: cover; }
+
+    .banner-mockup {
+      position: absolute;
+      inset: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: linear-gradient(90deg, rgba(7, 12, 27, 0.72) 0%, rgba(7, 12, 27, 0.25) 48%, transparent 72%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .banner-stage.show-mock .banner-mockup { opacity: 1; }
+    .banner-mockup .m-handle { font-family: var(--serif); font-size: 1.05rem; margin: 0; }
+    .banner-mockup .m-sub { font-size: 0.72rem; color: var(--mid); margin: 4px 0 0; }
+
+    .vertical-stage {
+      position: relative;
+      width: min(100%, 300px);
+      margin: 0 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      cursor: zoom-in;
+    }
+
+    .vertical-stage.ratio-916 { aspect-ratio: 9 / 16; }
+    .vertical-stage.ratio-34 { aspect-ratio: 3 / 4; }
+    .vertical-stage img { width: 100%; height: 100%; object-fit: cover; }
+
+    .safe-guide {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .vertical-stage.show-mock .safe-guide { opacity: 1; }
+
+    .host-title-mock {
+      position: absolute;
+      top: 7%;
+      left: 10%;
+      right: 10%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px dashed rgba(235, 201, 138, 0.7);
+      background: rgba(7, 12, 27, 0.52);
+      text-align: center;
+      font-family: var(--serif);
+      font-size: 0.84rem;
+      color: var(--gold);
+    }
+
+    .rp-top-zone {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 27%;
+      border-bottom: 1px dashed rgba(235, 201, 138, 0.65);
+      background: linear-gradient(180deg, rgba(18, 4, 10, 0.55), transparent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      color: #f8e3ba;
+    }
+
+    .rp-bottom-zone {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 23%;
+      border-top: 1px dashed rgba(235, 201, 138, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rp-open-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(235, 201, 138, 0.9);
+      color: #2b0812;
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .kit-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .kit-foot h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1rem; }
+    .kit-foot p { margin: 3px 0 0; font-size: 0.78rem; color: var(--mid); }
+
+    /* Prompts Grid */
+    .prompt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .prompt-card {
+      background: var(--navy-card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prompt-card h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 0.98rem; color: var(--sakura); }
+    .prompt-card pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(4, 7, 18, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      line-height: 1.58;
+      color: var(--chrome);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    /* Lightbox & Toast */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(4, 7, 18, 0.92);
+      backdrop-filter: blur(16px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.is-open { display: flex; }
+    .lightbox img { max-width: 94vw; max-height: 90vh; border-radius: 14px; border: 1px solid var(--line); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 90;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: rgba(17, 26, 54, 0.94);
+      border: 1px solid rgba(232, 168, 188, 0.55);
+      color: var(--ink);
+      font-size: 0.8rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>NANA IP STUDIO</span>
+      <span class="branch-pill">git: feat/nana-ip</span>
+    </div>
+    <nav class="nav">
+      <a href="#turnaround">三视图设定</a>
+      <a href="#palette">官方色卡</a>
+      <a href="#social-kit">自媒体套件</a>
+      <a href="#prompts">锁脸提示词</a>
+      <a href="../index.html">← 返回官网主站</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" style="margin-top:0">
+      <div>
+        <p class="kicker">NANA CHARACTER IP BIBLE · V1.0</p>
+        <h1>把 NANA 沉淀成可复用的<br>独立潮玩与自媒体 IP 资产。</h1>
+        <p class="lead">本分支与正式官网 <code>main</code> 完全隔离，集中归档 NANA 3D 人物母版三视图、双子小黑猫与真丝刺绣微距规范、抖音/小红书视觉套件、微信静态红包封面原图，以及跨平台锁脸生图提示词库。</p>
+        <div class="dna-pills">
+          <span>黑根渐变樱花粉长卷发</span>
+          <span>左耳双银色耳蜗钉</span>
+          <span>黑真丝暗纹提花蒙古袍</span>
+          <span>樱花粉 3D 刺绣宽尖腰封</span>
+          <span>双罗小黑比例 3D 小黑猫</span>
+          <span>1:3.5 潮玩头身比</span>
+        </div>
+      </div>
+      <div class="masters-strip">
+        <figure class="master-thumb" data-zoom="./assets/masters/master-01-orb.jpg">
+          <img src="./assets/masters/master-01-orb.jpg" alt="锁定母版 01" />
+          <span>MASTER 01</span>
+        </figure>
+        <figure class="master-thumb" data-zoom="./assets/masters/master-02-kittens.jpg">
+          <img src="./assets/masters/master-02-kittens.jpg" alt="锁定母版 02" />
+          <span>MASTER 02</span>
+        </figure>
+        <figure class="master-thumb" data-zoom="./assets/masters/master-03-fullbody.jpg">
+          <img src="./assets/masters/master-03-fullbody.jpg" alt="锁定母版 03" />
+          <span>MASTER 03</span>
+        </figure>
+      </div>
+    </section>
+
+    <section id="turnaround">
+      <div class="sec-head">
+        <div>
+          <p class="kicker">01 — CHARACTER TURNAROUND & MATERIAL SPEC</p>
+          <h2>角色母版三视图与细节设定表</h2>
+        </div>
+        <p class="sec-note">点击任意图片可全屏放大检查刺绣针脚、耳蜗钉、发丝与比例细节</p>
+      </div>
+      <div class="sheet-grid">
+        <article class="sheet-card">
+          <div class="sheet-media" data-zoom="./assets/turnaround/nana-turnaround-3view.jpg">
+            <img src="./assets/turnaround/nana-turnaround-3view.jpg" alt="NANA 角色标准正侧背三视图" />
+            <div class="view-guides">
+              <span>FRONT · 正视图</span>
+              <span>LEFT SIDE · 左侧视图</span>
+              <span>BACK · 背视图</span>
+            </div>
+          </div>
+          <div class="sheet-meta">
+            <div>
+              <h3>标准正 / 侧 / 背全身上色三视图</h3>
+              <p>供后续换装生图、表情包批量延展、3D 建模/手办打样作为唯一体型与服化道准绳。</p>
+            </div>
+            <a class="btn" href="./assets/turnaround/nana-turnaround-3view.jpg" download="NANA-turnaround-3view.png">↓ 下载原图</a>
+          </div>
+        </article>
+
+        <article class="sheet-card">
+          <div class="sheet-media" data-zoom="./assets/turnaround/nana-details-and-kittens.jpg">
+            <img src="./assets/turnaround/nana-details-and-kittens.jpg" alt="NANA 头部特写、双黑猫与面料刺绣细节" />
+          </div>
+          <div class="sheet-meta">
+            <div>
+              <h3>左耳双耳蜗钉五官特写 · 双子小黑猫 · 真丝提花与刺绣微距卡</h3>
+              <p>明确两只罗小黑比例小黑猫的动静性格差异，以及「暗纹真丝织物」与「立体彩绣」的真实材质边界。</p>
+            </div>
+            <a class="btn" href="./assets/turnaround/nana-details-and-kittens.jpg" download="NANA-details-and-kittens.png">↓ 下载原图</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="palette">
+      <div class="sec-head">
+        <div>
+          <p class="kicker">02 — OFFICIAL COLOR SYSTEM</p>
+          <h2>官方 IP 标准色卡（点击复制色值）</h2>
+        </div>
+      </div>
+      <div class="palette-grid">
+        <button class="swatch" data-copy="#070C1B"><div class="swatch-color" style="background:#070C1B"></div><div class="swatch-info"><div class="swatch-hex">#070C1B</div><div class="swatch-name">午夜深海蓝</div><div class="swatch-use">主舞台 / 暗房 / 抠像底色</div></div></button>
+        <button class="swatch" data-copy="#14161D"><div class="swatch-color" style="background:#14161D"></div><div class="swatch-info"><div class="swatch-hex">#14161D</div><div class="swatch-name">墨羽真丝黑</div><div class="swatch-use">蒙古袍主体提花暗纹底色</div></div></button>
+        <button class="swatch" data-copy="#E8A8BC"><div class="swatch-color" style="background:#E8A8BC"></div><div class="swatch-info"><div class="swatch-hex">#E8A8BC</div><div class="swatch-name">樱雾发丝粉</div><div class="swatch-use">卷发 / 滚边 / 腰封与袖口</div></div></button>
+        <button class="swatch" data-copy="#EBC98A"><div class="swatch-color" style="background:#EBC98A"></div><div class="swatch-info"><div class="swatch-hex">#EBC98A</div><div class="swatch-name">暖烛星尘金</div><div class="swatch-use">水晶球 / 星星 / 黑猫瞳色</div></div></button>
+        <button class="swatch" data-copy="#D8DEE9"><div class="swatch-color" style="background:#D8DEE9"></div><div class="swatch-info"><div class="swatch-hex">#D8DEE9</div><div class="swatch-name">液态铬银</div><div class="swatch-use">NANA 字标 / 盘扣 / 耳蜗钉</div></div></button>
+        <button class="swatch" data-copy="#2B0812"><div class="swatch-color" style="background:#2B0812"></div><div class="swatch-info"><div class="swatch-hex">#2B0812</div><div class="swatch-name">丝绒暗酒红</div><div class="swatch-use">微信红包封面节庆专属底色</div></div></button>
+      </div>
+    </section>
+
+    <section id="social-kit">
+      <div class="sec-head">
+        <div>
+          <p class="kicker">03 — SOCIAL MEDIA IP KIT SIMULATOR</p>
+          <h2>自媒体视觉套件与真机安全区模拟</h2>
+        </div>
+        <p class="sec-note">支持切换安全区参考线，所见即所得验证抖音 / 小红书 / 微信实景效果</p>
+      </div>
+      <div class="kit-grid">
+        <article class="kit-card col-5">
+          <div class="avatar-lab">
+            <div class="avatar-square" data-zoom="./assets/social-kit/avatar-1x1.jpg">
+              <img src="./assets/social-kit/avatar-1x1.jpg" alt="NANA 1:1 头像原图" />
+            </div>
+            <div class="avatar-circles">
+              <div>
+                <div class="circle-preview circle-lg"><img src="./assets/social-kit/avatar-1x1.jpg" alt="主页圆形头像预览" /></div>
+                <div class="micro-label">主页 104px</div>
+              </div>
+              <div>
+                <div class="circle-preview circle-sm"><img src="./assets/social-kit/avatar-1x1.jpg" alt="评论区小圆头像预览" /></div>
+                <div class="micro-label">评论区 48px</div>
+              </div>
+            </div>
+          </div>
+          <div class="kit-foot">
+            <div>
+              <h3>抖音 / 小红书 1:1 圆形安全区头像</h3>
+              <p>内圈 78% 核心构图，小缩略图下依然清晰看见粉发、猫眼与探头小黑猫。</p>
+            </div>
+            <a class="btn" href="./assets/social-kit/avatar-1x1.jpg" download="NANA-avatar-1x1.jpg">↓ 下载</a>
+          </div>
+        </article>
+
+        <article class="kit-card col-7">
+          <div class="banner-stage show-mock" id="banner-stage" data-zoom="./assets/social-kit/banner-cover.jpg">
+            <img src="./assets/social-kit/banner-cover.jpg" alt="NANA 16:9 主页横幅" />
+            <div class="banner-mockup">
+              <p class="m-handle">Nana不只是设计师</p>
+              <p class="m-sub">AI 交互创作 · 把孩子的奇思妙想做成能玩的作品</p>
+            </div>
+          </div>
+          <div class="kit-foot">
+            <div>
+              <h3>抖音 / 小红书主页顶部背景横幅</h3>
+              <p>主体稳居右三分之一，左侧深海星空留白天然承接主页简介文字。</p>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn btn-ghost" data-toggle-mock="banner-stage">切换主页模拟</button>
+              <a class="btn" href="./assets/social-kit/banner-cover.jpg" download="NANA-banner-16x9.png">↓ 下载</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="kit-card col-6">
+          <div class="vertical-stage ratio-916 show-mock" id="host-stage" data-zoom="./assets/social-kit/talking-host.jpg">
+            <img src="./assets/social-kit/talking-host.jpg" alt="NANA 9:16 口播转场小人" />
+            <div class="safe-guide">
+              <div class="host-title-mock">顶部 20% 标题 / 钩子花字安全区</div>
+            </div>
+          </div>
+          <div class="kit-foot">
+            <div>
+              <h3>9:16 口播片头 / 转场小人母版</h3>
+              <p>纯暗背景 + 清晰轮廓光，可直接送入 Seedance 2.6 做动态片头或剪映叠层。</p>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn btn-ghost" data-toggle-mock="host-stage">切换标题安全区</button>
+              <a class="btn" href="./assets/social-kit/talking-host.jpg" download="NANA-talking-host-9x16.png">↓ 下载</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="kit-card col-6">
+          <div class="vertical-stage ratio-34" id="rp-stage" data-zoom="./assets/social-kit/red-packet/red-packet-raw.jpg">
+            <img src="./assets/social-kit/red-packet/red-packet-raw.jpg" alt="NANA 3:4 微信静态红包封面原图" />
+            <div class="safe-guide">
+              <div class="rp-top-zone">
+                <span>顶部 28%：微信头像 · 昵称 · 祝福语区</span>
+              </div>
+              <div class="rp-bottom-zone">
+                <div class="rp-open-btn">開</div>
+              </div>
+            </div>
+          </div>
+          <div class="kit-foot">
+            <div>
+              <h3>3:4 微信静态红包封面原图（待确认后导出 957×1278 上传包）</h3>
+              <p>暗酒红高定丝绒氛围 + 水晶球双猫，上下安全区零遮挡；你点头确认后我一键输出微信合规 JPEG 与模拟图。</p>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn btn-ghost" data-toggle-mock="rp-stage">切换红包安全区</button>
+              <a class="btn" href="./assets/social-kit/red-packet/red-packet-raw.jpg" download="NANA-red-packet-raw.jpg">↓ 原图</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="prompts">
+      <div class="sec-head">
+        <div>
+          <p class="kicker">04 — REUSABLE LOCKED PROMPT LIBRARY</p>
+          <h2>锁脸生图与视频母版提示词库</h2>
+        </div>
+        <p class="sec-note">配合上传 master-03 与三视图作为参考图，跨模型生图/做视频不跑脸、不丢耳蜗钉</p>
+      </div>
+      <div class="prompt-grid">
+        <article class="prompt-card">
+          <h3>① 核心角色 DNA 锁定前缀（必带）</h3>
+          <pre id="p1">Exact 3D stylized collectible designer art-toy character NANA (1:3.5 head-to-body ratio, C4D & Octane Render finish, matte porcelain-vinyl skin, NOT uncanny photorealistic, NOT glossy plastic): aloof cool large almond amber-brown cat-eyes with crisp lower lashes, delicate blush, subtle pout lips, dark charcoal roots blending smoothly into lush silky wavy pastel sakura-pink long hair with soft parted curtain bangs, TWO tiny silver conch ear piercings clearly visible on her left ear. Wearing an authentic BLACK woven jacquard real silk Mongolian deel (tone-on-tone matte-and-satin woven cloud-and-medallion damask, natural soft silk drape, NEVER metallic, NEVER leather, NEVER flat printed pattern) featuring mandarin stand collar, sakura-pink piping along the right-overlapping slanted placket, delicate silver frog clasps, hair-matched SAKURA-PINK wide pointed waist belt and wide lantern sleeve cuffs covered in dense 3D raised multi-color traditional floral silk embroidery (gold, slate-blue, ivory, rose), pleated A-line black silk skirt, and chunky black leather + liquid-chrome + sakura-pink-sole platform combat boots. Accompanied by her TWO Luo Xiaohei-style chibi 3D black kittens (oversized round head, tiny compact body, matte velvet-black fur, huge round glossy amber-gold eyes) in distinct playful poses.</pre>
+          <button type="button" class="btn" data-copy-el="p1">复制角色 DNA 提示词</button>
+        </article>
+
+        <article class="prompt-card">
+          <h3>② 表情包 / 日常情绪延展后缀</h3>
+          <pre id="p2">Close-up bust shot on clean solid midnight-navy studio background (#070C1B). Expression & action: [替换动作，例如：playfully puffing cheeks while one chibi black kitten paws a glowing golden eureka star beside her]. Crisp studio rim lighting, zero text, zero watermark.</pre>
+          <button type="button" class="btn" data-copy-el="p2">复制表情包后缀</button>
+        </article>
+
+        <article class="prompt-card">
+          <h3>③ Seedance 2.6 / 可灵动态片头提示词</h3>
+          <pre id="p3">Smooth 3D C4D/Octane designer art-toy animation, consistent lighting and authentic black silk cloth physics, NANA blinks gently with subtle wavy sakura-pink hair breeze motion, her two Luo Xiaohei-style chibi black kittens turn their heads and playfully bat a floating warm golden 3D star, steady cinematic camera framing, zero face morphing, zero text.</pre>
+          <button type="button" class="btn" data-copy-el="p3">复制视频动态提示词</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="原图放大预览">
+    <img id="lightbox-img" src="" alt="原图放大预览" />
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('is-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('is-show'), 1800);
+    }
+
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const val = btn.dataset.copy;
+        try { await navigator.clipboard.writeText(val); } catch {}
+        showToast(`已复制色值 ${val}`);
+      });
+    });
+
+    document.querySelectorAll('[data-copy-el]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const el = document.getElementById(btn.dataset.copyEl);
+        if (!el) return;
+        try { await navigator.clipboard.writeText(el.textContent.trim()); } catch {}
+        showToast('提示词已复制到剪贴板');
+      });
+    });
+
+    document.querySelectorAll('[data-toggle-mock]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.toggleMock);
+        if (target) target.classList.toggle('show-mock');
+      });
+    });
+
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    document.querySelectorAll('[data-zoom]').forEach(el => {
+      el.addEventListener('click', () => {
+        lightboxImg.src = el.dataset.zoom;
+        lightbox.classList.add('is-open');
+      });
+    });
+    lightbox.addEventListener('click', () => lightbox.classList.remove('is-open'));
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') lightbox.classList.remove('is-open');
+    });
+  </script>
+</body>
+</html>
