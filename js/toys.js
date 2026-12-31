@@ -213,7 +213,7 @@ function mountVoiceParticleSculpture(container) {
     const amp = Math.max(micEnergy, energyBoost, pressing ? 0.55 : 0);
 
     // Rich darkroom trail fade
-    ctx.fillStyle = "rgba(6, 10, 24, 0.24)";
+    ctx.fillStyle = "rgba(8, 12, 29, 0.24)";
     ctx.fillRect(0, 0, w, h);
 
     const cx = w * 0.5;
@@ -321,7 +321,7 @@ function mountKaleidoscopeMor(container) {
 
   function paintBase() {
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "#060b1a";
+    ctx.fillStyle = "#080c1d";
     ctx.fillRect(0, 0, w, h);
     // Faint geometric darkroom guide circle
     ctx.strokeStyle = "rgba(232, 168, 188, 0.08)";
@@ -767,7 +767,7 @@ function mount3DStarTree(container) {
     rotAngle += rotVel;
     rotVel += (0.011 - rotVel) * 0.03;
 
-    ctx.fillStyle = "rgba(6, 10, 24, 0.34)";
+    ctx.fillStyle = "rgba(8, 12, 29, 0.34)";
     ctx.fillRect(0, 0, w, h);
 
     // Shooting meteors

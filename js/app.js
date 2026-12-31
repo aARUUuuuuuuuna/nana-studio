@@ -1,7 +1,7 @@
 import { SITE_CONFIG } from "./config.js?v=14";
 import { initMagneticStardust } from "./particles.js?v=15";
 import { playChime } from "./sound.js?v=12";
-import { mountWorkToy } from "./toys.js?v=12";
+import { mountWorkToy } from "./toys.js?v=16.1";
 import { initWebGLCinemaStage } from "./webgl-stage.js?v=15";
 
 /* ==========================================================================

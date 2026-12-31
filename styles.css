@@ -2227,3 +2227,399 @@ body {
   text-decoration: none;
   margin-top: 0;
 }
+
+
+/* ==========================================================================
+   V16 · BORDERLESS EDITORIAL MELT (ZERO HARD BOXES, ZERO CARD FRAMES!)
+   All content, 3D character video, playable art canvas, 6 beliefs, courses,
+   and live QR codes float directly inside one continuous #080c1d night canvas.
+   ========================================================================== */
+
+:root {
+  --night: #080c1d;
+  --night-deep: #060917;
+}
+
+html,
+body,
+.story-flow,
+.content-flow {
+  background-color: #080c1d;
+}
+
+.story-sticky-stage {
+  background: radial-gradient(circle at 50% 38%, #0f1632 0%, #080c1d 70%);
+}
+
+/* True 4-Sided Seamless Edge Feather on .character-stage (eliminates top/bottom & left/right seams!) */
+.character-stage {
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 5%, #000 90%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 5%, #000 90%, transparent 100%);
+  mask-composite: intersect;
+}
+
+@media (min-width: 860px) {
+  .character-stage {
+    height: min(94dvh, 840px);
+    -webkit-mask-image:
+      linear-gradient(90deg, transparent 0%, #000 17%, #000 83%, transparent 100%),
+      linear-gradient(180deg, transparent 0%, #000 9%, #000 87%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(90deg, transparent 0%, #000 17%, #000 83%, transparent 100%),
+      linear-gradient(180deg, transparent 0%, #000 9%, #000 87%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+
+.stage-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(8, 12, 29, 0.28) 0%,
+    transparent 14%,
+    transparent 82%,
+    rgba(8, 12, 29, 0.85) 95%,
+    #080c1d 100%
+  );
+}
+
+/* Dissolve Opening Pills & Tags into Floating Editorial Typography */
+.scroll-hint {
+  background: transparent;
+  border: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 6px 0;
+  color: rgba(244, 241, 245, 0.62);
+}
+
+.motion-toggle {
+  border: none;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 6px 2px;
+  border-radius: 0;
+  opacity: 0.72;
+}
+
+.motion-toggle.is-on {
+  border: none;
+  background: transparent;
+  color: var(--night-ink);
+  opacity: 0.92;
+}
+
+.motion-toggle:hover {
+  opacity: 1;
+}
+
+.copy-tags {
+  gap: 0 14px;
+  margin-bottom: 22px;
+}
+
+.copy-tags span {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--night-mid);
+}
+
+.copy-tags span:not(:last-child)::after {
+  content: "·";
+  margin-left: 14px;
+  color: rgba(232, 168, 188, 0.45);
+}
+
+.inline-cta,
+.nav-cta {
+  border: none !important;
+  border-bottom: 1px solid rgba(232, 168, 188, 0.65) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  padding: 4px 0 !important;
+  color: var(--night-ink);
+}
+
+.inline-cta:hover,
+.nav-cta:hover {
+  color: var(--sakura);
+  border-bottom-color: var(--sakura) !important;
+}
+
+/* SECTION 01 · PLAYABLE WORKS — Dissolve Outer Box & Canvas Frame Completely! */
+.lab-shell {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.lab-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-bottom: 30px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lab-tab {
+  justify-content: flex-start;
+  padding: 6px 0 12px;
+  margin-bottom: -13px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--night-dim);
+  font-size: 0.86rem;
+}
+
+.lab-tab:hover {
+  border-color: transparent;
+  color: var(--night-ink);
+}
+
+.lab-tab.is-active {
+  border-color: transparent;
+  border-bottom-color: var(--sakura);
+  background: transparent;
+  color: var(--night-ink);
+}
+
+.lab-stage-grid {
+  gap: 28px;
+}
+
+@media (min-width: 860px) {
+  .lab-stage-grid {
+    grid-template-columns: 1.55fr 1fr;
+    gap: 44px;
+  }
+}
+
+/* Canvas floats seamlessly inside the darkroom night sky — zero box outline! */
+.lab-canvas-host .toy-stage {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  min-height: 340px;
+}
+
+@media (min-width: 860px) {
+  .lab-canvas-host .toy-stage {
+    min-height: 410px;
+  }
+}
+
+.lab-canvas-host .toy-canvas {
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 100%);
+}
+
+.lab-canvas-host .toy-status {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: rgba(244, 241, 245, 0.72);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+}
+
+.lab-canvas-host .toy-controls {
+  background: transparent;
+  padding: 12px 0 0;
+  border-top: none;
+}
+
+.lab-canvas-host .toy-btn {
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 0;
+  background: transparent;
+  padding: 4px 0;
+  margin-right: 12px;
+  color: var(--night-mid);
+}
+
+.lab-canvas-host .toy-btn:hover,
+.lab-canvas-host .toy-btn.is-accent {
+  background: transparent;
+  border-bottom-color: var(--sakura);
+  color: var(--night-ink);
+}
+
+.btn-primary,
+.btn-ghost {
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 6px 0;
+  color: var(--night-mid);
+}
+
+.btn-primary {
+  border-bottom-color: rgba(232, 168, 188, 0.7);
+  color: var(--night-ink);
+}
+
+.btn-primary:hover,
+.btn-ghost:hover {
+  background: transparent;
+  color: var(--sakura);
+  border-bottom-color: var(--sakura);
+}
+
+.lab-actions {
+  gap: 22px;
+  margin-top: 12px;
+}
+
+/* SECTION 02 · 6 BELIEFS — Borderless Open Editorial Grid (Hairline Top Rules Only!) */
+.beliefs-grid {
+  gap: 34px 40px;
+}
+
+.belief-card,
+.belief-card.tone-gold,
+.belief-card.tone-sage,
+.belief-card.tone-sakura,
+.belief-card.tone-amber,
+.belief-card.tone-teal,
+.belief-card.tone-slate {
+  padding: 24px 0 8px;
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0;
+  background: transparent;
+}
+
+.belief-card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 34px;
+  height: 2px;
+  background: var(--sakura);
+  transition: width 0.45s var(--ease-expo);
+}
+
+.belief-card.tone-gold::before { background: #ebc98a; }
+.belief-card.tone-sage::before { background: #8ebaa8; }
+.belief-card.tone-sakura::before { background: #e8a8bc; }
+.belief-card.tone-amber::before { background: #dfa97a; }
+.belief-card.tone-teal::before { background: #8ab4d8; }
+.belief-card.tone-slate::before { background: #c8cbe0; }
+
+.belief-card:hover {
+  transform: none;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.belief-card:hover::before {
+  width: 72px;
+}
+
+.belief-rule {
+  display: none;
+}
+
+.belief-zh {
+  margin-bottom: 14px;
+  font-size: 0.78rem;
+  color: rgba(235, 201, 138, 0.84);
+}
+
+.belief-body {
+  color: rgba(212, 216, 232, 0.78);
+}
+
+/* SECTION 03 · CREATIVE PRACTICE — Open Borderless 2-Column Editorial Spread */
+.programs-grid {
+  gap: 36px 48px;
+  margin-bottom: 32px;
+}
+
+.program-card {
+  padding: 26px 0 18px;
+  border: none;
+  border-top: 1px solid rgba(232, 168, 188, 0.28);
+  border-radius: 0;
+  background: transparent;
+}
+
+.program-card:hover {
+  transform: none;
+  border-top-color: var(--sakura);
+}
+
+.program-badge {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--mono);
+  letter-spacing: 0.1em;
+}
+
+.program-foot {
+  border-top-color: rgba(255, 255, 255, 0.08);
+  padding-top: 16px;
+}
+
+.meta-pill {
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0;
+  background: transparent;
+  padding: 6px 0;
+  color: var(--night-mid);
+}
+
+.meta-pill:hover {
+  color: var(--sakura);
+  border-bottom-color: var(--sakura);
+}
+
+/* SECTION 04 · CONNECT — Borderless Open QR Spread Directly on Dark Canvas */
+.qr-cards-grid {
+  gap: 36px 48px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 34px;
+}
+
+.qr-connect-card {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  grid-template-columns: 124px 1fr;
+  gap: 22px;
+}
+
+.qr-card-visual {
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+.qr-card-ops {
+  gap: 18px;
+}
