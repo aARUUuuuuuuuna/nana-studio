@@ -2623,3 +2623,24 @@ body,
 .qr-card-ops {
   gap: 18px;
 }
+
+
+/* V17 · About Modal Closing Punchline & Node Rhythm */
+.modal-about-nodes {
+  margin: 18px 0;
+}
+
+.modal-closing-note {
+  padding-top: 16px;
+  border-top: 1px solid var(--cream-rule);
+  margin-bottom: 10px;
+}
+
+.modal-manifesto {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: var(--cream-ink);
+}

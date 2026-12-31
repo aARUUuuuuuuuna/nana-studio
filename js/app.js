@@ -1,4 +1,4 @@
-import { SITE_CONFIG } from "./config.js?v=14";
+import { SITE_CONFIG } from "./config.js?v=17";
 import { initMagneticStardust } from "./particles.js?v=15";
 import { playChime } from "./sound.js?v=12";
 import { mountWorkToy } from "./toys.js?v=16.1";
@@ -386,22 +386,26 @@ function openProgramModal(prog) {
 
 function openAboutModal() {
   const journeyHtml = SITE_CONFIG.journey
-    .map((j) => `<li><strong>${j.step} · ${j.title}</strong>${j.desc}</li>`)
+    .map((j) => `<li><strong>${j.step}　·　${j.title}</strong>${j.desc}</li>`)
     .join("");
   openCreamModal(
     "NANA / ABOUT",
     `
-      <span class="modal-badge">独立交互创作者 · 青少年 AI 创意陪伴</span>
+      <span class="modal-badge">独立交互创作者 · 青少年 AI 创意陪伴者</span>
       <h2 class="modal-h2" id="modal-title">关于 NANA</h2>
-      <p class="modal-quote">“让每一个天马行空的念头都有迹可循，有物可依。”</p>
+      <p class="modal-quote">「我想做那个愿意把孩子的奇思妙想当真的大人。」</p>
       <p class="modal-p">
-        我不是科班程序员，也没有学院派艺术背景。从园林景观专业出发，零美术基础靠自学一步步跨界进入空间视觉领域；后来遇见 AI，发现那些原本只停留在脑海里的情绪、声音与文化记忆，终于有了被亲手做出来的可能。
+        从园林景观到空间视觉，再到如今的 AI 交互创作，我始终对一件事着迷——如何让脑海中那些抽象的情绪、画面与故事，拥有可以被看见、听见和体验的形态。
       </p>
-      <ol class="modal-syllabus">${journeyHtml}</ol>
-      <p class="modal-p" style="margin-top:16px">
-        因为自己走过从零摸索的路，所以我更相信：真正稀缺的从来不是标准答案，而是一个人敢把奇思妙想当真的瞬间。现在，我一边继续做有温度的交互作品，一边陪更多孩子，把他们的念头做成看得见、摸得着的作品。
+      <p class="modal-p">
+        创作带给我的成就感，也让我希望，在 AI 时代，每个孩子都能有更多空间去舒展自己的天性，探索兴趣，发现并发展独有的优势。让他们在创作中获得的思考力、创造力与解决问题的能力，逐渐转化为主动学习、持续成长的内在动力。
       </p>
-      <button type="button" class="cream-dark-btn" data-jump-connect>扫码找到 NANA ↗</button>
+      <ol class="modal-syllabus modal-about-nodes">${journeyHtml}</ol>
+      <p class="modal-p modal-closing-note">
+        在 AI 让答案越来越容易获得的时代，我更加珍视孩子提出问题的好奇心、独立判断的能力，以及把想法付诸实践的勇气。
+      </p>
+      <p class="modal-manifesto">让天性被看见，让优势被发展，让创造力成为学习力。</p>
+      <button type="button" class="cream-dark-btn" data-jump-connect>和 NANA 聊聊孩子的想法 ↗</button>
     `
   );
   bindModalJumpers();
