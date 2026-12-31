@@ -1,4 +1,4 @@
-import { SITE_CONFIG } from "./config.js?v=12";
+import { SITE_CONFIG } from "./config.js?v=13.1";
 import { initMagneticStardust } from "./particles.js?v=12";
 import { playChime, playMusicBoxArp } from "./sound.js?v=12";
 import { mountWorkToy } from "./toys.js?v=12";
@@ -157,10 +157,8 @@ function initRealVideoTheater() {
       return;
     }
 
-    // Play REAL Seedance 2.6 character transition video seamlessly in exact 1:1 9:16 box!
     isBusy = true;
     stageEl?.setAttribute("aria-busy", "true");
-    // Hide outgoing copy cleanly, glide `.character-stage` smoothly to target desktop side in sync with video!
     copies.forEach((c) => {
       c.classList.remove("is-active");
       c.setAttribute("aria-hidden", "true");
@@ -175,7 +173,6 @@ function initRealVideoTheater() {
     hideAllVideos();
     webglStage?.setPaused(true);
 
-    // Subtle dreamy music-box sparkle as NANA comes alive
     if (targetIdx > currentAct) playMusicBoxArp();
     else playChime(3, 0.05);
 
@@ -189,7 +186,6 @@ function initRealVideoTheater() {
       vid.onended = null;
       vid.onerror = null;
 
-      // Swap underlying still plate & WebGL texture BEFORE hiding the final frame of the video!
       plates.forEach((img, i) => img.classList.toggle("is-active", i === targetIdx));
       webglStage?.setScene(targetIdx);
       webglStage?.setPaused(false);
@@ -198,7 +194,6 @@ function initRealVideoTheater() {
       applyActUI(targetIdx, { showCopy: true });
       settledAt = performance.now();
 
-      // Fade video out softly over 160ms on top of the pixel-identical target plate
       setTimeout(() => {
         vid.classList.remove("is-playing");
       }, 80);
@@ -211,7 +206,6 @@ function initRealVideoTheater() {
     } catch {}
     vid.classList.add("is-playing");
 
-    // Safety fallback in case a browser stalls video playback
     safetyTimer = setTimeout(complete, 4800);
 
     const playPromise = vid.play();
@@ -220,7 +214,6 @@ function initRealVideoTheater() {
     }
   }
 
-  // Click / tap anywhere on hero stage -> triggers NANA's live animation!
   hitSurface?.addEventListener("click", () => {
     if (isBusy) return;
     if (currentAct < maxAct) transitionToAct(currentAct + 1);
@@ -233,7 +226,6 @@ function initRealVideoTheater() {
     else scrollToPlayground();
   });
 
-  // Clicking adjacent dot plays the real transition video; clicking 01 <-> 03 jumps directly
   dots.forEach((dot) => {
     dot.addEventListener("click", () => {
       const target = Number(dot.dataset.goto);
@@ -255,7 +247,6 @@ function initRealVideoTheater() {
     setTimeout(() => transitionToAct(0, { forceInstant: true }), 260);
   });
 
-  // 1) Desktop & Trackpad Wheel Scroll triggers NANA's real forward/reverse character videos!
   window.addEventListener(
     "wheel",
     (e) => {
@@ -283,7 +274,6 @@ function initRealVideoTheater() {
     { passive: false }
   );
 
-  // 2) Mobile Touch Vertical Swipe UP/DOWN triggers NANA's real forward/reverse character videos!
   let tStartX = 0;
   let tStartY = 0;
   let tActive = false;
@@ -348,6 +338,7 @@ function initRealVideoTheater() {
    ========================================================================== */
 let destroyLabToy = null;
 let activeLabWorkId = SITE_CONFIG.works[0].id;
+let selectLabWorkFn = null;
 
 function initLivePlayground() {
   const tabsWrap = document.getElementById("lab-tabs");
@@ -384,6 +375,8 @@ function initLivePlayground() {
     if (storyEl) storyEl.textContent = work.story;
   }
 
+  selectLabWorkFn = selectLabWork;
+
   SITE_CONFIG.works.forEach((work) => {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -412,17 +405,8 @@ function initLivePlayground() {
 const creamModal = document.getElementById("cream-modal");
 const modalKicker = document.getElementById("modal-kicker");
 const modalBody = document.getElementById("modal-body");
-let destroyModalToy = null;
-
-function cleanupModalToy() {
-  if (typeof destroyModalToy === "function") {
-    destroyModalToy();
-    destroyModalToy = null;
-  }
-}
 
 function openCreamModal(kicker, html) {
-  cleanupModalToy();
   if (!creamModal || !modalBody) return;
   if (modalKicker) modalKicker.textContent = kicker;
   modalBody.innerHTML = html;
@@ -434,22 +418,37 @@ document.getElementById("modal-close")?.addEventListener("click", () => creamMod
 creamModal?.addEventListener("click", (e) => {
   if (e.target === creamModal) creamModal.close();
 });
-creamModal?.addEventListener("close", cleanupModalToy);
 
 function openWorkModal(work) {
   openCreamModal(
-    `NANA / WORK ${work.index}`,
+    `NANA / 创作手记 ${work.index}`,
     `
       <span class="modal-badge">${work.tag} · ${work.accentNote}</span>
       <h2 class="modal-h2" id="modal-title">${work.name}</h2>
-      <div class="toy-mount" id="toy-mount"></div>
+      <div class="modal-work-cover">
+        <img src="${work.cover}" alt="${work.name}" />
+      </div>
       <p class="modal-quote">${work.quote}</p>
-      <p class="modal-p">${work.story}</p>
-      <button type="button" class="cream-dark-btn" data-jump-connect>喜欢这件作品 · 联系 NANA</button>
+      <div class="modal-dossier">
+        <div class="dossier-item">
+          <h4>01 · 为什么做</h4>
+          <p>${work.dossier.origin}</p>
+        </div>
+        <div class="dossier-item">
+          <h4>02 · 创作思路与实现</h4>
+          <p>${work.dossier.craft}</p>
+        </div>
+        <div class="dossier-item is-bridge">
+          <h4>03 · 这套思路怎么带孩子玩</h4>
+          <p>${work.dossier.kidsBridge}</p>
+        </div>
+      </div>
+      <div class="modal-action-stack">
+        <button type="button" class="cream-dark-btn" data-jump-play="${work.id}">去实验室亲手玩这件作品 ↗</button>
+        <button type="button" class="cream-outline-btn" data-jump-connect>喜欢这件作品 · 扫码找 NANA</button>
+      </div>
     `
   );
-  const mountEl = document.getElementById("toy-mount");
-  if (mountEl) destroyModalToy = mountWorkToy(work.id, mountEl);
   bindModalJumpers();
 }
 
@@ -478,7 +477,7 @@ function openProgramModal(prog) {
       <h3 class="modal-section-label">四阶段创作大纲</h3>
       <ol class="modal-syllabus">${syllabusHtml}</ol>
 
-      <h3 class="modal-section-label">孩子真正带走的能力</h3>
+      <h3 class="modal-section-label">孩子带走的可观察变化</h3>
       <div class="modal-abilities">${abilitiesHtml}</div>
 
       <h3 class="modal-section-label">适合这样的家庭</h3>
@@ -487,13 +486,16 @@ function openProgramModal(prog) {
       <h3 class="modal-section-label">可能不太适合</h3>
       <ul class="modal-list">${notGoodHtml}</ul>
 
-      <button type="button" class="cream-dark-btn" data-jump-connect>复制微信号 · 咨询小班排期</button>
+      <button type="button" class="cream-dark-btn" data-jump-connect>扫码联系 NANA · 沟通课次与排期 ↗</button>
     `
   );
   bindModalJumpers();
 }
 
 function openAboutModal() {
+  const journeyHtml = SITE_CONFIG.journey
+    .map((j) => `<li><strong>${j.step} · ${j.title}</strong>${j.desc}</li>`)
+    .join("");
   openCreamModal(
     "NANA / ABOUT",
     `
@@ -503,10 +505,11 @@ function openAboutModal() {
       <p class="modal-p">
         我不是科班程序员，也没有学院派艺术背景。从园林景观专业出发，零美术基础靠自学一步步跨界进入空间视觉领域；后来遇见 AI，发现那些原本只停留在脑海里的情绪、声音与文化记忆，终于有了被亲手做出来的可能。
       </p>
-      <p class="modal-p">
+      <ol class="modal-syllabus">${journeyHtml}</ol>
+      <p class="modal-p" style="margin-top:16px">
         因为自己走过从零摸索的路，所以我更相信：真正稀缺的从来不是标准答案，而是一个人敢把奇思妙想当真的瞬间。现在，我一边继续做有温度的交互作品，一边陪更多孩子，把他们的念头做成看得见、摸得着的作品。
       </p>
-      <button type="button" class="cream-dark-btn" data-jump-connect>去找到 NANA</button>
+      <button type="button" class="cream-dark-btn" data-jump-connect>扫码找到 NANA ↗</button>
     `
   );
   bindModalJumpers();
@@ -522,7 +525,7 @@ function openFaqModal() {
       <h2 class="modal-h2" id="modal-title">家长常问的 5 件事</h2>
       <p class="modal-p">不卖焦虑、不玩套路，报名前最关心的实操问题直接摊开写清。</p>
       ${faqHtml}
-      <button type="button" class="cream-dark-btn" data-jump-connect>还有问题 · 直接私信我</button>
+      <button type="button" class="cream-dark-btn" data-jump-connect>还有问题 · 扫码私信 NANA ↗</button>
     `
   );
   bindModalJumpers();
@@ -536,10 +539,20 @@ function bindModalJumpers() {
       document.getElementById("connect")?.scrollIntoView({ behavior: "smooth" });
     });
   });
+
+  modalBody?.querySelectorAll("[data-jump-play]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const workId = btn.dataset.jumpPlay;
+      creamModal?.close();
+      revealAllImmediately();
+      if (workId && typeof selectLabWorkFn === "function") selectLabWorkFn(workId);
+      document.getElementById("playground")?.scrollIntoView({ behavior: "smooth" });
+    });
+  });
 }
 
 /* ==========================================================================
-   5. Visual Works Gallery, Scroll Reveal & Contacts
+   5. Page Content Rendering, Scroll Reveal & Real QR Contacts
    ========================================================================== */
 let revealEls = [];
 
@@ -548,6 +561,7 @@ function revealAllImmediately() {
 }
 
 function initPageContent() {
+  // 1) Selected Works Gallery
   const gallery = document.getElementById("works-gallery");
   SITE_CONFIG.works.forEach((work) => {
     const card = document.createElement("button");
@@ -559,7 +573,7 @@ function initPageContent() {
         <div class="work-visual-scrim" aria-hidden="true"></div>
         <div class="work-badges">
           <span class="work-num">${work.index} / ${work.tag}</span>
-          <span class="work-play-pill">${work.playLabel}</span>
+          <span class="work-play-pill">读创作手记</span>
         </div>
         <div class="work-caption">
           <div class="work-caption-top">
@@ -574,6 +588,21 @@ function initPageContent() {
     gallery?.appendChild(card);
   });
 
+  // 2) 6-Card Philosophy Grid (#beliefs)
+  const beliefsGrid = document.getElementById("beliefs-grid");
+  SITE_CONFIG.beliefs.forEach((item) => {
+    const card = document.createElement("article");
+    card.className = `belief-card ${item.tone} reveal-up`;
+    card.innerHTML = `
+      <h3 class="belief-en">${item.en}</h3>
+      <span class="belief-zh">${item.zh}</span>
+      <hr class="belief-rule" />
+      <p class="belief-body">${item.body}</p>
+    `;
+    beliefsGrid?.appendChild(card);
+  });
+
+  // 3) Two-Track Program Cards (#practice)
   const progGrid = document.getElementById("programs-grid");
   SITE_CONFIG.programs.forEach((prog) => {
     const card = document.createElement("button");
@@ -583,6 +612,7 @@ function initPageContent() {
       <span class="program-badge">${prog.badge}</span>
       <h3 class="program-title">${prog.name}</h3>
       <p class="program-desc">${prog.shortDesc}</p>
+      <p class="program-flow">${prog.flow}</p>
       <div class="program-foot">
         <span class="program-meta-note">${prog.meta}</span>
         <span>查看完整大纲 ↗</span>
@@ -592,10 +622,50 @@ function initPageContent() {
     progGrid?.appendChild(card);
   });
 
+  // 4) 4 Honest Kid Creative Directions
+  const dirGrid = document.getElementById("directions-grid");
+  SITE_CONFIG.kidDirections.forEach((d) => {
+    const el = document.createElement("article");
+    el.className = "direction-card";
+    el.innerHTML = `
+      <span class="direction-tag">${d.tag}</span>
+      <h4>${d.title}</h4>
+      <p>${d.desc}</p>
+    `;
+    dirGrid?.appendChild(el);
+  });
+
+  // 5) 3-Step Real Crossover Journey + 3 Upfront Parent Reassurances
+  const journeyList = document.getElementById("journey-list");
+  SITE_CONFIG.journey.forEach((j) => {
+    const li = document.createElement("li");
+    li.className = "journey-item";
+    li.innerHTML = `
+      <span class="journey-step">${j.step}</span>
+      <div>
+        <strong>${j.title}</strong>
+        <p>${j.desc}</p>
+      </div>
+    `;
+    journeyList?.appendChild(li);
+  });
+
+  const reassuranceList = document.getElementById("reassurance-list");
+  SITE_CONFIG.reassurances.forEach((r) => {
+    const el = document.createElement("div");
+    el.className = "reassurance-item";
+    el.innerHTML = `
+      <strong>${r.title}</strong>
+      <p>${r.desc}</p>
+    `;
+    reassuranceList?.appendChild(el);
+  });
+
   document.getElementById("open-faq-btn")?.addEventListener("click", openFaqModal);
   document.getElementById("open-about-btn")?.addEventListener("click", openAboutModal);
   document.getElementById("hero-about-btn")?.addEventListener("click", openAboutModal);
 
+  // Scroll reveal observer
   revealEls = Array.from(document.querySelectorAll(".reveal-up"));
   const revealObserver = new IntersectionObserver(
     (entries) => {
@@ -617,40 +687,54 @@ function initPageContent() {
     });
   });
 
-  // Contacts
-  const wechatEl = document.getElementById("wechat-value");
+  // Contacts & Dynamic WeChat / Douyin QR Zoom Lightbox
+  const wechatNameEl = document.getElementById("wechat-name");
   const douyinNameEl = document.getElementById("douyin-name");
   const douyinIdEl = document.getElementById("douyin-id");
-  if (wechatEl) wechatEl.textContent = SITE_CONFIG.contact.wechatDisplay;
+  if (wechatNameEl) wechatNameEl.textContent = SITE_CONFIG.contact.wechatName;
   if (douyinNameEl) douyinNameEl.textContent = SITE_CONFIG.contact.douyinName;
   if (douyinIdEl) douyinIdEl.textContent = `抖音号 ${SITE_CONFIG.contact.douyinId}`;
 
-  if (SITE_CONFIG.contact.wechatQrUrl) {
-    const qrFrame = document.getElementById("qr-frame");
-    if (qrFrame) {
-      qrFrame.innerHTML = `<img src="${SITE_CONFIG.contact.wechatQrUrl}" alt="NANA 微信二维码" />`;
-    }
-  }
-
-  document.querySelectorAll("[data-copy-wechat]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (SITE_CONFIG.contact.wechatId === "NANA_WECHAT_PLACEHOLDER") {
-        showToast("在 js/config.js 填入真实微信号后即可一键复制");
-        return;
-      }
-      copyText(SITE_CONFIG.contact.wechatId, "已复制微信号，去微信找我吧");
-    });
-  });
-
   document.querySelectorAll("[data-copy-douyin]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      copyText(SITE_CONFIG.contact.douyinId, "已复制抖音号，打开抖音搜一搜即可");
+      copyText(SITE_CONFIG.contact.douyinId, "已复制抖音号 52255770987，打开抖音搜一搜即可");
     });
   });
 
   const qrDialog = document.getElementById("qr-dialog");
+  const qrHeading = document.getElementById("qr-heading");
+  const qrTip = document.getElementById("qr-tip");
+  const qrModalImg = document.getElementById("qr-modal-img");
+  const qrDownloadLink = document.getElementById("qr-download-link");
+  const qrCopyDouyinBtn = document.getElementById("qr-copy-douyin-btn");
+
+  function openQrModal(kind) {
+    const isDouyin = kind === "douyin";
+    if (qrHeading) qrHeading.textContent = isDouyin ? "DOUYIN · 抖音二维码" : "WECHAT · 添加个人微信";
+    if (qrTip) {
+      qrTip.textContent = isDouyin
+        ? SITE_CONFIG.contact.douyinNote
+        : SITE_CONFIG.contact.wechatNote;
+    }
+    if (qrModalImg) {
+      qrModalImg.src = isDouyin ? SITE_CONFIG.contact.douyinQrUrl : SITE_CONFIG.contact.wechatQrUrl;
+      qrModalImg.alt = isDouyin ? "NANA 抖音二维码" : "NANA 个人微信二维码";
+    }
+    if (qrDownloadLink) {
+      qrDownloadLink.href = isDouyin
+        ? SITE_CONFIG.contact.douyinQrUrl
+        : SITE_CONFIG.contact.wechatQrUrl;
+      qrDownloadLink.setAttribute("download", isDouyin ? "NANA-douyin-qr.jpg" : "NANA-wechat-qr.jpg");
+      qrDownloadLink.textContent = isDouyin ? "保存抖音二维码 ↓" : "保存微信二维码原图 ↓";
+    }
+    if (qrCopyDouyinBtn) {
+      qrCopyDouyinBtn.style.display = isDouyin ? "block" : "none";
+    }
+    qrDialog?.showModal();
+  }
+
   document.querySelectorAll("[data-open-qr]").forEach((btn) => {
-    btn.addEventListener("click", () => qrDialog?.showModal());
+    btn.addEventListener("click", () => openQrModal(btn.dataset.openQr || "wechat"));
   });
   document.getElementById("qr-close")?.addEventListener("click", () => qrDialog?.close());
   qrDialog?.addEventListener("click", (e) => {

@@ -1918,3 +1918,462 @@ body {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+
+
+/* ==========================================================================
+   V13 · 6-CARD PHILOSOPHY WALL + WORK DOSSIER + DIRECTIONS + LIVE QR CARDS
+   ========================================================================== */
+
+/* 03 — Our Approach to Creation (3x2 editorial grid in NANA midnight-silk mineral tones) */
+.beliefs-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.beliefs-motto {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  color: var(--sakura);
+}
+
+.beliefs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 680px) {
+  .beliefs-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+}
+
+@media (min-width: 980px) {
+  .beliefs-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+}
+
+.belief-card {
+  position: relative;
+  padding: 26px 24px 28px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.35s var(--ease-expo), border-color 0.35s ease;
+}
+
+.belief-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(232, 168, 188, 0.36);
+}
+
+.belief-card.tone-gold {
+  background: linear-gradient(155deg, rgba(235, 201, 138, 0.13) 0%, rgba(12, 18, 36, 0.88) 72%);
+}
+
+.belief-card.tone-sage {
+  background: linear-gradient(155deg, rgba(132, 178, 160, 0.13) 0%, rgba(12, 18, 36, 0.88) 72%);
+}
+
+.belief-card.tone-sakura {
+  background: linear-gradient(155deg, rgba(232, 168, 188, 0.15) 0%, rgba(14, 18, 38, 0.9) 72%);
+}
+
+.belief-card.tone-amber {
+  background: linear-gradient(155deg, rgba(226, 172, 126, 0.14) 0%, rgba(13, 18, 35, 0.88) 72%);
+}
+
+.belief-card.tone-teal {
+  background: linear-gradient(155deg, rgba(126, 166, 201, 0.14) 0%, rgba(11, 17, 36, 0.88) 72%);
+}
+
+.belief-card.tone-slate {
+  background: linear-gradient(155deg, rgba(196, 198, 224, 0.12) 0%, rgba(12, 17, 34, 0.9) 72%);
+}
+
+.belief-en {
+  margin: 0 0 4px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 1.32rem;
+  letter-spacing: -0.01em;
+  color: var(--night-ink);
+}
+
+.belief-zh {
+  display: block;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.belief-rule {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  margin: 16px 0;
+}
+
+.belief-body {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.84;
+  color: #c7cadb;
+}
+
+/* Course Flow Strip + Honest Kid Directions + 3-Step Journey + Reassurances */
+.program-flow {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--night-mid);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.sub-block {
+  margin-top: 34px;
+}
+
+.sub-block-head {
+  margin-bottom: 16px;
+}
+
+.sub-kicker {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: var(--sakura);
+  margin-bottom: 6px;
+}
+
+.sub-note {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--night-mid);
+}
+
+.directions-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .directions-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1020px) {
+  .directions-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.direction-card {
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.direction-tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.direction-card h4 {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 0.98rem;
+  color: var(--night-ink);
+}
+
+.direction-card p {
+  margin: 0;
+  font-size: 0.79rem;
+  line-height: 1.72;
+  color: var(--night-mid);
+}
+
+.trust-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 26px;
+  margin-bottom: 24px;
+}
+
+@media (min-width: 820px) {
+  .trust-split {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+}
+
+.trust-panel {
+  padding: 22px;
+  border-radius: 18px;
+  background: rgba(11, 17, 36, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.journey-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.journey-item {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.journey-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.journey-step {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  color: var(--gold);
+  padding-top: 3px;
+}
+
+.journey-item strong,
+.reassurance-item strong {
+  display: block;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 0.94rem;
+  color: var(--night-ink);
+  margin-bottom: 3px;
+}
+
+.journey-item p,
+.reassurance-item p {
+  margin: 0;
+  font-size: 0.79rem;
+  line-height: 1.68;
+  color: var(--night-mid);
+}
+
+.reassurance-list {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.reassurance-item {
+  padding-left: 12px;
+  border-left: 2px solid rgba(232, 168, 188, 0.42);
+}
+
+/* Live WeChat & Douyin QR Cards (#connect) */
+.qr-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  margin-bottom: 52px;
+}
+
+@media (min-width: 820px) {
+  .qr-cards-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+}
+
+.qr-connect-card {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 20px;
+  border-radius: 20px;
+  background: rgba(12, 19, 40, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+@media (max-width: 460px) {
+  .qr-connect-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .qr-card-visual {
+    max-width: 180px;
+    margin: 0 auto;
+  }
+
+  .qr-card-ops {
+    justify-content: center;
+  }
+}
+
+.qr-card-visual {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 6px;
+}
+
+.qr-card-visual.is-dark-qr {
+  background: #161823;
+  padding: 0;
+}
+
+.qr-zoom-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.qr-zoom-trigger img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 9px;
+}
+
+.qr-card-desc {
+  margin: 8px 0 14px;
+  font-size: 0.79rem;
+  line-height: 1.66;
+  color: var(--night-mid);
+}
+
+.qr-card-ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Work Process Dossier inside Warm Cream Modal */
+.modal-work-cover {
+  margin: 0 0 16px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--cream-rule);
+  aspect-ratio: 16 / 10;
+  background: #070c1b;
+}
+
+.modal-work-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.modal-dossier {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 16px 0 6px;
+}
+
+.dossier-item {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--cream-deep);
+}
+
+.dossier-item.is-bridge {
+  background: rgba(166, 87, 112, 0.1);
+  border: 1px solid rgba(166, 87, 112, 0.24);
+}
+
+.dossier-item h4 {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-size: 0.9rem;
+  color: var(--rose-ink);
+}
+
+.dossier-item p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.76;
+  color: var(--cream-mid);
+}
+
+.modal-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.modal-action-stack .cream-dark-btn {
+  margin-top: 0;
+}
+
+.cream-outline-btn {
+  width: 100%;
+  padding: 11px;
+  border-radius: 999px;
+  border: 1px solid var(--cream-rule);
+  background: transparent;
+  color: var(--cream-ink);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.qr-frame {
+  width: 248px;
+  height: auto;
+  max-height: 330px;
+  padding: 10px;
+}
+
+.qr-frame img {
+  width: 100%;
+  height: auto;
+  max-height: 308px;
+  object-fit: contain;
+}
+
+.qr-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.qr-download-link {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  margin-top: 0;
+}

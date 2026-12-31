@@ -7,7 +7,7 @@
   <title>NANA — 交互作品与青少年创意实践</title>
   <meta name="description" content="NANA 个人独立站｜用 AI 做有情感与文化温度的交互作品，陪孩子把天马行空的念头做成能互动的作品。" />
   <link rel="preload" href="./assets/scenes/scene-01.jpg" as="image" fetchpriority="high" />
-  <link rel="stylesheet" href="./styles.css?v=12.1" />
+  <link rel="stylesheet" href="./styles.css?v=13.1" />
 </head>
 <body class="is-scene-0-top">
   <!-- Subtle Magnetic Stardust Field -->
@@ -21,7 +21,8 @@
     <nav class="nav-menu" aria-label="主导航">
       <button type="button" class="nav-link-btn" id="nav-about-btn">关于我</button>
       <a href="#playground">互动实验室</a>
-      <a href="#works" class="nav-hide-xs">作品集</a>
+      <a href="#works" class="nav-hide-xs">作品手记</a>
+      <a href="#beliefs" class="nav-hide-xs">理念</a>
       <a href="#practice">创意课</a>
       <a href="#connect" class="nav-cta">联系 ↗</a>
     </nav>
@@ -61,7 +62,7 @@
 
     <!-- ACT 02 COPY (Staggered 70ms reveal on RIGHT as NANA releases the kittens & glides LEFT!) -->
     <article class="scene-copy about-copy" data-for-scene="1" aria-hidden="true">
-      <p class="stagger-line copy-kicker" style="--line-delay: 0ms">01 — ABOUT NANA</p>
+      <p class="stagger-line copy-kicker" style="--line-delay: 0ms">ACT 02 — ABOUT NANA</p>
       <h2 class="stagger-line copy-display" style="--line-delay: 70ms">让每一个天马行空的念头，</h2>
       <h2 class="stagger-line copy-display accent-line" style="--line-delay: 140ms">有迹可循，有物可依。</h2>
       <p class="stagger-line copy-role" style="--line-delay: 210ms">独立 AI 交互创作者 · 青少年 AI 创意陪伴</p>
@@ -84,7 +85,7 @@
 
     <!-- ACT 03 COPY (Staggered 70ms reveal on LEFT as kittens leap onto the glowing tower & NANA glides RIGHT!) -->
     <article class="scene-copy practice-copy" data-for-scene="2" aria-hidden="true">
-      <p class="stagger-line copy-kicker" style="--line-delay: 0ms">02 — YOUTH CREATIVE PRACTICE</p>
+      <p class="stagger-line copy-kicker" style="--line-delay: 0ms">ACT 03 — YOUTH CREATIVE PRACTICE</p>
       <h2 class="stagger-line copy-display" style="--line-delay: 70ms">孩子负责天马行空，</h2>
       <h2 class="stagger-line copy-display accent-line" style="--line-delay: 140ms">我们一起做成能玩的作品。</h2>
       <ol class="practice-timeline">
@@ -141,7 +142,7 @@
   </section>
 
   <!-- ======================================================================
-       PART 2 · EXHIBITION-GRADE PLAYABLE ART LAB + GALLERY + PRACTICE + CONNECT
+       PART 2 · PLAYABLE LAB + WORKS DOSSIER + 6 BELIEFS + PRACTICE + LIVE QR
        ====================================================================== -->
   <main class="content-flow">
     <!-- SECTION 01 · PLAYABLE ART LAB (WITH ONE-CLICK PNG SAVE!) -->
@@ -165,7 +166,7 @@
               <p class="lab-quote" id="lab-quote"></p>
               <p class="lab-story" id="lab-story"></p>
               <div class="lab-actions">
-                <button type="button" class="btn-primary btn-sm" id="lab-open-book-btn">打开暖奶油画册详览 ↗</button>
+                <button type="button" class="btn-primary btn-sm" id="lab-open-book-btn">读这件作品的创作手记 ↗</button>
                 <a href="#connect" class="btn-ghost btn-sm">聊聊这件作品</a>
               </div>
             </div>
@@ -174,69 +175,124 @@
       </div>
     </section>
 
-    <!-- SECTION 02 · SELECTED WORKS GALLERY -->
+    <!-- SECTION 02 · SELECTED WORKS & CREATION DOSSIER -->
     <section class="section-block" id="works">
       <div class="container">
         <div class="section-head reveal-up">
           <span class="section-kicker">02 — SELECTED WORKS</span>
-          <h2 class="section-title">精选交互作品集</h2>
-          <p class="section-sub">点击任意作品暗房封面，在暖奶油画册里查看完整创作脉络并继续试玩。</p>
+          <h2 class="section-title">代表作与创作手记</h2>
+          <p class="section-sub">上面是现场试玩，点开下方每件作品封面，翻阅「为什么做 · 怎么实现 · 这套思路怎么教给孩子」三段真实创作手记。</p>
         </div>
 
         <div class="works-gallery" id="works-gallery"></div>
       </div>
     </section>
 
-    <!-- SECTION 03 · YOUTH CREATIVE PRACTICE -->
+    <!-- SECTION 03 · OUR APPROACH TO CREATION (6-CARD PHILOSOPHY GRID) -->
+    <section class="section-block beliefs-section" id="beliefs">
+      <div class="container">
+        <div class="beliefs-top reveal-up">
+          <div>
+            <span class="section-kicker">03 — OUR APPROACH TO CREATION</span>
+            <h2 class="section-title">我相信的创意与成长</h2>
+          </div>
+          <p class="beliefs-motto">看见念头 · 守住审美 · 亲手造物</p>
+        </div>
+
+        <div class="beliefs-grid" id="beliefs-grid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 04 · YOUTH CREATIVE PRACTICE -->
     <section class="section-block" id="practice">
       <div class="container">
         <div class="section-head reveal-up">
-          <span class="section-kicker">03 — CREATIVE PRACTICE</span>
+          <span class="section-kicker">04 — CREATIVE PRACTICE</span>
           <h2 class="section-title">陪孩子把脑洞做成作品</h2>
-          <p class="section-sub">不贩卖焦虑，不做流水线刷题。点击卡片翻阅完整四阶段创作大纲与适配说明。</p>
+          <p class="section-sub">两条年龄轨道，不贩卖焦虑，不做流水线刷题。点开任意卡片翻阅完整四阶段创作大纲、孩子带走的可观察变化与适配说明。</p>
         </div>
 
         <div class="programs-grid" id="programs-grid"></div>
 
+        <!-- Honest Creative Directions Bridge (Explicitly marked as sample directions, never fake student works) -->
+        <div class="sub-block reveal-up">
+          <div class="sub-block-head">
+            <span class="sub-kicker">CREATIVE DIRECTIONS · 课程示范创作方向</span>
+            <p class="sub-note">具体主题完全由孩子自己的好奇心决定，以下 4 个方向帮你直观感受零基础孩子可以做出什么：</p>
+          </div>
+          <div class="directions-grid" id="directions-grid"></div>
+        </div>
+
+        <!-- NANA's 3-Step Real Crossover Timeline + 3 Upfront Parent Reassurances -->
+        <div class="trust-split reveal-up">
+          <div class="trust-panel">
+            <span class="sub-kicker">ABOUT NANA · 3 步真实跨界路径</span>
+            <ol class="journey-list" id="journey-list"></ol>
+          </div>
+
+          <div class="trust-panel">
+            <span class="sub-kicker">FOR PARENTS · 报名前最关心的 3 件事</span>
+            <div class="reassurance-list" id="reassurance-list"></div>
+          </div>
+        </div>
+
         <div class="meta-links reveal-up">
-          <button type="button" class="meta-pill" id="open-faq-btn">家长常问的 5 件事 ↗</button>
-          <button type="button" class="meta-pill" id="open-about-btn">关于 NANA 的跨界自述 ↗</button>
+          <button type="button" class="meta-pill" id="open-faq-btn">查看全部 5 条家长 FAQ ↗</button>
+          <button type="button" class="meta-pill" id="open-about-btn">阅读 NANA 完整自述 ↗</button>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 04 · GET IN TOUCH -->
+    <!-- SECTION 05 · GET IN TOUCH (REAL WECHAT QR + REAL DOUYIN QR) -->
     <section class="section-block connect-section" id="connect">
       <div class="container">
         <div class="connect-hero reveal-up">
-          <span class="section-kicker">04 — GET IN TOUCH</span>
+          <span class="section-kicker">05 — GET IN TOUCH</span>
           <h2 class="connect-display">Let's create<br/><em>something together.</em></h2>
-          <p class="connect-lead">作品交流或青少年小班课排期，随时轻声私信。</p>
+          <p class="connect-lead">作品交流，或了解小班课课次与近期排期，随时轻声私信。</p>
           <p class="observe-note">
-            还没打算报课也没关系——加微信备注「观察」或「看作品」，偶尔同步新做的交互小作品与不定期体验课预告，绝不群发推销。
+            不用提前学过编程或画画。加微信时可以直接告诉我孩子的年龄、平时爱折腾什么，我们一起聊聊适不适合、怎么起步；还没打算报课也没关系，备注「观察」或「看作品」就行，绝不群发推销。
           </p>
         </div>
 
-        <div class="connect-list reveal-up">
-          <div class="connect-item">
-            <div>
-              <span class="connect-label">个人微信</span>
-              <strong class="connect-val" id="wechat-value">微信号待补充</strong>
+        <div class="qr-cards-grid reveal-up">
+          <!-- WeChat Real QR Card -->
+          <article class="qr-connect-card">
+            <div class="qr-card-visual">
+              <button type="button" class="qr-zoom-trigger" data-open-qr="wechat" aria-label="放大查看微信二维码">
+                <img src="./assets/wechat-qr.jpg" alt="NANA 个人微信二维码" loading="lazy" />
+              </button>
             </div>
-            <div class="connect-ops">
-              <button type="button" class="btn-primary btn-sm" data-copy-wechat>复制</button>
-              <button type="button" class="btn-ghost btn-sm" data-open-qr>二维码</button>
+            <div class="qr-card-body">
+              <span class="connect-label">WECHAT · 个人微信</span>
+              <strong class="connect-val" id="wechat-name">Aaron🖤</strong>
+              <p class="qr-card-desc">微信扫一扫或长按识别，备注「作品」「创意课」或「观察」即可。</p>
+              <div class="qr-card-ops">
+                <button type="button" class="btn-primary btn-sm" data-open-qr="wechat">放大扫码 ↗</button>
+                <a class="btn-ghost btn-sm" href="./assets/wechat-qr.jpg" download="NANA-wechat-qr.jpg">保存原图 ↓</a>
+              </div>
             </div>
-          </div>
+          </article>
 
-          <div class="connect-item">
-            <div>
-              <span class="connect-label">抖音 · DOUYIN</span>
+          <!-- Douyin Real QR Card -->
+          <article class="qr-connect-card">
+            <div class="qr-card-visual is-dark-qr">
+              <button type="button" class="qr-zoom-trigger" data-open-qr="douyin" aria-label="放大查看抖音二维码">
+                <img src="./assets/douyin-qr.jpg?v=13.1" alt="Nana不只是设计师 抖音二维码" loading="lazy" />
+              </button>
+            </div>
+            <div class="qr-card-body">
+              <span class="connect-label">DOUYIN · 抖音日常更新</span>
               <strong class="connect-val" id="douyin-name">Nana不只是设计师</strong>
               <span class="connect-sub" id="douyin-id">抖音号 52255770987</span>
+              <p class="qr-card-desc">3D 专属 IP 形象 + 原声分享交互作品与青少年创意日常。</p>
+              <div class="qr-card-ops">
+                <button type="button" class="btn-primary btn-sm" data-copy-douyin>复制抖音号</button>
+                <button type="button" class="btn-ghost btn-sm" data-open-qr="douyin">放大码 ↗</button>
+                <a class="btn-ghost btn-sm" href="./assets/douyin-qr.jpg" download="NANA-douyin-qr.jpg">保存 ↓</a>
+              </div>
             </div>
-            <button type="button" class="btn-ghost btn-sm" data-copy-douyin>复制号</button>
-          </div>
+          </article>
         </div>
 
         <footer class="site-footer">
@@ -258,7 +314,7 @@
     </div>
   </dialog>
 
-  <!-- WeChat QR Modal -->
+  <!-- Dynamic QR Zoom Modal (WeChat / Douyin) -->
   <dialog class="cream-modal qr-modal" id="qr-dialog" aria-labelledby="qr-heading">
     <div class="cream-sheet qr-sheet">
       <div class="cream-bar">
@@ -266,20 +322,20 @@
         <button type="button" class="cream-close" id="qr-close">关闭 ×</button>
       </div>
       <div class="qr-inner">
-        <p class="qr-tip">长按识别或微信扫一扫，备注「作品」「创意课」或「观察」</p>
+        <p class="qr-tip" id="qr-tip">长按识别或微信扫一扫，备注「作品」「创意课」或「观察」</p>
         <div class="qr-frame" id="qr-frame">
-          <div class="qr-placeholder">
-            <span>微信二维码位</span>
-            <small>把二维码放到 assets/wechat-qr.png 并在 js/config.js 启用即可显示</small>
-          </div>
+          <img id="qr-modal-img" src="./assets/wechat-qr.jpg" alt="二维码放大预览" />
         </div>
-        <button type="button" class="cream-dark-btn" data-copy-wechat>一键复制微信号</button>
+        <div class="qr-modal-actions">
+          <a class="cream-dark-btn qr-download-link" id="qr-download-link" href="./assets/wechat-qr.jpg" download="NANA-wechat-qr.jpg">保存二维码原图 ↓</a>
+          <button type="button" class="cream-outline-btn" id="qr-copy-douyin-btn" data-copy-douyin style="display:none">一键复制抖音号</button>
+        </div>
       </div>
     </div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/app.js?v=12"></script>
+  <script type="module" src="./js/app.js?v=13.1"></script>
 </body>
 </html>
