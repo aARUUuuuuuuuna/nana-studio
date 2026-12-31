@@ -1,8 +1,8 @@
 import { SITE_CONFIG } from "./config.js?v=14";
-import { initMagneticStardust } from "./particles.js?v=12";
-import { playChime, playMusicBoxArp } from "./sound.js?v=12";
+import { initMagneticStardust } from "./particles.js?v=15";
+import { playChime } from "./sound.js?v=12";
 import { mountWorkToy } from "./toys.js?v=12";
-import { initWebGLCinemaStage } from "./webgl-stage.js?v=12";
+import { initWebGLCinemaStage } from "./webgl-stage.js?v=15";
 
 /* ==========================================================================
    Toast & Clipboard
@@ -36,7 +36,7 @@ async function copyText(text, msg) {
 }
 
 /* ==========================================================================
-   1. Magnetic Stardust + Exact-Box WebGL Parallax + Real Seedance 2.6 Videos
+   1. Ambient Stardust + True 2D Wave-Equation Water Surface
    ========================================================================== */
 const stardust = initMagneticStardust(document.getElementById("stardust-canvas"));
 const webglStage = initWebGLCinemaStage(
@@ -50,280 +50,185 @@ rippleToggleBtn?.addEventListener("click", () => {
   webglStage?.setRippleEnabled(on);
   rippleToggleBtn.classList.toggle("is-on", on);
   rippleToggleBtn.setAttribute("aria-pressed", String(on));
-  rippleToggleBtn.setAttribute("aria-label", on ? "关闭水面拖尾" : "开启水面拖尾");
+  rippleToggleBtn.setAttribute("aria-label", on ? "关闭水波光影" : "开启水波光影");
   const txt = rippleToggleBtn.querySelector(".toggle-text");
-  if (txt) txt.textContent = on ? "水面拖尾" : "拖尾已关";
+  if (txt) txt.textContent = on ? "水波光影" : "水波已关";
 });
 
 /* ==========================================================================
-   2. Real-Video 3-Act Character-Motion Theater (Scroll / Swipe / Click -> Live Video!)
+   2. Natural Vertical 3-Chapter Scroll Theater (ZERO scroll hijacking!)
+      Scrolling through Chapters 0 -> 1 -> 2 plays the real Seedance 2.6 MP4
+      AT THE EXACT SAME TIME the chapter copy enters/switches!
    ========================================================================== */
-function initRealVideoTheater() {
+function initScrollStoryTheater() {
   const stageEl = document.getElementById("stage");
   const plates = Array.from(document.querySelectorAll("[data-plate]"));
+  const chapters = Array.from(document.querySelectorAll(".story-chapter"));
+  const copies = Array.from(document.querySelectorAll(".chapter-copy"));
+  const progressBar = document.getElementById("hero-progress-bar");
+  const scrollHint = document.getElementById("scroll-hint");
+
   const videos = {};
   document.querySelectorAll(".trans-video").forEach((v) => {
     videos[v.dataset.trans] = v;
   });
-  const copies = Array.from(document.querySelectorAll(".scene-copy"));
-  const dots = Array.from(document.querySelectorAll(".scene-dot"));
-  const nextCueBtn = document.getElementById("next-cue");
-  const progressBar = document.getElementById("hero-progress-bar");
-  const hitSurface = document.getElementById("stage-hit-surface");
-  const sigSub = document.getElementById("sig-sub");
 
-  const maxAct = SITE_CONFIG.hero.scenes.length - 1;
-  let currentAct = 0;
-  let isBusy = false;
-  let settledAt = performance.now();
+  if (!stageEl || chapters.length === 0) return;
 
-  const SIG_TEXTS = [
-    "滑动页面或轻点画面，看 NANA 动起来",
-    "向下继续滑动，看两只小黑猫跃上发光斜塔",
-    "向上滑可倒放重温，再向下滑进入作品展厅",
-  ];
+  let currentScene = 0;
+  let activeVid = null;
+  let activeToken = 0;
+  let safetyTimer = null;
 
-  function syncTopNavBrand() {
-    document.body.classList.toggle("is-scene-0-top", currentAct === 0 && window.scrollY < 40);
-  }
-  window.addEventListener("scroll", syncTopNavBrand, { passive: true });
-
-  function hideAllVideos() {
-    Object.values(videos).forEach((v) => {
-      v.classList.remove("is-playing");
+  function stopActiveVideo() {
+    clearTimeout(safetyTimer);
+    safetyTimer = null;
+    if (activeVid) {
+      activeVid.onended = null;
+      activeVid.onerror = null;
+      activeVid.classList.remove("is-playing");
       try {
-        v.pause();
+        activeVid.pause();
       } catch {}
-    });
-  }
-
-  function applyActUI(idx, { showCopy = true } = {}) {
-    currentAct = idx;
-    stageEl?.setAttribute("data-scene", String(idx));
-    stageEl?.setAttribute("aria-busy", String(isBusy));
-    syncTopNavBrand();
-
-    plates.forEach((img, i) => img.classList.toggle("is-active", i === idx));
-    webglStage?.setScene(idx);
-
-    copies.forEach((article) => {
-      const active = showCopy && Number(article.dataset.forScene) === idx;
-      article.classList.toggle("is-active", active);
-      article.setAttribute("aria-hidden", String(!active));
-    });
-
-    dots.forEach((dot, i) => {
-      const active = i === idx;
-      dot.classList.toggle("is-active", active);
-      dot.setAttribute("aria-selected", String(active));
-      if (active) dot.setAttribute("aria-current", "step");
-      else dot.removeAttribute("aria-current");
-    });
-
-    if (progressBar) {
-      const ratio = idx === 0 ? 0.06 : idx === 1 ? 0.5 : 1;
-      progressBar.style.transform = `scaleX(${ratio})`;
+      activeVid = null;
     }
+  }
 
-    if (nextCueBtn) {
-      nextCueBtn.textContent = isBusy
-        ? "NANA 正在演绎中…"
-        : idx < maxAct
-        ? "滑动或点击继续 ↓"
-        : "进入作品展厅 ↓";
+  function syncCopyVisibility(sceneIdx) {
+    copies.forEach((el) => {
+      const active = Number(el.dataset.forScene) === sceneIdx;
+      el.classList.toggle("is-active", active);
+      el.setAttribute("aria-hidden", String(!active));
+    });
+  }
+
+  function setRestingPlate(sceneIdx) {
+    plates.forEach((img, i) => img.classList.toggle("is-active", i === sceneIdx));
+    webglStage?.setScene(sceneIdx);
+  }
+
+  function transitionToScene(targetIdx) {
+    if (targetIdx === currentScene || targetIdx < 0 || targetIdx > 2) return;
+
+    const fromIdx = currentScene;
+    currentScene = targetIdx;
+    const token = ++activeToken;
+
+    // 1. SIMULTANEOUSLY switch content + glide character-stage + update scene state!
+    stageEl.setAttribute("data-scene", String(targetIdx));
+    syncCopyVisibility(targetIdx);
+
+    // 2. Pick matching real Seedance 2.6 transition video (direct adjacent, or nearest directional transition if user flick-scrolled 0->2 or 2->0!)
+    let transKey = `${fromIdx}->${targetIdx}`;
+    if (!videos[transKey]) {
+      transKey = targetIdx > fromIdx ? "1->2" : "1->0";
     }
+    const vid = videos[transKey];
 
-    if (sigSub) sigSub.textContent = SIG_TEXTS[idx] || SIG_TEXTS[0];
-  }
-
-  function scrollToWorks() {
-    revealAllImmediately();
-    document.getElementById("works")?.scrollIntoView({ behavior: "smooth" });
-  }
-
-  function transitionToAct(targetIdx, { forceInstant = false } = {}) {
-    if (targetIdx < 0 || targetIdx > maxAct || targetIdx === currentAct) return;
-    if (isBusy && !forceInstant) return;
-
-    const key = `${currentAct}->${targetIdx}`;
-    const vid = !forceInstant ? videos[key] : null;
+    stopActiveVideo();
 
     if (!vid) {
-      hideAllVideos();
+      setRestingPlate(targetIdx);
       webglStage?.setPaused(false);
-      isBusy = false;
-      applyActUI(targetIdx, { showCopy: true });
-      settledAt = performance.now();
+      stageEl.setAttribute("aria-busy", "false");
       return;
     }
 
-    isBusy = true;
-    stageEl?.setAttribute("aria-busy", "true");
-    copies.forEach((c) => {
-      c.classList.remove("is-active");
-      c.setAttribute("aria-hidden", "true");
-    });
-    stageEl?.setAttribute("data-scene", String(targetIdx));
-    if (nextCueBtn) nextCueBtn.textContent = "NANA 正在演绎中…";
-    if (progressBar) {
-      const ratio = targetIdx === 0 ? 0.06 : targetIdx === 1 ? 0.5 : 1;
-      progressBar.style.transform = `scaleX(${ratio})`;
-    }
-
-    hideAllVideos();
+    // Keep resting plate ready underneath target so there's zero flash on video handoff
+    const startPlateIdx = Number(transKey.split("->")[0]);
+    plates.forEach((img, i) => img.classList.toggle("is-active", i === startPlateIdx));
     webglStage?.setPaused(true);
+    stageEl.setAttribute("aria-busy", "true");
 
-    if (targetIdx > currentAct) playMusicBoxArp();
-    else playChime(3, 0.05);
-
-    let finished = false;
-    let safetyTimer = null;
-
-    const complete = () => {
-      if (finished) return;
-      finished = true;
+    activeVid = vid;
+    const finish = () => {
+      if (token !== activeToken) return;
       clearTimeout(safetyTimer);
+      safetyTimer = null;
       vid.onended = null;
       vid.onerror = null;
 
-      plates.forEach((img, i) => img.classList.toggle("is-active", i === targetIdx));
-      webglStage?.setScene(targetIdx);
+      setRestingPlate(targetIdx);
       webglStage?.setPaused(false);
-
-      isBusy = false;
-      applyActUI(targetIdx, { showCopy: true });
-      settledAt = performance.now();
+      stageEl.setAttribute("aria-busy", "false");
 
       setTimeout(() => {
-        vid.classList.remove("is-playing");
-      }, 80);
+        if (token === activeToken) {
+          vid.classList.remove("is-playing");
+          if (activeVid === vid) activeVid = null;
+        }
+      }, 90);
     };
 
-    vid.onended = complete;
-    vid.onerror = complete;
+    vid.onended = finish;
+    vid.onerror = finish;
     try {
       vid.currentTime = 0;
     } catch {}
     vid.classList.add("is-playing");
 
-    safetyTimer = setTimeout(complete, 4800);
+    safetyTimer = setTimeout(finish, 4600);
 
-    const playPromise = vid.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(complete);
+    const p = vid.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(finish);
     }
   }
 
-  hitSurface?.addEventListener("click", () => {
-    if (isBusy) return;
-    if (currentAct < maxAct) transitionToAct(currentAct + 1);
-    else scrollToWorks();
-  });
+  // Continuous natural scroll listener (ZERO preventDefault, 100% native browser scrolling!)
+  let scrollRaf = 0;
+  function updateFromScroll() {
+    scrollRaf = 0;
+    const rect = stageEl.getBoundingClientRect();
+    const vh = window.innerHeight || 1;
+    const scrollable = Math.max(1, rect.height - vh);
+    const scrolled = Math.max(0, Math.min(scrollable, -rect.top));
+    const progress = scrolled / scrollable; // 0 at top of Chapter 1 -> 1 at bottom of Chapter 3
 
-  nextCueBtn?.addEventListener("click", () => {
-    if (isBusy) return;
-    if (currentAct < maxAct) transitionToAct(currentAct + 1);
-    else scrollToWorks();
-  });
+    // Smooth 2px bottom progress line
+    if (progressBar) {
+      progressBar.style.transform = `scaleX(${Math.max(0.04, progress)})`;
+    }
 
-  dots.forEach((dot) => {
-    dot.addEventListener("click", () => {
-      const target = Number(dot.dataset.goto);
-      const isAdjacent = Math.abs(target - currentAct) === 1;
-      transitionToAct(target, { forceInstant: !isAdjacent });
-    });
-  });
+    // Fade out opening scroll hint smoothly as user begins scrolling
+    if (scrollHint) {
+      scrollHint.classList.toggle("is-hidden", scrolled > vh * 0.14);
+    }
+
+    // Show top-left brand wordmark cleanly once user scrolls slightly
+    document.body.classList.toggle("is-scene-0-top", scrolled < vh * 0.15);
+
+    // Determine which of the 3 vertical chapters owns the viewport center
+    // progress 0.00..0.28 -> Scene 0 | 0.28..0.72 -> Scene 1 | 0.72..1.00 -> Scene 2
+    // Add tiny hysteresis around boundaries so micro-jitter never thrashes video transitions
+    let desired = currentScene;
+    if (progress < 0.24) desired = 0;
+    else if (progress > 0.30 && progress < 0.69) desired = 1;
+    else if (progress > 0.75) desired = 2;
+
+    if (desired !== currentScene) {
+      transitionToScene(desired);
+    }
+  }
+
+  function scheduleScrollUpdate() {
+    if (!scrollRaf) {
+      scrollRaf = requestAnimationFrame(updateFromScroll);
+    }
+  }
+
+  window.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
+  window.addEventListener("resize", scheduleScrollUpdate, { passive: true });
 
   document.getElementById("back-to-top")?.addEventListener("click", (e) => {
     e.preventDefault();
     window.scrollTo({ top: 0, behavior: "smooth" });
-    setTimeout(() => transitionToAct(0, { forceInstant: true }), 260);
   });
 
-  window.addEventListener(
-    "wheel",
-    (e) => {
-      if (document.querySelector("dialog[open]")) return;
-      if (window.scrollY > 12) return;
-
-      const dy = e.deltaY;
-      if (Math.abs(dy) < 10) return;
-
-      const now = performance.now();
-      if (dy > 0) {
-        if (currentAct < maxAct) {
-          e.preventDefault();
-          if (!isBusy) transitionToAct(currentAct + 1);
-        } else if (isBusy || now - settledAt < 650) {
-          e.preventDefault();
-        }
-      } else {
-        if (currentAct > 0) {
-          e.preventDefault();
-          if (!isBusy) transitionToAct(currentAct - 1);
-        }
-      }
-    },
-    { passive: false }
-  );
-
-  let tStartX = 0;
-  let tStartY = 0;
-  let tActive = false;
-
-  stageEl?.addEventListener(
-    "touchstart",
-    (e) => {
-      if (e.touches.length !== 1 || window.scrollY > 12) {
-        tActive = false;
-        return;
-      }
-      tStartX = e.touches[0].clientX;
-      tStartY = e.touches[0].clientY;
-      tActive = true;
-    },
-    { passive: true }
-  );
-
-  stageEl?.addEventListener(
-    "touchmove",
-    (e) => {
-      if (!tActive || window.scrollY > 12) return;
-      const dy = e.touches[0].clientY - tStartY;
-      if ((dy < -10 && currentAct < maxAct) || (dy > 10 && currentAct > 0)) {
-        e.preventDefault();
-      }
-    },
-    { passive: false }
-  );
-
-  stageEl?.addEventListener(
-    "touchend",
-    (e) => {
-      if (!tActive) return;
-      tActive = false;
-      const dx = e.changedTouches[0].clientX - tStartX;
-      const dy = e.changedTouches[0].clientY - tStartY;
-
-      if (Math.abs(dy) > 38 && Math.abs(dy) >= Math.abs(dx)) {
-        if (dy < 0 && currentAct < maxAct) {
-          transitionToAct(currentAct + 1);
-          return;
-        }
-        if (dy > 0 && currentAct > 0) {
-          transitionToAct(currentAct - 1);
-          return;
-        }
-      }
-      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        if (dx < 0 && currentAct < maxAct) transitionToAct(currentAct + 1);
-        else if (dx > 0 && currentAct > 0) transitionToAct(currentAct - 1);
-      }
-    },
-    { passive: true }
-  );
-
-  applyActUI(0, { showCopy: true });
+  // Initial sync
+  setRestingPlate(0);
+  syncCopyVisibility(0);
+  updateFromScroll();
 }
 
 /* ==========================================================================
@@ -538,7 +443,6 @@ function revealAllImmediately() {
 }
 
 function initPageContent() {
-  // 1) 6-Card Philosophy Grid (#beliefs)
   const beliefsGrid = document.getElementById("beliefs-grid");
   SITE_CONFIG.beliefs.forEach((item) => {
     const card = document.createElement("article");
@@ -552,7 +456,6 @@ function initPageContent() {
     beliefsGrid?.appendChild(card);
   });
 
-  // 2) Two-Track Program Cards (#practice)
   const progGrid = document.getElementById("programs-grid");
   SITE_CONFIG.programs.forEach((prog) => {
     const card = document.createElement("button");
@@ -595,7 +498,6 @@ function initPageContent() {
     });
   });
 
-  // Contacts & Dynamic WeChat / Douyin QR Zoom Lightbox
   const wechatNameEl = document.getElementById("wechat-name");
   const douyinNameEl = document.getElementById("douyin-name");
   const douyinIdEl = document.getElementById("douyin-id");
@@ -655,6 +557,6 @@ function initPageContent() {
   onScroll();
 }
 
-initRealVideoTheater();
+initScrollStoryTheater();
 initPlayableWorks();
 initPageContent();

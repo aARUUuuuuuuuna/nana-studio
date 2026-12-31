@@ -7,10 +7,10 @@
   <title>NANA — 交互作品与青少年创意实践</title>
   <meta name="description" content="NANA 个人独立站｜用 AI 做有情感与文化温度的交互作品，陪孩子把天马行空的念头做成能互动的作品。" />
   <link rel="preload" href="./assets/scenes/scene-01.jpg" as="image" fetchpriority="high" />
-  <link rel="stylesheet" href="./styles.css?v=14" />
+  <link rel="stylesheet" href="./styles.css?v=15" />
 </head>
 <body class="is-scene-0-top">
-  <!-- Subtle Magnetic Stardust Field -->
+  <!-- Quiet Ambient Stardust Field -->
   <canvas id="stardust-canvas" class="stardust-canvas" aria-hidden="true"></canvas>
 
   <!-- Minimal Floating Top Header (4 crisp links only) -->
@@ -27,107 +27,111 @@
   </header>
 
   <!-- ======================================================================
-       OPENING · FULL-BLEED REAL SEEDANCE 2.6 CHARACTER-MOTION 3-ACT THEATER
-       Scroll / Swipe / Click anywhere -> NANA herself moves in real video!
+       OPENING · 3 VERTICALLY DISTRIBUTED SCROLL CHAPTERS (300dvh, ZERO HIJACK!)
+       Scroll naturally down -> Chapter copy scrolls in AT THE EXACT SAME TIME
+       NANA's Seedance 2.6 character transition videos play!
        ====================================================================== -->
-  <section class="hero-stage" id="stage" data-scene="0" aria-busy="false" aria-label="NANA 三幕人物动态剧场">
-    <div class="character-stage" id="character-stage" aria-hidden="true">
-      <img src="./assets/scenes/scene-01.jpg" alt="NANA 第 1 幕" class="plate-img is-active" data-plate="0" draggable="false" loading="eager" />
-      <img src="./assets/scenes/scene-02.jpg" alt="NANA 第 2 幕" class="plate-img" data-plate="1" draggable="false" />
-      <img src="./assets/scenes/scene-03.jpg" alt="NANA 第 3 幕" class="plate-img" data-plate="2" draggable="false" />
+  <section class="story-flow" id="stage" data-scene="0" aria-busy="false" aria-label="NANA 三幕纵深互动剧场">
+    <!-- Sticky Full-Bleed Visual Stage pinned while scrolling through the 3 vertical chapters -->
+    <div class="story-sticky-stage">
+      <div class="character-stage" id="character-stage" aria-hidden="true">
+        <img src="./assets/scenes/scene-01.jpg" alt="NANA 第 1 幕" class="plate-img is-active" data-plate="0" draggable="false" loading="eager" />
+        <img src="./assets/scenes/scene-02.jpg" alt="NANA 第 2 幕" class="plate-img" data-plate="1" draggable="false" />
+        <img src="./assets/scenes/scene-03.jpg" alt="NANA 第 3 幕" class="plate-img" data-plate="2" draggable="false" />
 
-      <canvas id="hero-webgl" class="hero-webgl"></canvas>
+        <!-- True 2D Shallow-Water Wave Equation WebGL Surface + 2.5D Depth Parallax -->
+        <canvas id="hero-webgl" class="hero-webgl"></canvas>
 
-      <video class="trans-video" data-trans="0->1" src="./assets/videos/cover-01.mp4" muted playsinline preload="auto"></video>
-      <video class="trans-video" data-trans="1->0" src="./assets/videos/cover-01-reverse.mp4" muted playsinline preload="auto"></video>
-      <video class="trans-video" data-trans="1->2" src="./assets/videos/cover-02.mp4" muted playsinline preload="auto"></video>
-      <video class="trans-video" data-trans="2->1" src="./assets/videos/cover-02-reverse.mp4" muted playsinline preload="auto"></video>
+        <!-- 4 Real Seedance 2.6 Character Transition Videos (auto-play forward & reverse as chapters scroll!) -->
+        <video class="trans-video" data-trans="0->1" src="./assets/videos/cover-01.mp4" muted playsinline preload="auto"></video>
+        <video class="trans-video" data-trans="1->0" src="./assets/videos/cover-01-reverse.mp4" muted playsinline preload="auto"></video>
+        <video class="trans-video" data-trans="1->2" src="./assets/videos/cover-02.mp4" muted playsinline preload="auto"></video>
+        <video class="trans-video" data-trans="2->1" src="./assets/videos/cover-02-reverse.mp4" muted playsinline preload="auto"></video>
+      </div>
+
+      <div class="stage-scrim" aria-hidden="true"></div>
+
+      <!-- Subtle Water Ripple Toggle -->
+      <button type="button" class="motion-toggle is-on" id="ripple-toggle" aria-pressed="true" aria-label="关闭水波光影">
+        <span class="spark-icon" aria-hidden="true">✦</span>
+        <span class="toggle-text">水波光影</span>
+      </button>
+
+      <!-- Subtle Vertical Chapter Progress Line (bottom 2px) -->
+      <div class="hero-progress" aria-hidden="true">
+        <i id="hero-progress-bar"></i>
+      </div>
     </div>
 
-    <div class="stage-scrim" aria-hidden="true"></div>
-
-    <button type="button" class="stage-hit-surface" id="stage-hit-surface" tabindex="-1" aria-label="触发人物动态进入下一幕"></button>
-
-    <button type="button" class="motion-toggle is-on" id="ripple-toggle" aria-pressed="true" aria-label="关闭水面拖尾">
-      <span class="spark-icon" aria-hidden="true">✦</span>
-      <span class="toggle-text">水面拖尾</span>
-    </button>
-
-    <!-- ACT 02 COPY (Single source of truth for About NANA) -->
-    <article class="scene-copy about-copy" data-for-scene="1" aria-hidden="true">
-      <p class="stagger-line copy-kicker" style="--line-delay: 0ms">ACT 02 — ABOUT NANA</p>
-      <h2 class="stagger-line copy-display" style="--line-delay: 70ms">让每一个天马行空的念头，</h2>
-      <h2 class="stagger-line copy-display accent-line" style="--line-delay: 140ms">有迹可循，有物可依。</h2>
-      <p class="stagger-line copy-role" style="--line-delay: 210ms">独立 AI 交互创作者 · 青少年 AI 创意陪伴</p>
-      <div class="copy-bio">
-        <p class="stagger-line" style="--line-delay: 280ms">零美术基础跨界自学，从空间视觉走到 AI 交互创作。</p>
-        <p class="stagger-line" style="--line-delay: 350ms">常年粉发、爱黑猫，擅长把声音、牵挂与蒙古文化温度，</p>
-        <p class="stagger-line" style="--line-delay: 420ms">做成伸手一碰就会回应人的真实作品。</p>
-      </div>
-      <div class="stagger-line copy-tags" style="--line-delay: 490ms">
-        <span>Vibe Coding</span>
-        <span>声音与光影交互</span>
-        <span>ESP32 硬件</span>
-        <span>文化温度</span>
-      </div>
-      <div class="stagger-line copy-links" style="--line-delay: 560ms">
-        <a href="#works" class="inline-cta">试玩交互作品 ↗</a>
-        <button type="button" class="inline-subtle-btn" id="hero-about-btn">完整自述</button>
-      </div>
-    </article>
-
-    <!-- ACT 03 COPY -->
-    <article class="scene-copy practice-copy" data-for-scene="2" aria-hidden="true">
-      <p class="stagger-line copy-kicker" style="--line-delay: 0ms">ACT 03 — YOUTH CREATIVE PRACTICE</p>
-      <h2 class="stagger-line copy-display" style="--line-delay: 70ms">孩子负责天马行空，</h2>
-      <h2 class="stagger-line copy-display accent-line" style="--line-delay: 140ms">我们一起做成能玩的作品。</h2>
-      <ol class="practice-timeline">
-        <li class="stagger-line" style="--line-delay: 210ms">
-          <span class="tl-step">STAGE 01</span>
-          <strong>捕获念头</strong>
-          <small>把孩子的奇思妙想画成手稿与故事分镜</small>
-        </li>
-        <li class="stagger-line" style="--line-delay: 280ms">
-          <span class="tl-step">STAGE 02</span>
-          <strong>审美定调</strong>
-          <small>挑色彩、定光影，拒绝粗糙默认模板</small>
-        </li>
-        <li class="stagger-line" style="--line-delay: 350ms">
-          <span class="tl-step">STAGE 03</span>
-          <strong>交互搭建</strong>
-          <small>用 AI 协作加入点击、声音与实时反馈</small>
-        </li>
-        <li class="stagger-line" style="--line-delay: 420ms">
-          <span class="tl-step">STAGE 04</span>
-          <strong>发布讲述</strong>
-          <small>产出带独立链接的原创可玩交互作品</small>
-        </li>
-      </ol>
-      <div class="stagger-line copy-links" style="--line-delay: 490ms">
-        <a href="#works" class="inline-cta">进入作品展厅 ↓</a>
-        <a href="#practice" class="inline-subtle-btn">了解小班课 ↗</a>
-      </div>
-    </article>
-
-    <a href="#works" class="skip-story">跳过开场 ›</a>
-
-    <footer class="hero-footer">
-      <div class="hero-sig">
-        <strong>NANA</strong>
-        <span id="sig-sub">滑动页面或轻点画面，看 NANA 动起来</span>
+    <!-- 3 VERTICALLY STACKED NATURAL SCROLL CHAPTERS (each 100dvh, zero scroll lock!) -->
+    <div class="story-chapters">
+      <!-- CHAPTER 01 · Pure Art Opening -->
+      <div class="story-chapter chapter-01" id="chapter-0" data-chapter="0">
+        <div class="scroll-hint" id="scroll-hint">
+          <span>向下滑动 · 看 NANA 与小黑猫动起来</span>
+          <i class="scroll-arrow" aria-hidden="true">↓</i>
+        </div>
       </div>
 
-      <div class="scene-dots" role="tablist" aria-label="场景进度">
-        <button type="button" class="scene-dot is-active" role="tab" aria-selected="true" aria-current="step" data-goto="0">01</button>
-        <button type="button" class="scene-dot" role="tab" aria-selected="false" data-goto="1">02</button>
-        <button type="button" class="scene-dot" role="tab" aria-selected="false" data-goto="2">03</button>
+      <!-- CHAPTER 02 · About NANA (scrolls in while cover-01.mp4 plays & NANA glides left!) -->
+      <div class="story-chapter chapter-02" id="chapter-1" data-chapter="1">
+        <article class="chapter-copy about-copy" data-for-scene="1">
+          <p class="stagger-line copy-kicker" style="--line-delay: 0ms">ACT 02 — ABOUT NANA</p>
+          <h2 class="stagger-line copy-display" style="--line-delay: 70ms">让每一个天马行空的念头，</h2>
+          <h2 class="stagger-line copy-display accent-line" style="--line-delay: 140ms">有迹可循，有物可依。</h2>
+          <p class="stagger-line copy-role" style="--line-delay: 210ms">独立 AI 交互创作者 · 青少年 AI 创意陪伴</p>
+          <div class="copy-bio">
+            <p class="stagger-line" style="--line-delay: 280ms">零美术基础跨界自学，从空间视觉走到 AI 交互创作。</p>
+            <p class="stagger-line" style="--line-delay: 350ms">常年粉发、爱黑猫，擅长把声音、牵挂与蒙古文化温度，</p>
+            <p class="stagger-line" style="--line-delay: 420ms">做成伸手一碰就会回应人的真实作品。</p>
+          </div>
+          <div class="stagger-line copy-tags" style="--line-delay: 490ms">
+            <span>Vibe Coding</span>
+            <span>声音与光影交互</span>
+            <span>ESP32 硬件</span>
+            <span>文化温度</span>
+          </div>
+          <div class="stagger-line copy-links" style="--line-delay: 560ms">
+            <a href="#works" class="inline-cta">试玩交互作品 ↗</a>
+            <button type="button" class="inline-subtle-btn" id="hero-about-btn">完整自述</button>
+          </div>
+        </article>
       </div>
 
-      <button type="button" class="next-cue" id="next-cue">滑动或点击继续 ↓</button>
-    </footer>
-
-    <div class="hero-progress" aria-hidden="true">
-      <i id="hero-progress-bar"></i>
+      <!-- CHAPTER 03 · Youth Creative Practice (scrolls in while cover-02.mp4 plays & NANA glides right!) -->
+      <div class="story-chapter chapter-03" id="chapter-2" data-chapter="2">
+        <article class="chapter-copy practice-copy" data-for-scene="2">
+          <p class="stagger-line copy-kicker" style="--line-delay: 0ms">ACT 03 — YOUTH CREATIVE PRACTICE</p>
+          <h2 class="stagger-line copy-display" style="--line-delay: 70ms">孩子负责天马行空，</h2>
+          <h2 class="stagger-line copy-display accent-line" style="--line-delay: 140ms">我们一起做成能玩的作品。</h2>
+          <ol class="practice-timeline">
+            <li class="stagger-line" style="--line-delay: 210ms">
+              <span class="tl-step">STAGE 01</span>
+              <strong>捕获念头</strong>
+              <small>把孩子的奇思妙想画成手稿与故事分镜</small>
+            </li>
+            <li class="stagger-line" style="--line-delay: 280ms">
+              <span class="tl-step">STAGE 02</span>
+              <strong>审美定调</strong>
+              <small>挑色彩、定光影，拒绝粗糙默认模板</small>
+            </li>
+            <li class="stagger-line" style="--line-delay: 350ms">
+              <span class="tl-step">STAGE 03</span>
+              <strong>交互搭建</strong>
+              <small>用 AI 协作加入点击、声音与实时反馈</small>
+            </li>
+            <li class="stagger-line" style="--line-delay: 420ms">
+              <span class="tl-step">STAGE 04</span>
+              <strong>发布讲述</strong>
+              <small>产出带独立链接的原创可玩交互作品</small>
+            </li>
+          </ol>
+          <div class="stagger-line copy-links" style="--line-delay: 490ms">
+            <a href="#works" class="inline-cta">进入作品展厅 ↓</a>
+            <a href="#practice" class="inline-subtle-btn">了解小班课 ↗</a>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -136,7 +140,7 @@
        01 Playable Works  ->  02 6-Card Beliefs  ->  03 2-Track Practice  ->  04 QR Connect
        ====================================================================== -->
   <main class="content-flow">
-    <!-- SECTION 01 · PLAYABLE SELECTED WORKS (Merged Lab + Works into ONE) -->
+    <!-- SECTION 01 · PLAYABLE SELECTED WORKS -->
     <section class="section-block playground-section" id="works">
       <div class="container">
         <div class="section-head reveal-up">
@@ -181,7 +185,7 @@
       </div>
     </section>
 
-    <!-- SECTION 03 · YOUTH CREATIVE PRACTICE (Clean 2-Track Cards + 1 Quiet FAQ Link) -->
+    <!-- SECTION 03 · YOUTH CREATIVE PRACTICE -->
     <section class="section-block" id="practice">
       <div class="container">
         <div class="section-head reveal-up">
@@ -287,6 +291,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/app.js?v=14"></script>
+  <script type="module" src="./js/app.js?v=15"></script>
 </body>
 </html>

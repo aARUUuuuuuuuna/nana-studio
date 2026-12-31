@@ -170,11 +170,29 @@ body {
 }
 
 /* ==========================================================================
-   PART 1 · FULL-BLEED REAL SEEDANCE 2.6 CHARACTER-MOTION 3-ACT THEATER
+   PART 1 · 3-CHAPTER VERTICAL SCROLL THEATER (300dvh, ZERO SCROLL HIJACK!)
+   Sticky character stage plays Seedance 2.6 MP4s AT THE SAME TIME as
+   vertically distributed Chapter 01 -> 02 -> 03 content scrolls naturally!
    ========================================================================== */
 
-.hero-stage {
+.story-flow {
   position: relative;
+  width: 100%;
+  height: 300dvh;
+  min-height: 1860px;
+  background: var(--night);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.story-flow *::selection {
+  background: transparent;
+}
+
+.story-sticky-stage {
+  position: sticky;
+  top: 0;
   width: 100%;
   height: 100dvh;
   min-height: 620px;
@@ -183,16 +201,10 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
+  z-index: 2;
 }
 
-.hero-stage *::selection {
-  background: transparent;
-}
-
-/* Exact 9:16 Character Stage (1:1 shared pixel box for stills, WebGL & all 4 real MP4s!) */
+/* Exact 9:16 Character Stage (1:1 shared pixel box for stills, real-water WebGL & all 4 MP4s) */
 .character-stage {
   position: absolute;
   left: 50%;
@@ -202,17 +214,17 @@ body {
   z-index: 2;
   transform-origin: center top;
   transform: translateX(-50%);
-  transition: transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1.65s cubic-bezier(0.22, 1, 0.36, 1);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
 }
 
 @media (max-width: 859px) {
-  .hero-stage[data-scene="1"] .character-stage {
-    transform: translateX(-50%) translateY(-10px) scale(0.92);
+  .story-flow[data-scene="1"] .character-stage {
+    transform: translateX(-50%) translateY(-10px) scale(0.9);
   }
 
-  .hero-stage[data-scene="2"] .character-stage {
+  .story-flow[data-scene="2"] .character-stage {
     transform: translateX(-50%) translateY(-10px) scale(0.76);
   }
 }
@@ -231,15 +243,15 @@ body {
     mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
   }
 
-  .hero-stage[data-scene="0"] .character-stage {
+  .story-flow[data-scene="0"] .character-stage {
     transform: translateX(0);
   }
 
-  .hero-stage[data-scene="1"] .character-stage {
+  .story-flow[data-scene="1"] .character-stage {
     transform: translateX(-21vw);
   }
 
-  .hero-stage[data-scene="2"] .character-stage {
+  .story-flow[data-scene="2"] .character-stage {
     transform: translateX(21vw);
   }
 }
@@ -318,8 +330,8 @@ body {
 }
 
 @media (max-width: 859px) {
-  .hero-stage[data-scene="1"] .stage-scrim,
-  .hero-stage[data-scene="2"] .stage-scrim {
+  .story-flow[data-scene="1"] .stage-scrim,
+  .story-flow[data-scene="2"] .stage-scrim {
     background: linear-gradient(
       180deg,
       rgba(5, 9, 21, 0.34) 0%,
@@ -332,17 +344,7 @@ body {
   }
 }
 
-.stage-hit-surface {
-  position: absolute;
-  inset: 0;
-  z-index: 8;
-  background: transparent;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-}
-
-/* Top-Right Floating Water-Ripple Toggle (Wenting Motion Toggle) */
+/* Top-Right Floating Water-Ripple Toggle */
 .motion-toggle {
   position: absolute;
   top: calc(58px + env(safe-area-inset-top, 0px));
@@ -397,78 +399,89 @@ body {
   }
 }
 
-/* Poetic Whisper Caption when user clicks/touches 3D orb / kittens / arched window */
-.object-whisper {
-  position: absolute;
-  left: 50%;
-  bottom: calc(134px + env(safe-area-inset-bottom, 0px));
-  transform: translate(-50%, 10px);
-  z-index: 18;
-  padding: 9px 18px;
-  border-radius: 999px;
-  background: rgba(9, 15, 34, 0.86);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(235, 201, 138, 0.45);
-  color: #f9ebd0;
-  font-family: var(--serif);
-  font-size: 0.82rem;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  max-width: calc(100vw - 36px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.35s var(--ease-expo), transform 0.4s var(--ease-expo);
-}
-
-.object-whisper.is-visible {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
 /* ==========================================================================
-   STAGGERED 70ms CHOREOGRAPHED ACT COPY (ACTS 02 & 03 ONLY — ACT 01 IS PURE ART!)
+   VERTICALLY DISTRIBUTED 3 CHAPTERS SCROLLING IN SYNC WITH CHARACTER VIDEOS
    ========================================================================== */
 
-.scene-copy {
-  position: absolute;
+.story-chapters {
+  position: relative;
   z-index: 12;
+  margin-top: -100dvh;
   pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.35s ease, visibility 0.35s ease;
 }
 
-.scene-copy.is-active {
+.story-chapter {
+  height: 100dvh;
+  min-height: 620px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 20px calc(28px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+.scroll-hint {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(7, 12, 27, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  color: var(--night-mid);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.scroll-hint.is-hidden {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.scroll-arrow {
+  font-style: normal;
+  color: var(--sakura);
+  animation: gentleBob 1.9s ease-in-out infinite;
+}
+
+@keyframes gentleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+.chapter-copy {
+  width: 100%;
+  max-width: 470px;
   pointer-events: auto;
-  opacity: 1;
-  visibility: visible;
+  opacity: 0.25;
+  transform: translateY(14px);
+  transition: opacity 0.55s var(--ease-expo), transform 0.65s var(--ease-expo);
 }
 
-.scene-copy .stagger-line {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 0.65s var(--ease-expo) var(--line-delay, 0ms),
-    transform 0.72s var(--ease-expo) var(--line-delay, 0ms);
-}
-
-.scene-copy.is-active .stagger-line {
+.chapter-copy.is-active {
   opacity: 1;
   transform: translateY(0);
 }
 
-/* Mobile Docking at Lower Scrim */
-@media (max-width: 859px) {
-  .scene-copy {
-    left: 20px;
-    right: 20px;
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-  }
+.chapter-copy .stagger-line {
+  opacity: 0.35;
+  transform: translateY(12px);
+  transition:
+    opacity 0.55s var(--ease-expo) var(--line-delay, 0ms),
+    transform 0.62s var(--ease-expo) var(--line-delay, 0ms);
+}
 
+.chapter-copy.is-active .stagger-line {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 859px) {
   .copy-bio p {
-    font-size: 0.78rem;
+    font-size: 0.79rem;
     line-height: 1.62;
   }
 
@@ -489,24 +502,26 @@ body {
   }
 }
 
-/* Desktop Full-Bleed Asymmetric Choreography:
-   Act 02: NANA glides LEFT, copy cascades RIGHT
-   Act 03: NANA glides RIGHT, timeline cascades LEFT */
+/* Desktop Vertical Asymmetric Choreography:
+   Chapter 02: NANA glides LEFT, About copy scrolls naturally on RIGHT
+   Chapter 03: NANA glides RIGHT, Practice copy scrolls naturally on LEFT */
 @media (min-width: 860px) {
-  .about-copy {
-    top: 50%;
-    left: 53%;
-    right: 6%;
-    max-width: 470px;
-    transform: translateY(-50%);
+  .story-chapter {
+    align-items: center;
+    padding: 0 7vw;
   }
 
-  .practice-copy {
-    top: 50%;
-    left: 7%;
-    right: 52%;
-    max-width: 470px;
-    transform: translateY(-50%);
+  .chapter-01 {
+    align-items: flex-end;
+    padding-bottom: 36px;
+  }
+
+  .chapter-02 {
+    justify-content: flex-end;
+  }
+
+  .chapter-03 {
+    justify-content: flex-start;
   }
 }
 
