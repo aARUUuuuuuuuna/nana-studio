@@ -1,4 +1,4 @@
-import { SITE_CONFIG } from "./config.js?v=13.1";
+import { SITE_CONFIG } from "./config.js?v=14";
 import { initMagneticStardust } from "./particles.js?v=12";
 import { playChime, playMusicBoxArp } from "./sound.js?v=12";
 import { mountWorkToy } from "./toys.js?v=12";
@@ -80,7 +80,7 @@ function initRealVideoTheater() {
   const SIG_TEXTS = [
     "滑动页面或轻点画面，看 NANA 动起来",
     "向下继续滑动，看两只小黑猫跃上发光斜塔",
-    "向上滑可倒放重温，再向下滑进入互动实验室",
+    "向上滑可倒放重温，再向下滑进入作品展厅",
   ];
 
   function syncTopNavBrand() {
@@ -130,15 +130,15 @@ function initRealVideoTheater() {
         ? "NANA 正在演绎中…"
         : idx < maxAct
         ? "滑动或点击继续 ↓"
-        : "探索互动实验室 ↓";
+        : "进入作品展厅 ↓";
     }
 
     if (sigSub) sigSub.textContent = SIG_TEXTS[idx] || SIG_TEXTS[0];
   }
 
-  function scrollToPlayground() {
+  function scrollToWorks() {
     revealAllImmediately();
-    document.getElementById("playground")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("works")?.scrollIntoView({ behavior: "smooth" });
   }
 
   function transitionToAct(targetIdx, { forceInstant = false } = {}) {
@@ -217,13 +217,13 @@ function initRealVideoTheater() {
   hitSurface?.addEventListener("click", () => {
     if (isBusy) return;
     if (currentAct < maxAct) transitionToAct(currentAct + 1);
-    else scrollToPlayground();
+    else scrollToWorks();
   });
 
   nextCueBtn?.addEventListener("click", () => {
     if (isBusy) return;
     if (currentAct < maxAct) transitionToAct(currentAct + 1);
-    else scrollToPlayground();
+    else scrollToWorks();
   });
 
   dots.forEach((dot) => {
@@ -232,13 +232,6 @@ function initRealVideoTheater() {
       const isAdjacent = Math.abs(target - currentAct) === 1;
       transitionToAct(target, { forceInstant: !isAdjacent });
     });
-  });
-
-  document.getElementById("nav-about-btn")?.addEventListener("click", () => {
-    const atTop = window.scrollY < 40;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    if (atTop && Math.abs(1 - currentAct) === 1) transitionToAct(1);
-    else transitionToAct(1, { forceInstant: true });
   });
 
   document.getElementById("back-to-top")?.addEventListener("click", (e) => {
@@ -334,13 +327,12 @@ function initRealVideoTheater() {
 }
 
 /* ==========================================================================
-   3. Exhibition-Grade Playable Art Lab (#playground)
+   3. Unified Selected Playable Works (#works)
    ========================================================================== */
 let destroyLabToy = null;
 let activeLabWorkId = SITE_CONFIG.works[0].id;
-let selectLabWorkFn = null;
 
-function initLivePlayground() {
+function initPlayableWorks() {
   const tabsWrap = document.getElementById("lab-tabs");
   const hostEl = document.getElementById("lab-canvas-host");
   const tagEl = document.getElementById("lab-tag");
@@ -374,8 +366,6 @@ function initLivePlayground() {
     if (quoteEl) quoteEl.textContent = work.quote;
     if (storyEl) storyEl.textContent = work.story;
   }
-
-  selectLabWorkFn = selectLabWork;
 
   SITE_CONFIG.works.forEach((work) => {
     const btn = document.createElement("button");
@@ -443,10 +433,7 @@ function openWorkModal(work) {
           <p>${work.dossier.kidsBridge}</p>
         </div>
       </div>
-      <div class="modal-action-stack">
-        <button type="button" class="cream-dark-btn" data-jump-play="${work.id}">去实验室亲手玩这件作品 ↗</button>
-        <button type="button" class="cream-outline-btn" data-jump-connect>喜欢这件作品 · 扫码找 NANA</button>
-      </div>
+      <button type="button" class="cream-dark-btn" data-jump-connect>喜欢这件作品 · 扫码找 NANA ↗</button>
     `
   );
   bindModalJumpers();
@@ -539,20 +526,10 @@ function bindModalJumpers() {
       document.getElementById("connect")?.scrollIntoView({ behavior: "smooth" });
     });
   });
-
-  modalBody?.querySelectorAll("[data-jump-play]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const workId = btn.dataset.jumpPlay;
-      creamModal?.close();
-      revealAllImmediately();
-      if (workId && typeof selectLabWorkFn === "function") selectLabWorkFn(workId);
-      document.getElementById("playground")?.scrollIntoView({ behavior: "smooth" });
-    });
-  });
 }
 
 /* ==========================================================================
-   5. Page Content Rendering, Scroll Reveal & Real QR Contacts
+   5. Page Content Rendering, Scroll Reveal & Live QR Contacts
    ========================================================================== */
 let revealEls = [];
 
@@ -561,34 +538,7 @@ function revealAllImmediately() {
 }
 
 function initPageContent() {
-  // 1) Selected Works Gallery
-  const gallery = document.getElementById("works-gallery");
-  SITE_CONFIG.works.forEach((work) => {
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = `work-cinema-card reveal-up${work.featured ? " is-featured" : ""}`;
-    card.innerHTML = `
-      <div class="work-visual-wrap">
-        <img src="${work.cover}" alt="${work.name}" class="work-cover-img" loading="lazy" />
-        <div class="work-visual-scrim" aria-hidden="true"></div>
-        <div class="work-badges">
-          <span class="work-num">${work.index} / ${work.tag}</span>
-          <span class="work-play-pill">读创作手记</span>
-        </div>
-        <div class="work-caption">
-          <div class="work-caption-top">
-            <h3 class="work-name">${work.name}</h3>
-            <span class="work-circle-arrow" aria-hidden="true">↗</span>
-          </div>
-          <p class="work-summary">${work.summary}</p>
-        </div>
-      </div>
-    `;
-    card.addEventListener("click", () => openWorkModal(work));
-    gallery?.appendChild(card);
-  });
-
-  // 2) 6-Card Philosophy Grid (#beliefs)
+  // 1) 6-Card Philosophy Grid (#beliefs)
   const beliefsGrid = document.getElementById("beliefs-grid");
   SITE_CONFIG.beliefs.forEach((item) => {
     const card = document.createElement("article");
@@ -602,7 +552,7 @@ function initPageContent() {
     beliefsGrid?.appendChild(card);
   });
 
-  // 3) Two-Track Program Cards (#practice)
+  // 2) Two-Track Program Cards (#practice)
   const progGrid = document.getElementById("programs-grid");
   SITE_CONFIG.programs.forEach((prog) => {
     const card = document.createElement("button");
@@ -612,60 +562,18 @@ function initPageContent() {
       <span class="program-badge">${prog.badge}</span>
       <h3 class="program-title">${prog.name}</h3>
       <p class="program-desc">${prog.shortDesc}</p>
-      <p class="program-flow">${prog.flow}</p>
       <div class="program-foot">
         <span class="program-meta-note">${prog.meta}</span>
-        <span>查看完整大纲 ↗</span>
+        <span>查看大纲 ↗</span>
       </div>
     `;
     card.addEventListener("click", () => openProgramModal(prog));
     progGrid?.appendChild(card);
   });
 
-  // 4) 4 Honest Kid Creative Directions
-  const dirGrid = document.getElementById("directions-grid");
-  SITE_CONFIG.kidDirections.forEach((d) => {
-    const el = document.createElement("article");
-    el.className = "direction-card";
-    el.innerHTML = `
-      <span class="direction-tag">${d.tag}</span>
-      <h4>${d.title}</h4>
-      <p>${d.desc}</p>
-    `;
-    dirGrid?.appendChild(el);
-  });
-
-  // 5) 3-Step Real Crossover Journey + 3 Upfront Parent Reassurances
-  const journeyList = document.getElementById("journey-list");
-  SITE_CONFIG.journey.forEach((j) => {
-    const li = document.createElement("li");
-    li.className = "journey-item";
-    li.innerHTML = `
-      <span class="journey-step">${j.step}</span>
-      <div>
-        <strong>${j.title}</strong>
-        <p>${j.desc}</p>
-      </div>
-    `;
-    journeyList?.appendChild(li);
-  });
-
-  const reassuranceList = document.getElementById("reassurance-list");
-  SITE_CONFIG.reassurances.forEach((r) => {
-    const el = document.createElement("div");
-    el.className = "reassurance-item";
-    el.innerHTML = `
-      <strong>${r.title}</strong>
-      <p>${r.desc}</p>
-    `;
-    reassuranceList?.appendChild(el);
-  });
-
   document.getElementById("open-faq-btn")?.addEventListener("click", openFaqModal);
-  document.getElementById("open-about-btn")?.addEventListener("click", openAboutModal);
   document.getElementById("hero-about-btn")?.addEventListener("click", openAboutModal);
 
-  // Scroll reveal observer
   revealEls = Array.from(document.querySelectorAll(".reveal-up"));
   const revealObserver = new IntersectionObserver(
     (entries) => {
@@ -748,5 +656,5 @@ function initPageContent() {
 }
 
 initRealVideoTheater();
-initLivePlayground();
+initPlayableWorks();
 initPageContent();

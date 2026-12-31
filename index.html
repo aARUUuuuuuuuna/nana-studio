@@ -7,42 +7,37 @@
   <title>NANA — 交互作品与青少年创意实践</title>
   <meta name="description" content="NANA 个人独立站｜用 AI 做有情感与文化温度的交互作品，陪孩子把天马行空的念头做成能互动的作品。" />
   <link rel="preload" href="./assets/scenes/scene-01.jpg" as="image" fetchpriority="high" />
-  <link rel="stylesheet" href="./styles.css?v=13.1" />
+  <link rel="stylesheet" href="./styles.css?v=14" />
 </head>
 <body class="is-scene-0-top">
   <!-- Subtle Magnetic Stardust Field -->
   <canvas id="stardust-canvas" class="stardust-canvas" aria-hidden="true"></canvas>
 
-  <!-- Minimal Floating Top Header -->
+  <!-- Minimal Floating Top Header (4 crisp links only) -->
   <header class="top-nav" id="top-nav">
     <a href="#stage" class="nav-brand" id="nav-brand">
       NANA<span class="brand-sub"> / AI INTERACTION</span>
     </a>
     <nav class="nav-menu" aria-label="主导航">
-      <button type="button" class="nav-link-btn" id="nav-about-btn">关于我</button>
-      <a href="#playground">互动实验室</a>
-      <a href="#works" class="nav-hide-xs">作品手记</a>
-      <a href="#beliefs" class="nav-hide-xs">理念</a>
+      <a href="#works">作品</a>
+      <a href="#beliefs">理念</a>
       <a href="#practice">创意课</a>
       <a href="#connect" class="nav-cta">联系 ↗</a>
     </nav>
   </header>
 
   <!-- ======================================================================
-       PART 1 · FULL-BLEED REAL SEEDANCE 2.6 CHARACTER-MOTION 3-ACT THEATER
+       OPENING · FULL-BLEED REAL SEEDANCE 2.6 CHARACTER-MOTION 3-ACT THEATER
        Scroll / Swipe / Click anywhere -> NANA herself moves in real video!
        ====================================================================== -->
   <section class="hero-stage" id="stage" data-scene="0" aria-busy="false" aria-label="NANA 三幕人物动态剧场">
-    <!-- Exact 9:16 Character Stage (glides Center -> Left -> Right on Desktop in sync with real MP4!) -->
     <div class="character-stage" id="character-stage" aria-hidden="true">
       <img src="./assets/scenes/scene-01.jpg" alt="NANA 第 1 幕" class="plate-img is-active" data-plate="0" draggable="false" loading="eager" />
       <img src="./assets/scenes/scene-02.jpg" alt="NANA 第 2 幕" class="plate-img" data-plate="1" draggable="false" />
       <img src="./assets/scenes/scene-03.jpg" alt="NANA 第 3 幕" class="plate-img" data-plate="2" draggable="false" />
 
-      <!-- Resting Live WebGL 2.5D Depth Parallax + Water Refraction Layer (exact 1:1 pixel match) -->
       <canvas id="hero-webgl" class="hero-webgl"></canvas>
 
-      <!-- 4 Pre-Loaded Real Seedance 2.6 Character Transition Videos (Zero Black Flicker!) -->
       <video class="trans-video" data-trans="0->1" src="./assets/videos/cover-01.mp4" muted playsinline preload="auto"></video>
       <video class="trans-video" data-trans="1->0" src="./assets/videos/cover-01-reverse.mp4" muted playsinline preload="auto"></video>
       <video class="trans-video" data-trans="1->2" src="./assets/videos/cover-02.mp4" muted playsinline preload="auto"></video>
@@ -51,16 +46,14 @@
 
     <div class="stage-scrim" aria-hidden="true"></div>
 
-    <!-- Full-Stage Click / Tap Target: Click anywhere -> NANA animates to next scene! -->
     <button type="button" class="stage-hit-surface" id="stage-hit-surface" tabindex="-1" aria-label="触发人物动态进入下一幕"></button>
 
-    <!-- Top-Right Toggleable Water-Ripple Control -->
     <button type="button" class="motion-toggle is-on" id="ripple-toggle" aria-pressed="true" aria-label="关闭水面拖尾">
       <span class="spark-icon" aria-hidden="true">✦</span>
       <span class="toggle-text">水面拖尾</span>
     </button>
 
-    <!-- ACT 02 COPY (Staggered 70ms reveal on RIGHT as NANA releases the kittens & glides LEFT!) -->
+    <!-- ACT 02 COPY (Single source of truth for About NANA) -->
     <article class="scene-copy about-copy" data-for-scene="1" aria-hidden="true">
       <p class="stagger-line copy-kicker" style="--line-delay: 0ms">ACT 02 — ABOUT NANA</p>
       <h2 class="stagger-line copy-display" style="--line-delay: 70ms">让每一个天马行空的念头，</h2>
@@ -78,12 +71,12 @@
         <span>文化温度</span>
       </div>
       <div class="stagger-line copy-links" style="--line-delay: 560ms">
-        <a href="#playground" class="inline-cta">直接试玩我的作品 ↗</a>
+        <a href="#works" class="inline-cta">试玩交互作品 ↗</a>
         <button type="button" class="inline-subtle-btn" id="hero-about-btn">完整自述</button>
       </div>
     </article>
 
-    <!-- ACT 03 COPY (Staggered 70ms reveal on LEFT as kittens leap onto the glowing tower & NANA glides RIGHT!) -->
+    <!-- ACT 03 COPY -->
     <article class="scene-copy practice-copy" data-for-scene="2" aria-hidden="true">
       <p class="stagger-line copy-kicker" style="--line-delay: 0ms">ACT 03 — YOUTH CREATIVE PRACTICE</p>
       <h2 class="stagger-line copy-display" style="--line-delay: 70ms">孩子负责天马行空，</h2>
@@ -111,15 +104,13 @@
         </li>
       </ol>
       <div class="stagger-line copy-links" style="--line-delay: 490ms">
-        <a href="#playground" class="inline-cta">探索互动实验室 ↓</a>
+        <a href="#works" class="inline-cta">进入作品展厅 ↓</a>
         <a href="#practice" class="inline-subtle-btn">了解小班课 ↗</a>
       </div>
     </article>
 
-    <!-- Floating Skip Story Link -->
-    <a href="#playground" class="skip-story">跳过开场 ›</a>
+    <a href="#works" class="skip-story">跳过开场 ›</a>
 
-    <!-- Minimal Cinema Footer -->
     <footer class="hero-footer">
       <div class="hero-sig">
         <strong>NANA</strong>
@@ -135,27 +126,27 @@
       <button type="button" class="next-cue" id="next-cue">滑动或点击继续 ↓</button>
     </footer>
 
-    <!-- 2px Bottom Progress Bar -->
     <div class="hero-progress" aria-hidden="true">
       <i id="hero-progress-bar"></i>
     </div>
   </section>
 
   <!-- ======================================================================
-       PART 2 · PLAYABLE LAB + WORKS DOSSIER + 6 BELIEFS + PRACTICE + LIVE QR
+       4 CLEAN, ZERO-DUPLICATION SECTIONS:
+       01 Playable Works  ->  02 6-Card Beliefs  ->  03 2-Track Practice  ->  04 QR Connect
        ====================================================================== -->
   <main class="content-flow">
-    <!-- SECTION 01 · PLAYABLE ART LAB (WITH ONE-CLICK PNG SAVE!) -->
-    <section class="section-block playground-section" id="playground">
+    <!-- SECTION 01 · PLAYABLE SELECTED WORKS (Merged Lab + Works into ONE) -->
+    <section class="section-block playground-section" id="works">
       <div class="container">
         <div class="section-head reveal-up">
-          <span class="section-kicker">01 — PLAYABLE ART LAB</span>
-          <h2 class="section-title">不止能看，还能亲手创作带走。</h2>
-          <p class="section-sub">把我的 4 件 AI 交互作品做成可现场玩、可一键保存 PNG 的艺术装置——冲散 680 颗声波粒子、画一幅 6 轴流光万花筒、听雨敲亮远方的窗，或召唤 3D 许愿流星雨。</p>
+          <span class="section-kicker">01 — SELECTED INTERACTIVE WORKS</span>
+          <h2 class="section-title">精选作品 · 可以亲手玩</h2>
+          <p class="section-sub">把 4 件代表作做成可直接上手体验的现场原型，点右侧可翻阅每件作品背后的创作手记。</p>
         </div>
 
         <div class="lab-shell reveal-up">
-          <div class="lab-tabs" id="lab-tabs" role="tablist" aria-label="切换现场艺术装置"></div>
+          <div class="lab-tabs" id="lab-tabs" role="tablist" aria-label="切换代表作"></div>
 
           <div class="lab-stage-grid">
             <div class="lab-canvas-host" id="lab-canvas-host"></div>
@@ -166,7 +157,7 @@
               <p class="lab-quote" id="lab-quote"></p>
               <p class="lab-story" id="lab-story"></p>
               <div class="lab-actions">
-                <button type="button" class="btn-primary btn-sm" id="lab-open-book-btn">读这件作品的创作手记 ↗</button>
+                <button type="button" class="btn-primary btn-sm" id="lab-open-book-btn">读创作手记 ↗</button>
                 <a href="#connect" class="btn-ghost btn-sm">聊聊这件作品</a>
               </div>
             </div>
@@ -175,25 +166,12 @@
       </div>
     </section>
 
-    <!-- SECTION 02 · SELECTED WORKS & CREATION DOSSIER -->
-    <section class="section-block" id="works">
-      <div class="container">
-        <div class="section-head reveal-up">
-          <span class="section-kicker">02 — SELECTED WORKS</span>
-          <h2 class="section-title">代表作与创作手记</h2>
-          <p class="section-sub">上面是现场试玩，点开下方每件作品封面，翻阅「为什么做 · 怎么实现 · 这套思路怎么教给孩子」三段真实创作手记。</p>
-        </div>
-
-        <div class="works-gallery" id="works-gallery"></div>
-      </div>
-    </section>
-
-    <!-- SECTION 03 · OUR APPROACH TO CREATION (6-CARD PHILOSOPHY GRID) -->
+    <!-- SECTION 02 · OUR APPROACH TO CREATION (6-CARD PHILOSOPHY WALL) -->
     <section class="section-block beliefs-section" id="beliefs">
       <div class="container">
         <div class="beliefs-top reveal-up">
           <div>
-            <span class="section-kicker">03 — OUR APPROACH TO CREATION</span>
+            <span class="section-kicker">02 — OUR APPROACH TO CREATION</span>
             <h2 class="section-title">我相信的创意与成长</h2>
           </div>
           <p class="beliefs-motto">看见念头 · 守住审美 · 亲手造物</p>
@@ -203,60 +181,35 @@
       </div>
     </section>
 
-    <!-- SECTION 04 · YOUTH CREATIVE PRACTICE -->
+    <!-- SECTION 03 · YOUTH CREATIVE PRACTICE (Clean 2-Track Cards + 1 Quiet FAQ Link) -->
     <section class="section-block" id="practice">
       <div class="container">
         <div class="section-head reveal-up">
-          <span class="section-kicker">04 — CREATIVE PRACTICE</span>
+          <span class="section-kicker">03 — CREATIVE PRACTICE</span>
           <h2 class="section-title">陪孩子把脑洞做成作品</h2>
-          <p class="section-sub">两条年龄轨道，不贩卖焦虑，不做流水线刷题。点开任意卡片翻阅完整四阶段创作大纲、孩子带走的可观察变化与适配说明。</p>
+          <p class="section-sub">不贩卖焦虑，不做流水线刷题。按年龄分成两个小班方向，点开卡片查看四阶段大纲与适配说明。</p>
         </div>
 
         <div class="programs-grid" id="programs-grid"></div>
 
-        <!-- Honest Creative Directions Bridge (Explicitly marked as sample directions, never fake student works) -->
-        <div class="sub-block reveal-up">
-          <div class="sub-block-head">
-            <span class="sub-kicker">CREATIVE DIRECTIONS · 课程示范创作方向</span>
-            <p class="sub-note">具体主题完全由孩子自己的好奇心决定，以下 4 个方向帮你直观感受零基础孩子可以做出什么：</p>
-          </div>
-          <div class="directions-grid" id="directions-grid"></div>
-        </div>
-
-        <!-- NANA's 3-Step Real Crossover Timeline + 3 Upfront Parent Reassurances -->
-        <div class="trust-split reveal-up">
-          <div class="trust-panel">
-            <span class="sub-kicker">ABOUT NANA · 3 步真实跨界路径</span>
-            <ol class="journey-list" id="journey-list"></ol>
-          </div>
-
-          <div class="trust-panel">
-            <span class="sub-kicker">FOR PARENTS · 报名前最关心的 3 件事</span>
-            <div class="reassurance-list" id="reassurance-list"></div>
-          </div>
-        </div>
-
         <div class="meta-links reveal-up">
-          <button type="button" class="meta-pill" id="open-faq-btn">查看全部 5 条家长 FAQ ↗</button>
-          <button type="button" class="meta-pill" id="open-about-btn">阅读 NANA 完整自述 ↗</button>
+          <button type="button" class="meta-pill" id="open-faq-btn">零基础、防 AI 代工与设备常见问题（FAQ） ↗</button>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 05 · GET IN TOUCH (REAL WECHAT QR + REAL DOUYIN QR) -->
+    <!-- SECTION 04 · GET IN TOUCH (LIVE WECHAT QR + DOUYIN QR) -->
     <section class="section-block connect-section" id="connect">
       <div class="container">
         <div class="connect-hero reveal-up">
-          <span class="section-kicker">05 — GET IN TOUCH</span>
+          <span class="section-kicker">04 — GET IN TOUCH</span>
           <h2 class="connect-display">Let's create<br/><em>something together.</em></h2>
-          <p class="connect-lead">作品交流，或了解小班课课次与近期排期，随时轻声私信。</p>
           <p class="observe-note">
-            不用提前学过编程或画画。加微信时可以直接告诉我孩子的年龄、平时爱折腾什么，我们一起聊聊适不适合、怎么起步；还没打算报课也没关系，备注「观察」或「看作品」就行，绝不群发推销。
+            不用提前学过编程或画画。加微信可以直接聊聊孩子的年龄、兴趣以及小班课近期排期；还没打算报课也没关系，备注「观察」或「看作品」就行，绝不群发推销。
           </p>
         </div>
 
         <div class="qr-cards-grid reveal-up">
-          <!-- WeChat Real QR Card -->
           <article class="qr-connect-card">
             <div class="qr-card-visual">
               <button type="button" class="qr-zoom-trigger" data-open-qr="wechat" aria-label="放大查看微信二维码">
@@ -266,7 +219,7 @@
             <div class="qr-card-body">
               <span class="connect-label">WECHAT · 个人微信</span>
               <strong class="connect-val" id="wechat-name">Aaron🖤</strong>
-              <p class="qr-card-desc">微信扫一扫或长按识别，备注「作品」「创意课」或「观察」即可。</p>
+              <p class="qr-card-desc">扫一扫或长按识别，备注「作品」「创意课」或「观察」。</p>
               <div class="qr-card-ops">
                 <button type="button" class="btn-primary btn-sm" data-open-qr="wechat">放大扫码 ↗</button>
                 <a class="btn-ghost btn-sm" href="./assets/wechat-qr.jpg" download="NANA-wechat-qr.jpg">保存原图 ↓</a>
@@ -274,7 +227,6 @@
             </div>
           </article>
 
-          <!-- Douyin Real QR Card -->
           <article class="qr-connect-card">
             <div class="qr-card-visual is-dark-qr">
               <button type="button" class="qr-zoom-trigger" data-open-qr="douyin" aria-label="放大查看抖音二维码">
@@ -282,14 +234,13 @@
               </button>
             </div>
             <div class="qr-card-body">
-              <span class="connect-label">DOUYIN · 抖音日常更新</span>
+              <span class="connect-label">DOUYIN · 抖音</span>
               <strong class="connect-val" id="douyin-name">Nana不只是设计师</strong>
               <span class="connect-sub" id="douyin-id">抖音号 52255770987</span>
-              <p class="qr-card-desc">3D 专属 IP 形象 + 原声分享交互作品与青少年创意日常。</p>
-              <div class="qr-card-ops">
+              <div class="qr-card-ops" style="margin-top:12px">
                 <button type="button" class="btn-primary btn-sm" data-copy-douyin>复制抖音号</button>
                 <button type="button" class="btn-ghost btn-sm" data-open-qr="douyin">放大码 ↗</button>
-                <a class="btn-ghost btn-sm" href="./assets/douyin-qr.jpg" download="NANA-douyin-qr.jpg">保存 ↓</a>
+                <a class="btn-ghost btn-sm" href="./assets/douyin-qr.jpg?v=13.1" download="NANA-douyin-qr.jpg">保存 ↓</a>
               </div>
             </div>
           </article>
@@ -336,6 +287,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/app.js?v=13.1"></script>
+  <script type="module" src="./js/app.js?v=14"></script>
 </body>
 </html>
