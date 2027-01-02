@@ -156,7 +156,7 @@ function loadImage(url) {
 }
 
 export function initWebGLCinemaStage(canvas, scenes) {
-  if (!canvas) return null;
+  if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
   const gl = canvas.getContext("webgl", { alpha: false, antialias: true, powerPreference: "high-performance" });
   if (!gl) return null;
 
@@ -197,9 +197,11 @@ export function initWebGLCinemaStage(canvas, scenes) {
   const fallbackDepth = createPlaceholderTexture(gl, 128, 128, 128);
   const texSet = scenes.map(() => ({ color: fallbackColor, depth: fallbackDepth }));
 
+  const useSmallPlate = window.innerWidth < 860;
   scenes.forEach((sc, idx) => {
+    const imgUrl = useSmallPlate && sc.imageSm ? sc.imageSm : sc.image;
     Promise.all([
-      loadImage(sc.image),
+      loadImage(imgUrl),
       sc.depth ? loadImage(sc.depth).catch(() => null) : Promise.resolve(null),
     ])
       .then(([colorImg, depthImg]) => {

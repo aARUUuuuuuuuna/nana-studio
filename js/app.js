@@ -1,8 +1,10 @@
-import { SITE_CONFIG } from "./config.js?v=17";
-import { initMagneticStardust } from "./particles.js?v=15";
+import { SITE_CONFIG } from "./config.js?v=18";
+import { initMagneticStardust } from "./particles.js?v=18";
 import { playChime } from "./sound.js?v=12";
 import { mountWorkToy } from "./toys.js?v=16.1";
-import { initWebGLCinemaStage } from "./webgl-stage.js?v=15";
+import { initWebGLCinemaStage } from "./webgl-stage.js?v=18";
+
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ==========================================================================
    Toast & Clipboard
@@ -107,6 +109,14 @@ function initScrollStoryTheater() {
     webglStage?.setScene(sceneIdx);
   }
 
+  function attachVideoSrc(v) {
+    if (!v) return;
+    if (!v.getAttribute("src") && v.dataset.src) {
+      v.preload = "auto";
+      v.src = v.dataset.src;
+    }
+  }
+
   function transitionToScene(targetIdx) {
     if (targetIdx === currentScene || targetIdx < 0 || targetIdx > 2) return;
 
@@ -114,9 +124,18 @@ function initScrollStoryTheater() {
     currentScene = targetIdx;
     const token = ++activeToken;
 
-    // 1. SIMULTANEOUSLY switch content + glide character-stage + update scene state!
+    // 1. SIMULTANEOUSLY switch content + glide character-stage!
     stageEl.setAttribute("data-scene", String(targetIdx));
     syncCopyVisibility(targetIdx);
+    // Warm forward 1->2 only once user enters Chapter 2 (never prefetch unused reverse videos on downward scroll)
+    if (targetIdx === 1 && !prefersReducedMotion) attachVideoSrc(videos["1->2"]);
+
+    if (prefersReducedMotion) {
+      stopActiveVideo();
+      setRestingPlate(targetIdx);
+      stageEl.setAttribute("aria-busy", "false");
+      return;
+    }
 
     // 2. Pick matching real Seedance 2.6 transition video (direct adjacent, or nearest directional transition if user flick-scrolled 0->2 or 2->0!)
     let transKey = `${fromIdx}->${targetIdx}`;
@@ -133,6 +152,8 @@ function initScrollStoryTheater() {
       stageEl.setAttribute("aria-busy", "false");
       return;
     }
+
+    attachVideoSrc(vid);
 
     // Keep resting plate ready underneath target so there's zero flash on video handoff
     const startPlateIdx = Number(transKey.split("->")[0]);
@@ -431,26 +452,19 @@ function bindModalJumpers() {
   modalBody?.querySelectorAll("[data-jump-connect]").forEach((btn) => {
     btn.addEventListener("click", () => {
       creamModal?.close();
-      revealAllImmediately();
-      document.getElementById("connect")?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById("connect")?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
     });
   });
 }
 
 /* ==========================================================================
-   5. Page Content Rendering, Scroll Reveal & Live QR Contacts
+   5. Page Content Rendering & Live QR Contacts (100% visible at rest)
    ========================================================================== */
-let revealEls = [];
-
-function revealAllImmediately() {
-  revealEls.forEach((el) => el.classList.add("is-in"));
-}
-
 function initPageContent() {
   const beliefsGrid = document.getElementById("beliefs-grid");
   SITE_CONFIG.beliefs.forEach((item) => {
     const card = document.createElement("article");
-    card.className = `belief-card ${item.tone} reveal-up`;
+    card.className = `belief-card ${item.tone}`;
     card.innerHTML = `
       <h3 class="belief-en">${item.en}</h3>
       <span class="belief-zh">${item.zh}</span>
@@ -464,14 +478,14 @@ function initPageContent() {
   SITE_CONFIG.programs.forEach((prog) => {
     const card = document.createElement("button");
     card.type = "button";
-    card.className = "program-card reveal-up";
+    card.className = "program-card";
     card.innerHTML = `
       <span class="program-badge">${prog.badge}</span>
       <h3 class="program-title">${prog.name}</h3>
       <p class="program-desc">${prog.shortDesc}</p>
       <div class="program-foot">
         <span class="program-meta-note">${prog.meta}</span>
-        <span>查看大纲 ↗</span>
+        <span>查看大纲 <span class="m-arrow" aria-hidden="true">↗</span></span>
       </div>
     `;
     card.addEventListener("click", () => openProgramModal(prog));
@@ -480,27 +494,6 @@ function initPageContent() {
 
   document.getElementById("open-faq-btn")?.addEventListener("click", openFaqModal);
   document.getElementById("hero-about-btn")?.addEventListener("click", openAboutModal);
-
-  revealEls = Array.from(document.querySelectorAll(".reveal-up"));
-  const revealObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-in");
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.01, rootMargin: "0px 0px 180px 0px" }
-  );
-  revealEls.forEach((el) => revealObserver.observe(el));
-
-  document.querySelectorAll('a[href^="#"]').forEach((link) => {
-    link.addEventListener("click", () => {
-      const targetId = link.getAttribute("href");
-      if (targetId && targetId !== "#stage") revealAllImmediately();
-    });
-  });
 
   const wechatNameEl = document.getElementById("wechat-name");
   const douyinNameEl = document.getElementById("douyin-name");
@@ -518,26 +511,24 @@ function initPageContent() {
   const qrDialog = document.getElementById("qr-dialog");
   const qrHeading = document.getElementById("qr-heading");
   const qrTip = document.getElementById("qr-tip");
-  const qrModalImg = document.getElementById("qr-modal-img");
+  const qrFrame = document.getElementById("qr-frame");
   const qrDownloadLink = document.getElementById("qr-download-link");
   const qrCopyDouyinBtn = document.getElementById("qr-copy-douyin-btn");
 
   function openQrModal(kind) {
     const isDouyin = kind === "douyin";
+    const fullUrl = isDouyin ? SITE_CONFIG.contact.douyinQrUrl : SITE_CONFIG.contact.wechatQrUrl;
     if (qrHeading) qrHeading.textContent = isDouyin ? "DOUYIN · 抖音二维码" : "WECHAT · 添加个人微信";
     if (qrTip) {
       qrTip.textContent = isDouyin
         ? SITE_CONFIG.contact.douyinNote
         : SITE_CONFIG.contact.wechatNote;
     }
-    if (qrModalImg) {
-      qrModalImg.src = isDouyin ? SITE_CONFIG.contact.douyinQrUrl : SITE_CONFIG.contact.wechatQrUrl;
-      qrModalImg.alt = isDouyin ? "NANA 抖音二维码" : "NANA 个人微信二维码";
+    if (qrFrame) {
+      qrFrame.innerHTML = `<img src="${fullUrl}" width="${isDouyin ? 248 : 248}" height="${isDouyin ? 370 : 332}" alt="${isDouyin ? "NANA 抖音二维码" : "NANA 个人微信二维码"}" />`;
     }
     if (qrDownloadLink) {
-      qrDownloadLink.href = isDouyin
-        ? SITE_CONFIG.contact.douyinQrUrl
-        : SITE_CONFIG.contact.wechatQrUrl;
+      qrDownloadLink.href = fullUrl;
       qrDownloadLink.setAttribute("download", isDouyin ? "NANA-douyin-qr.jpg" : "NANA-wechat-qr.jpg");
       qrDownloadLink.textContent = isDouyin ? "保存抖音二维码 ↓" : "保存微信二维码原图 ↓";
     }
